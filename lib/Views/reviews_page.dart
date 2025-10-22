@@ -22,7 +22,66 @@ class _ReviewsPageState extends State<ReviewsPage> {
     },
   ];
 
-  
+   void _addReview(int gameIndex, int rating, String comment) {
+    setState(() {
+      _games[gameIndex]['reviews'].add({'rating': rating, 'comment': comment});
+    });
+  }
+
+void _showAddReviewDialog(BuildContext context, int gameIndex) {
+    final ratingController = TextEditingController();
+    final commentController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Leave a Review'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: ratingController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Rating (1-10)',
+                ),
+              ),
+              TextField(
+                controller: commentController,
+                decoration: const InputDecoration(
+                  labelText: 'Add a Comment',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                final rating = int.tryParse(ratingController.text);
+                final comment = commentController.text.trim();
+
+                if (rating != null && rating >= 1 && rating <= 10 && comment.isNotEmpty) {
+                  _addReview(gameIndex, rating, comment);
+                  Navigator.pop(context);
+                }
+                else{
+                   ScaffoldMessenger.of(context).showSnackBar(
+                   const SnackBar(
+                      content: Text('Invalid rating or comment.'),
+                      duration: Duration(seconds: 3), // disappears automatically
+                      behavior: SnackBarBehavior.floating, // optional, looks nicer
+                    ),
+                  );
+                }
+              },
+              child: const Text('Submit'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   Widget _buildGameCard(int index) {
     final game = _games[index];
@@ -52,7 +111,12 @@ class _ReviewsPageState extends State<ReviewsPage> {
                 )),
             const SizedBox(height: 10),
             Align(
-              alignment: Alignment.centerRight
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _showAddReviewDialog(context, index),
+                icon: const Icon(Icons.add_comment),
+                label: const Text('Add Review'),
+              ),
             ),
           ],
         ),
