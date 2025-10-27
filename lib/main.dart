@@ -22,33 +22,84 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Board Game Meet and Play',
+      title: 'Board Game Nexus',
       theme: ThemeData.dark(),
-      home: HomePageView(presenter: HomePagePresenter()),
+      home: const MainNavigation(),
       routes: {
-        '/home': (context) => HomePageView(presenter: HomePagePresenter()),
         '/authentication': (context) =>
             const AuthPageView(title: 'Authentication Page'),
-        '/settings': (context) =>
-            const SettingsPageView(title: 'Settings Page'),
-        '/profile': (context) => ProfilePageView(
-          title: 'Profile Page',
-        ), // ProfileView creates/fetches the user model
         '/edit_profile': (context) {
-          // Pass the UserProfileModel via arguments
           final args = ModalRoute.of(context)?.settings.arguments;
           final userProfile = args is UserProfileModel ? args : null;
           return EditProfileView(
             presenter: EditProfilePresenter(
               userProfile: userProfile ?? UserProfileModel(),
-              onUpdate: () {}, // view handles setState
+              onUpdate: () {},
             ),
           );
         },
-        '/my_games': (context) =>
-            const MyGamesPage(title: 'My Games Page', userId: ''),
-        '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
       },
+    );
+  }
+}
+
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
+
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    HomePageView(presenter: HomePagePresenter()),
+    const MyGamesPage(title: 'My Games Page', userId: ''),
+    const ReviewsPageView(title: 'Reviews Page'),
+    ProfilePageView(title: 'Profile Page'),
+    const SettingsPageView(title: 'Settings Page'),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.blueAccent,
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.videogame_asset),
+            label: 'Games',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.reviews),
+            label: 'Reviews',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
+      ),
     );
   }
 }
