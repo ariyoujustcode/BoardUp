@@ -1,4 +1,4 @@
-import '../Models/review_model.dart';
+import '../Models/reviews_page_model.dart';
 
 abstract class ReviewsView {
   void refresh(); // called when data changes

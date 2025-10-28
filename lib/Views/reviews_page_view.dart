@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import '../Models/reviews_page_model.dart';
 import '../Presenters/review_page_presenter.dart';
 
-class ReviewsPage extends StatefulWidget {
-  const ReviewsPage({super.key, required this.title});
+class ReviewsPageView extends StatefulWidget {
+  const ReviewsPageView({super.key, required this.title});
 
   final String title;
 
   @override
-  State<ReviewsPage> createState() => _ReviewsPageState();
+  State<ReviewsPageView> createState() => _ReviewsPageState();
 }
 
-class _ReviewsPageState extends State<ReviewsPage> implements ReviewsView {
+class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
   late ReviewsPresenter _presenter;
 
   @override

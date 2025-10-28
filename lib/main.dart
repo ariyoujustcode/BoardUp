@@ -46,7 +46,7 @@ class MyApp extends StatelessWidget {
           );
         },
         '/my_games': (context) => const GamesPageView(title: 'My Games Page'),
-        '/reviews': (context) => const ReviewsPage(title: 'Reviews Page'),
+        '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
       },
     );
   }
