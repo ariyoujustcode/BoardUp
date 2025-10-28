@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import '../Models/review_model.dart';
-import '../Presenters/review_presenter.dart';
+import '../Models/reviews_page_model.dart';
+import '../Presenters/review_page_presenter.dart';
 
-<<<<<<< HEAD:lib/Views/reviews_page.dart
 class ReviewsPage extends StatefulWidget {
   const ReviewsPage({super.key, required this.title});
-=======
-class ReviewsPageView extends StatelessWidget {
-  const ReviewsPageView({super.key, required this.title});
->>>>>>> 7d3a7a0bec61b193400e3208bf34c2cf14938daf:lib/Views/reviews_page_view.dart
 
   final String title;
 
