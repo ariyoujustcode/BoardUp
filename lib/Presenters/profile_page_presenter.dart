@@ -29,7 +29,7 @@ class ProfilePagePresenter {
   Future<void> openEditProfile(BuildContext context) async {
     final result = await Navigator.pushNamed(
       context,
-      '/editProfile',
+      '/edit_profile', // must match main.dart
       arguments: {'description': _description, 'games': _favoriteGames},
     );
 

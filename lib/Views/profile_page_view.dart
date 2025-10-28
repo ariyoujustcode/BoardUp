@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import '../Presenters/profile_page_presenter.dart';
 
-class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, required String title});
+class ProfilePageView extends StatefulWidget {
+  const ProfilePageView({super.key, required String title});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  State<ProfilePageView> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends State<ProfilePageView> {
   late ProfilePagePresenter _presenter;
 
   @override
@@ -48,7 +48,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     Text(
                       _presenter.name,
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       _presenter.email,

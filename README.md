@@ -1,16 +1,21 @@
-# commit_crew_project
+# Board Game Nexus
 
-A new Flutter project.
+A community-focused platform designed to help board game enthusiasts discover new games, organize play sessions, and build real-world gaming connections. The goal is to encourage social interaction, spark new friendships, and make it easier for people to enjoy tabletop gaming together — whether through discovering new games, coordinating events, or sharing games within a local network.
 
-## Getting Started
+# 🚀 Features
 
-This project is a starting point for a Flutter application.
+    - Discover and explore board games
+    - Create and join play sessions
+    - RSVP to events and game nights
+    - User profiles and personalized collections
+    - Build local gaming communities and connect with nearby players
+    - Borrow/lend games
+    - Messaging and group communication
 
-A few resources to get you started if this is your first Flutter project:
+# 🛠️ Tech Stack
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+    Layer Technology
+    - Frontend Flutter (Dart)
+    - Backend / Auth / Database Firebase (Firestore, Auth, Storage, Hosting)
+    - Deployment Firebase Console
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
