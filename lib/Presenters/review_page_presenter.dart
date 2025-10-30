@@ -1,35 +1,32 @@
+import 'package:commit_crew_project/reviews_repository.dart';
+
 import '../Models/reviews_page_model.dart';
+import '../reviews_repository.dart';
+import 'package:flutter/material.dart';
 
 abstract class ReviewsView {
-  void refresh(); // called when data changes
+  void refresh();
   void showError(String message);
 }
 
 class ReviewsPresenter {
   final ReviewsView view;
+  final FirebaseReviewsRepository repository;
 
-  ReviewsPresenter(this.view);
+  ReviewsPresenter(this.view) : repository = FirebaseReviewsRepository();
 
-  final List<Game> _games = [
-    Game(
-      name: 'Chess',
-      description:
-          'A strategic board game where you capture pieces to win the game.',
-      reviews: [
-        Review(rating: 10, comment: 'Im the best player in the whole wide world :)'),
-        Review(rating: 0, comment: 'STUPID GAME I HATE IT'),
-      ],
-    ),
-  ];
-
+  List<Game> _games = [];
   List<Game> get games => _games;
 
-  void addReview(int gameIndex, int rating, String comment) {
-    if (rating >= 1 && rating <= 10 && comment.trim().isNotEmpty) {
-      _games[gameIndex].reviews.add(Review(rating: rating, comment: comment));
-      view.refresh();
-    } else {
+  Future<void> loadGames() async {
+    //TODO
+    //Get gaames from firebase
+  }
+
+  Future<void> addReview(int gameIndex, int rating, String comment) async {
+    if (rating < 1 || rating > 10 || comment.trim().isEmpty) {
       view.showError('Invalid rating or comment.');
+      return;
     }
   }
 }
