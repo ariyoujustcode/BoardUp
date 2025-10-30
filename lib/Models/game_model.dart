@@ -1,12 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Game {
   final String id;
   final String title;
-  final String genre;
-  final String imageUrl;
+  final String? genre;
+  final String? imageUrl;
   final int minPlayers;
   final int maxPlayers;
   final int playTime;
-  final double rating;
+  final double? rating;
 
   Game({
     required this.id,
@@ -19,6 +21,28 @@ class Game {
     required this.rating,
   });
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'genre': genre,
+    'imageUrl': imageUrl,
+    'minPlayers': minPlayers,
+    'maxPlayers': maxPlayers,
+    'playTime': playTime,
+    'rating': rating,
+  };
+
+  factory Game.fromJson(Map<String, dynamic> json) => Game(
+    id: json['id'] ?? '',
+    title: json['title'] ?? '',
+    genre: json['genre'] ?? '',
+    imageUrl: json['imageUrl'] ?? '',
+    minPlayers: json['minPlayers'] ?? 1,
+    maxPlayers: json['maxPlayers'] ?? 4,
+    playTime: json['playTime'] ?? 30,
+    rating: (json['rating'] ?? 0).toDouble(),
+  );
+
   factory Game.fromFirestore(Map<String, dynamic> data, String id) {
     return Game(
       id: id,
@@ -30,5 +54,21 @@ class Game {
       playTime: data['playTime'] ?? 0,
       rating: (data['rating'] ?? 0.0).toDouble(),
     );
+  }
+}
+
+extension GameFirestore on Game {
+  // Convert Game to Firestore map
+  Map<String, dynamic> toFirestore() {
+    return {
+      'title': title,
+      'genre': genre,
+      'imageUrl': imageUrl,
+      'minPlayers': minPlayers,
+      'maxPlayers': maxPlayers,
+      'playTime': playTime,
+      'rating': rating,
+      'addedAt': FieldValue.serverTimestamp(),
+    };
   }
 }

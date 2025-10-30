@@ -7,9 +7,10 @@ import 'my_games_contract.dart';
 
 class MyGamesPage extends StatefulWidget {
   final String userId;
+  final String title;
 
-  const MyGamesPage({Key? key, required this.userId, required String title})
-    : super(key: key);
+  const MyGamesPage({super.key, required this.userId, this.title = 'My Games'})
+    : assert(userId != '', 'userId cannot be empty');
 
   @override
   State<MyGamesPage> createState() => _MyGamesPageState();
@@ -24,12 +25,26 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
   @override
   void initState() {
     super.initState();
-    // Initialize presenter with repository
+
+    if (widget.userId.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('You must be logged in to view your games.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        Navigator.pop(context);
+      });
+      return;
+    }
+
     _presenter = MyGamesPresenter(
       view: this,
       repository: FirebaseMyGamesRepository(),
       userId: widget.userId,
     );
+
     _presenter.loadGames();
   }
 
@@ -97,15 +112,20 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
 
   @override
   void navigateToAddGame() {
-    // TODO: Navigate to add game page
-    // Navigator.push(context, MaterialPageRoute(builder: (_) => AddGamePage()));
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return _buildAddGameSheet(context);
+      },
+    );
   }
 
   @override
   void showGameOptions(Game game) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -118,7 +138,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
       appBar: _buildAppBar(),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -130,19 +149,14 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: Colors.white,
       elevation: 0,
       title: const Text(
         'My Games',
-        style: TextStyle(
-          color: Colors.black87,
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-        ),
+        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.add_circle_outline, color: Colors.black87),
+          icon: const Icon(Icons.add_circle_outline),
           onPressed: () => _presenter.onAddGameTapped(),
         ),
       ],
@@ -242,7 +256,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
           height: height,
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: NetworkImage(game.imageUrl),
+              image: NetworkImage(game.imageUrl ?? ''),
               fit: BoxFit.cover,
             ),
             boxShadow: [
@@ -284,7 +298,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                         ),
                       ),
                       child: Text(
-                        game.genre,
+                        game.genre ?? '',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -392,7 +406,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    game.genre,
+                    game.genre ?? '',
                     style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 24),
@@ -440,6 +454,152 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
           ),
           const SizedBox(height: 8),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAddGameSheet(BuildContext context) {
+    final _formKey = GlobalKey<FormState>();
+    String id = '';
+    String title = '';
+    String? genre = '';
+    String? imageUrl = '';
+    int minPlayers = 1;
+    int maxPlayers = 4;
+    int playTime = 30;
+    double rating = 0;
+
+    return Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+        top: 16,
+        left: 24,
+        right: 24,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const Text(
+                'Add New Game',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+
+              // Title
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Enter a title' : null,
+                onSaved: (value) => title = value!.trim(),
+              ),
+
+              // Genre
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Genre'),
+                onSaved: (value) => genre = value!.trim(),
+              ),
+
+              // Image URL
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Image URL'),
+                onSaved: (value) => imageUrl = value!.trim(),
+              ),
+
+              // Min Players
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Min Players'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    minPlayers = int.tryParse(value ?? '1') ?? 1,
+              ),
+
+              // Max Players
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Max Players'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    maxPlayers = int.tryParse(value ?? '4') ?? 4,
+              ),
+
+              // Play Time
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Play Time (min)'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    playTime = int.tryParse(value ?? '30') ?? 30,
+              ),
+
+              // Rating
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Rating (0–10)'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) => rating = double.tryParse(value ?? '0') ?? 0,
+              ),
+
+              const SizedBox(height: 24),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        final newGame = Game(
+                          id: id,
+                          title: title,
+                          genre: genre ?? '',
+                          imageUrl: imageUrl ?? '',
+                          minPlayers: minPlayers,
+                          maxPlayers: maxPlayers,
+                          playTime: playTime,
+                          rating: rating,
+                        );
+                        Navigator.pop(context);
+                        _presenter.addGame(newGame);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Add Game'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
       ),
     );
   }
