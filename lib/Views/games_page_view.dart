@@ -256,7 +256,9 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
           height: height,
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: NetworkImage(game.imageUrl ?? ''),
+              image: NetworkImage(
+                game.imageUrl ?? 'https://picsum.photos/400/220',
+              ),
               fit: BoxFit.cover,
             ),
             boxShadow: [
