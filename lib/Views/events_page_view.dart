@@ -18,10 +18,10 @@ class _EventsPageViewState extends State<EventsPageView> {
   @override
   void initState() {
     super.initState();
-    _eventsFuture = _presenter.loadEvents();
+    _loadEvents();
   }
 
-  void _refresh() {
+  void _loadEvents() {
     setState(() {
       _eventsFuture = _presenter.loadEvents();
     });
@@ -37,21 +37,46 @@ class _EventsPageViewState extends State<EventsPageView> {
         ),
       ),
     );
-    _refresh();
+    _loadEvents(); //Refresh after editing or adding
+  }
+
+  Future<void> _deleteEvent(Event event) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Event'),
+        content: Text('Are you sure you want to delete "${event.title}"?'),
+        actions: [
+          TextButton(
+            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          TextButton(
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _presenter.deleteEvent(event as String);
+      _loadEvents();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Deleted "${event.title}"')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Add Event',
-            onPressed: () => _navigateToEditPage(),
-          ),
-        ],
       ),
       body: FutureBuilder<List<Event>>(
         future: _eventsFuture,
@@ -62,10 +87,12 @@ class _EventsPageViewState extends State<EventsPageView> {
           if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
+
           final events = snapshot.data ?? [];
           if (events.isEmpty) {
             return const Center(child: Text('No events available.'));
           }
+
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: events.length,
@@ -76,70 +103,107 @@ class _EventsPageViewState extends State<EventsPageView> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _navigateToEditPage(event: event),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                        child: Image.network(
-                          event.imageUrl,
-                          height: 180,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const SizedBox(
-                            height: 180,
-                            child: Center(child: Icon(Icons.broken_image)),
+                elevation: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    //Image header
+                    ClipRRect(
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(16)),
+                      child: Image.network(
+                        event.imageUrl,
+                        height: 250,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox(
+                          height: 250,
+                          child: Center(child: Icon(Icons.broken_image)),
+                        ),
+                      ),
+                    ),
+                    //Event Info
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              //Title + Subtitle + Description
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      event.title,
+                                      style: theme.textTheme.titleLarge?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      event.subtitle,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: Colors.grey),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(event.description),
+                                  ],
+                                ),
+                              ),
+                              //Edit & Delete column
+                              Column(
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit),
+                                    tooltip: 'Edit Event',
+                                    onPressed: () =>
+                                        _navigateToEditPage(event: event),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    tooltip: 'Delete Event',
+                                    onPressed: () => _deleteEvent(event),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_today, size: 18),
+                              const SizedBox(width: 6),
+                              Text('${event.date} • ${event.time}'),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(Icons.location_on, size: 18),
+                              const SizedBox(width: 6),
+                              Text(event.location),
+                            ],
+                          ),
+                        ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(event.title,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 4),
-                            Text(event.subtitle,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(color: Colors.grey)),
-                            const SizedBox(height: 8),
-                            Text(event.description),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.calendar_today, size: 18),
-                                const SizedBox(width: 6),
-                                Text('${event.date} • ${event.time}'),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                const Icon(Icons.location_on, size: 18),
-                                const SizedBox(width: 6),
-                                Text(event.location),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },
           );
         },
       ),
+      //Floating Add Event Button
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _navigateToEditPage(),
+        label: const Text('Add Event'),
+        icon: const Icon(Icons.add),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }

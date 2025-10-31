@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
-import '../Presenters/edit_event_presenter.dart';
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
@@ -19,7 +18,6 @@ class EditEventView extends StatefulWidget {
 
 class _EditEventViewState extends State<EditEventView> {
   final _formKey = GlobalKey<FormState>();
-  late final EditEventPresenter _presenter;
 
   late TextEditingController _imageController;
   late TextEditingController _titleController;
@@ -32,11 +30,6 @@ class _EditEventViewState extends State<EditEventView> {
   @override
   void initState() {
     super.initState();
-    _presenter = EditEventPresenter(
-      eventsPresenter: widget.presenter,
-      existingEvent: widget.existingEvent,
-    );
-
     _imageController = TextEditingController(text: widget.existingEvent?.imageUrl ?? '');
     _titleController = TextEditingController(text: widget.existingEvent?.title ?? '');
     _subtitleController = TextEditingController(text: widget.existingEvent?.subtitle ?? '');
@@ -46,10 +39,10 @@ class _EditEventViewState extends State<EditEventView> {
     _locationController = TextEditingController(text: widget.existingEvent?.location ?? '');
   }
 
-  void _saveEvent() async {
+  Future<void> _saveEvent() async {
     if (_formKey.currentState!.validate()) {
       final event = Event(
-        id: widget.existingEvent?.id, //null for new, existing for edit
+        id: widget.existingEvent?.id,
         imageUrl: _imageController.text,
         title: _titleController.text,
         subtitle: _subtitleController.text,
@@ -65,7 +58,7 @@ class _EditEventViewState extends State<EditEventView> {
         await widget.presenter.updateEvent(event);
       }
 
-      Navigator.pop(context);
+      if (mounted) Navigator.pop(context);
     }
   }
 
@@ -76,12 +69,6 @@ class _EditEventViewState extends State<EditEventView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Event' : 'Create Event'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _saveEvent,
-          ),
-        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -119,7 +106,22 @@ class _EditEventViewState extends State<EditEventView> {
                 controller: _locationController,
                 decoration: const InputDecoration(labelText: 'Location'),
               ),
+              const SizedBox(height: 80), // Spacer to avoid overlap with bottom button
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.save),
+              label: Text(isEditing ? 'Save Changes' : 'Create Event'),
+              onPressed: _saveEvent,
+            ),
           ),
         ),
       ),

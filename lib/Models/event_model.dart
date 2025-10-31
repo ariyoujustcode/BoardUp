@@ -19,7 +19,7 @@ class Event {
     required this.location,
   });
 
-  // Firestore serialization helpers
+  //Firestore serialization helpers
   Map<String, dynamic> toMap() {
     return {
       'imageUrl': imageUrl,
