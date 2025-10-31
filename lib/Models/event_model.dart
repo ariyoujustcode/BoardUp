@@ -1,13 +1,15 @@
 class Event {
-  final String imageUrl;
-  final String title;
-  final String subtitle;
-  final String description;
-  final String date;
-  final String time;
-  final String location;
+  String? id;
+  String imageUrl;
+  String title;
+  String subtitle;
+  String description;
+  String date;
+  String time;
+  String location;
 
   Event({
+    this.id,
     required this.imageUrl,
     required this.title,
     required this.subtitle,
@@ -16,4 +18,30 @@ class Event {
     required this.time,
     required this.location,
   });
+
+  // Firestore serialization helpers
+  Map<String, dynamic> toMap() {
+    return {
+      'imageUrl': imageUrl,
+      'title': title,
+      'subtitle': subtitle,
+      'description': description,
+      'date': date,
+      'time': time,
+      'location': location,
+    };
+  }
+
+  factory Event.fromFirestore(String id, Map<String, dynamic> data) {
+    return Event(
+      id: id,
+      imageUrl: data['imageUrl'] ?? '',
+      title: data['title'] ?? '',
+      subtitle: data['subtitle'] ?? '',
+      description: data['description'] ?? '',
+      date: data['date'] ?? '',
+      time: data['time'] ?? '',
+      location: data['location'] ?? '',
+    );
+  }
 }
