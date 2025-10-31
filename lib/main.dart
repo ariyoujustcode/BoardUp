@@ -12,6 +12,7 @@ import 'Views/profile_page_view.dart';
 import 'Views/games_page_view.dart';
 import 'Views/reviews_page_view.dart';
 import 'Views/edit_profile_view.dart';
+import 'Views/events_page_view.dart';
 
 const clientId = 'YOUR_CLIENT_ID';
 
@@ -51,6 +52,7 @@ class MyApp extends StatelessWidget {
           );
         },
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
+        '/events': (context) => const EventsPageView(title: 'Events Page'),
       },
     );
   }

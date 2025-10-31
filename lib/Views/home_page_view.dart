@@ -53,6 +53,13 @@ class HomePageView extends StatelessWidget {
                 onPressed: () => presenter.goToReviews(context),
                 child: const Text('Go to Reviews Page'),
               ),
+              const SizedBox(height: 10),
+
+              ElevatedButton (
+                onPressed: () => presenter.goToEvents(context),
+                child: const Text('Go to Events Page'),
+
+              )
             ],
           ),
         ),

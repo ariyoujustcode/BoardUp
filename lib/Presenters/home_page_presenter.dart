@@ -42,4 +42,8 @@ class HomePagePresenter {
   void goToReviews(BuildContext context) {
     Navigator.pushNamed(context, '/reviews');
   }
+
+  void goToEvents(BuildContext context) {
+    Navigator.pushNamed(context, '/events');
+  }
 }
