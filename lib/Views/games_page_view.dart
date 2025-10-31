@@ -217,7 +217,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black54,
                 ),
               ),
               TextButton.icon(
@@ -444,8 +443,20 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
             title: const Text('Share'),
             onTap: () async {
               Navigator.pop(context);
-              final shareText = '🎮 Check out my game: ${game.title}';
-              await Share.share(shareText);
+
+              // ✅ New share_plus API
+              final shareText =
+                  '🎮 Check out my game: ${game.title}\n'
+                  'Genre: ${game.genre ?? "Unknown"}\n'
+                  'Players: ${game.minPlayers}-${game.maxPlayers}\n'
+                  'Play Time: ${game.playTime} min';
+
+              await SharePlus.instance.share(
+                ShareParams(
+                  text: shareText,
+                  subject: 'Check out this game: ${game.title}',
+                ),
+              );
             },
           ),
           ListTile(
