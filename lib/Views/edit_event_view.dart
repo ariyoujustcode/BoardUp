@@ -43,6 +43,7 @@ class _EditEventViewState extends State<EditEventView> {
     if (_formKey.currentState!.validate()) {
       final event = Event(
         id: widget.existingEvent?.id,
+        creatorId: widget.existingEvent?.creatorId ?? '',
         imageUrl: _imageController.text,
         title: _titleController.text,
         subtitle: _subtitleController.text,
