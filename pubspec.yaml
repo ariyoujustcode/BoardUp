@@ -40,6 +40,7 @@ dependencies:
   firebase_ui_oauth_google: ^2.0.0
   firebase_storage: ^13.0.3
   image_picker: ^1.0.5 
+  intl: ^0.20.2
 
 
   # The following adds the Cupertino Icons font to your application.

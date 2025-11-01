@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
+import 'package:intl/intl.dart'; //Date Formatting
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
@@ -37,6 +38,39 @@ class _EditEventViewState extends State<EditEventView> {
     _dateController = TextEditingController(text: widget.existingEvent?.date ?? '');
     _timeController = TextEditingController(text: widget.existingEvent?.time ?? '');
     _locationController = TextEditingController(text: widget.existingEvent?.location ?? '');
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final initialDate = widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
+    ? DateFormat('yyyy-MM-dd').parse(widget.existingEvent!.date)
+    : now;
+
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(now.year), //Don't allow for dates before now
+      lastDate: DateTime(now.year + 5),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        _dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final now = TimeOfDay.now();
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: now,
+    );
+    if (pickedTime != null) {
+      setState(() {
+        _timeController.text = pickedTime.format(context);
+      });
+    }
   }
 
   Future<void> _saveEvent() async {
@@ -97,17 +131,26 @@ class _EditEventViewState extends State<EditEventView> {
               ),
               TextFormField(
                 controller: _dateController,
-                decoration: const InputDecoration(labelText: 'Date'),
+                decoration: const InputDecoration(labelText: 'Date',
+                suffixIcon: Icon(Icons.calendar_today),
+              ),
+              readOnly: true,
+              onTap: _pickDate,
+              validator: (value) => value!.isEmpty ? 'Select a date' : null,
               ),
               TextFormField(
                 controller: _timeController,
-                decoration: const InputDecoration(labelText: 'Time'),
+                decoration: const InputDecoration(labelText: 'Time',
+                suffixIcon: Icon(Icons.access_time),
+                ),
+                readOnly: true,
+                onTap: _pickTime,
               ),
               TextFormField(
                 controller: _locationController,
                 decoration: const InputDecoration(labelText: 'Location'),
               ),
-              const SizedBox(height: 80), // Spacer to avoid overlap with bottom button
+              const SizedBox(height: 80), //Spacer to avoid overlap with bottom button
             ],
           ),
         ),
