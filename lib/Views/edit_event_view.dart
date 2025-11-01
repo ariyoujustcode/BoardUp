@@ -24,9 +24,10 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _titleController;
   late TextEditingController _subtitleController;
   late TextEditingController _descriptionController;
-  late TextEditingController _dateController;
-  late TextEditingController _timeController;
+  late TextEditingController _dateTimeController;
   late TextEditingController _locationController;
+
+  DateTime? _selectedDateTime;
 
   @override
   void initState() {
@@ -35,46 +36,62 @@ class _EditEventViewState extends State<EditEventView> {
     _titleController = TextEditingController(text: widget.existingEvent?.title ?? '');
     _subtitleController = TextEditingController(text: widget.existingEvent?.subtitle ?? '');
     _descriptionController = TextEditingController(text: widget.existingEvent?.description ?? '');
-    _dateController = TextEditingController(text: widget.existingEvent?.date ?? '');
-    _timeController = TextEditingController(text: widget.existingEvent?.time ?? '');
+    _dateTimeController = TextEditingController(
+      text: widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
+          ? "${widget.existingEvent!.date} • ${widget.existingEvent!.time}"
+          : '',
+    );
     _locationController = TextEditingController(text: widget.existingEvent?.location ?? '');
   }
 
-  Future<void> _pickDate() async {
+  //Combined Date + Time picker
+  Future<void> _pickDateTime() async {
     final now = DateTime.now();
-    final initialDate = widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
-    ? DateFormat('yyyy-MM-dd').parse(widget.existingEvent!.date)
-    : now;
 
+    //Parse existing date if editing
+    DateTime initialDate = _selectedDateTime ??
+        (widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
+            ? DateFormat('yyyy-MM-dd').parse(widget.existingEvent!.date)
+            : now);
+
+    //Pick Date
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
-      firstDate: DateTime(now.year), //Don't allow for dates before now
+      firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 5),
     );
 
-    if (pickedDate != null) {
-      setState(() {
-        _dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-      });
-    }
-  }
+    if (pickedDate == null) return;
 
-  Future<void> _pickTime() async {
-    final now = TimeOfDay.now();
+    //Pick Time
     final pickedTime = await showTimePicker(
       context: context,
-      initialTime: now,
+      initialTime: TimeOfDay.fromDateTime(_selectedDateTime ?? now),
     );
-    if (pickedTime != null) {
-      setState(() {
-        _timeController.text = pickedTime.format(context);
-      });
-    }
+
+    if (pickedTime == null) return;
+
+    //Combine into DateTime
+    final combined = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    setState(() {
+      _selectedDateTime = combined;
+      _dateTimeController.text =
+          "${DateFormat('MMM d, yyyy').format(combined)} • ${DateFormat('h:mm a').format(combined)}";
+    });
   }
 
   Future<void> _saveEvent() async {
     if (_formKey.currentState!.validate()) {
+      final eventDate = _selectedDateTime ?? DateTime.now();
+
       final event = Event(
         id: widget.existingEvent?.id,
         creatorId: widget.existingEvent?.creatorId ?? '',
@@ -82,8 +99,8 @@ class _EditEventViewState extends State<EditEventView> {
         title: _titleController.text,
         subtitle: _subtitleController.text,
         description: _descriptionController.text,
-        date: _dateController.text,
-        time: _timeController.text,
+        date: DateFormat('yyyy-MM-dd').format(eventDate),
+        time: DateFormat('h:mm a').format(eventDate),
         location: _locationController.text,
       );
 
@@ -129,22 +146,16 @@ class _EditEventViewState extends State<EditEventView> {
                 decoration: const InputDecoration(labelText: 'Description'),
                 maxLines: 3,
               ),
+              //Combined Date + Time Picker Field
               TextFormField(
-                controller: _dateController,
-                decoration: const InputDecoration(labelText: 'Date',
-                suffixIcon: Icon(Icons.calendar_today),
-              ),
-              readOnly: true,
-              onTap: _pickDate,
-              validator: (value) => value!.isEmpty ? 'Select a date' : null,
-              ),
-              TextFormField(
-                controller: _timeController,
-                decoration: const InputDecoration(labelText: 'Time',
-                suffixIcon: Icon(Icons.access_time),
+                controller: _dateTimeController,
+                decoration: const InputDecoration(
+                  labelText: 'Date & Time',
+                  suffixIcon: Icon(Icons.calendar_today),
                 ),
                 readOnly: true,
-                onTap: _pickTime,
+                onTap: _pickDateTime,
+                validator: (value) => value!.isEmpty ? 'Select date & time' : null,
               ),
               TextFormField(
                 controller: _locationController,

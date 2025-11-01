@@ -117,7 +117,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                         height: 250,
                         width: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox(
+                        errorBuilder: (_, _, _) => const SizedBox(
                           height: 250,
                           child: Center(child: Icon(Icons.broken_image)),
                         ),
@@ -188,11 +188,13 @@ class _EventsPageViewState extends State<EventsPageView> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: _currentUserId != null //Only show if user is logged in
+      ? FloatingActionButton.extended(
         onPressed: () => _navigateToEditPage(),
-        label: const Text('Add Event'),
+        label: const Text('Create Event'),
         icon: const Icon(Icons.add),
-      ),
+      )
+      : null,
     );
   }
 }
