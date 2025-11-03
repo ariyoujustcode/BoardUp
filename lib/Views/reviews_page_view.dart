@@ -15,10 +15,11 @@ class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
   late ReviewsPresenter _presenter;
 
   @override
-  void initState() {
-    super.initState();
-    _presenter = ReviewsPresenter(this);
-  }
+void initState() {
+  super.initState();
+  _presenter = ReviewsPresenter(this);
+  _presenter.loadGames(); // fetch from Firebase
+}
 
   @override
   void refresh() {
@@ -36,6 +37,18 @@ class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
     );
   }
 
+double _calculateAverageRating(List<Review> reviews) {
+  if (reviews.isEmpty) return 0.0;
+  final total = reviews.fold<int>(0, (sum, r) => sum + r.rating);
+  return total / reviews.length;
+}
+
+Color _getRatingColor(int rating) {
+  if (rating >= 8) return Colors.green;
+  if (rating >= 5) return Colors.orange;
+  return Colors.red;
+}
+
   void _showAddReviewDialog(int gameIndex) {
     final ratingController = TextEditingController();
     final commentController = TextEditingController();
@@ -52,7 +65,7 @@ class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
                 controller: ratingController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Rating (1-10)',
+                  labelText: 'Rating (0-10)',
                 ),
               ),
               TextField(
@@ -86,48 +99,66 @@ class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
 
   Widget _buildGameCard(int index) {
     final game = _presenter.games[index];
+    final avgRating = _calculateAverageRating(game.reviews);
 
     return Card(
-      margin: const EdgeInsets.all(10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: ExpansionTile(
-          title: Text(
-            game.name,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          subtitle: Text(game.description),
+    margin: const EdgeInsets.all(10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    elevation: 3,
+    child: Padding(
+      padding: const EdgeInsets.all(12.0),
+      child: ExpansionTile(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Divider(),
-            const Text('Reviews:', style: TextStyle(fontWeight: FontWeight.bold)),
-            ...game.reviews.map(
-              (review) => ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: Colors.blueAccent,
-                  child: Text(
-                    review.rating.toString(),
-                    style: const TextStyle(color: Colors.white),
+            Expanded(
+              child: Text(
+                game.name,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (game.reviews.isNotEmpty)
+              Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.amber, size: 20),
+                  Text(
+                    avgRating.toStringAsFixed(1),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                   ),
-                ),
-                title: Text(review.comment),
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => _showAddReviewDialog(index),
-                icon: const Icon(Icons.add_comment),
-                label: const Text('Add Review'),
-              ),
-            ),
           ],
         ),
+        subtitle: Text(game.description),
+        children: [
+          const Divider(),
+          const Text('Reviews:', style: TextStyle(fontWeight: FontWeight.bold)),
+          ...game.reviews.map(
+            (review) => ListTile(
+              leading: CircleAvatar(
+                backgroundColor: _getRatingColor(review.rating),
+                child: Text(
+                  review.rating.toString(),
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+              title: Text(review.comment),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _showAddReviewDialog(index),
+              icon: const Icon(Icons.add_comment),
+              label: const Text('Add Review'),
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
