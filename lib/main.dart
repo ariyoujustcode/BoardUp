@@ -19,12 +19,24 @@ const clientId = 'YOUR_CLIENT_ID';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _toggleDarkMode(bool enabled) {
+    setState(() {
+      _themeMode = enabled ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,21 +44,24 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Board Game Meet and Play',
       theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: _themeMode,
       home: HomePageView(presenter: HomePagePresenter()),
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
         '/authentication': (context) => const AuthPageView(clientId: clientId),
-        '/settings': (context) =>
-            const SettingsPageView(title: 'Settings Page'),
-        '/profile': (context) => ProfilePageView(
-          title: 'Profile Page',
-        ), //ProfileView creates/fetches the user model
+        '/settings': (context) => SettingsPageView(
+              title: 'Settings Page',
+              onThemeChanged: _toggleDarkMode,
+              isDarkMode: _themeMode == ThemeMode.dark,
+            ),
+        '/profile': (context) => ProfilePageView(title: 'Profile Page'),
         '/edit_profile': (context) {
-          final profile = ModalRoute.of(context)!.settings.arguments as UserProfileModel; //Pass UserProfileModel not individual args
+          final profile = ModalRoute.of(context)!.settings.arguments as UserProfileModel;
           return EditProfileView(
             presenter: EditProfilePresenter(
               userProfile: profile,
-              onUpdate: () => {}, //optional callback
+              onUpdate: () {},
               repository: FirebaseProfilePageRepository(),
             ),
           );

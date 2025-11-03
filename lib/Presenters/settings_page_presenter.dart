@@ -27,4 +27,6 @@ class SettingsPagePresenter extends ChangeNotifier {
     _settings[index].value = !_settings[index].value;
     notifyListeners();
   }
+
+  bool getDarkModeState() => _settings.firstWhere((s) => s.name == "Dark Mode").value;
 }
