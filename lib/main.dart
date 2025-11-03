@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'Views/auth_page_view.dart';
 import 'Models/user_profile_model.dart';
@@ -13,6 +14,7 @@ import 'Views/games_page_view.dart';
 import 'Views/reviews_page_view.dart';
 import 'Views/edit_profile_view.dart';
 import 'Views/events_page_view.dart';
+import 'settings_repository.dart';
 
 const clientId = 'YOUR_CLIENT_ID';
 
@@ -31,11 +33,36 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   ThemeMode _themeMode = ThemeMode.light;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final UserSettingsRepository _settingsRepo = UserSettingsRepository();
 
-  void _toggleDarkMode(bool enabled) {
-    setState(() {
-      _themeMode = enabled ? ThemeMode.dark : ThemeMode.light;
+  @override
+  void initState() {
+    super.initState();
+    _auth.authStateChanges().listen((user) async {
+      if (user != null) { //Load settings on sign in
+        await _applyUserSettings();
+      } else { //Revert settings when logged out
+        setState(() => _themeMode = ThemeMode.light);
+      }
     });
+  }
+
+  Future<void> _applyUserSettings() async { //Load settings from Firebase
+    try {
+      final settings = await _settingsRepo.fetchUserSettings();
+      final darkMode = settings['Dark Mode'] ?? false;
+      setState(() {
+        _themeMode = darkMode ? ThemeMode.dark : ThemeMode.light;
+      });
+    } catch (e) {
+      debugPrint("Error applying user settings: $e");
+    }
+  }
+
+  void _toggleDarkMode(bool enabled) async {
+    setState(() => _themeMode = enabled ? ThemeMode.dark : ThemeMode.light);
+    await _settingsRepo.setUserSetting("Dark Mode", enabled);
   }
 
   @override

@@ -19,19 +19,27 @@ class SettingsPageView extends StatefulWidget {
 
 class _SettingsPageViewState extends State<SettingsPageView> {
   late final SettingsPagePresenter _presenter;
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
     _presenter = SettingsPagePresenter();
+    _presenter.addListener(_onPresenterUpdate);
 
-    //Initialize dark mode state from MyApp
-    final darkModeIndex = _presenter.settings.indexWhere((s) => s.name == "Dark Mode");
-    if (darkModeIndex != -1) {
-      _presenter.settings[darkModeIndex].value = widget.isDarkMode;
+    _initSettings();
+  }
+
+  Future<void> _initSettings() async {
+    await _presenter.loadSettings();
+
+    //Sync the app theme with Firestore-stored dark mode state
+    final darkMode = _presenter.getDarkModeState();
+    if (darkMode != widget.isDarkMode) {
+      widget.onThemeChanged?.call(darkMode);
     }
 
-    _presenter.addListener(_onPresenterUpdate);
+    setState(() => _loading = false);
   }
 
   @override
@@ -44,6 +52,12 @@ class _SettingsPageViewState extends State<SettingsPageView> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final settings = _presenter.settings;
 
     return Scaffold(
@@ -66,8 +80,8 @@ class _SettingsPageViewState extends State<SettingsPageView> {
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
               secondary: Icon(setting.icon, size: 28),
               value: setting.value,
-              onChanged: (_) {
-                _presenter.toggleSetting(index);
+              onChanged: (_) async {
+                await _presenter.toggleSetting(index);
                 if (setting.name == "Dark Mode") {
                   widget.onThemeChanged?.call(setting.value);
                 }
