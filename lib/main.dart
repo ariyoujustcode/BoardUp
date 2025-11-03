@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Board Game Meet and Play',
-      theme: ThemeData.dark(),
+      theme: ThemeData.light(),
       home: HomePageView(presenter: HomePagePresenter()),
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
