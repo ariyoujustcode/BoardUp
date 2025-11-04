@@ -219,11 +219,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => _presenter.onSortTapped(),
-                icon: const Icon(Icons.sort, size: 20),
-                label: const Text('Sort'),
-              ),
             ],
           ),
         ),
@@ -325,6 +320,8 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           '${game.minPlayers}-${game.maxPlayers}',
                         ),
                         const SizedBox(width: 12),
+                        _buildInfoChip(Icons.fastfood, '${game.difficulty}'),
+                        const SizedBox(width: 12),
                         _buildInfoChip(
                           Icons.schedule_outlined,
                           '${game.playTime} min',
@@ -375,6 +372,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     );
   }
 
+  // Clickable game card
   Widget _buildGameDetailsSheet(Game game) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
@@ -411,6 +409,10 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                     game.genre ?? '',
                     style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                   ),
+                  Text(
+                    game.difficulty ?? '',
+                    style: TextStyle(fontSize: 16, color: Colors.red[600]),
+                  ),
                   const SizedBox(height: 24),
                   const Text(
                     'Game details would go here',
@@ -425,6 +427,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     );
   }
 
+  // Three dots
   Widget _buildGameOptionsSheet(Game game) {
     return SafeArea(
       child: Column(
@@ -487,6 +490,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     String title = game.title;
     String? genre = game.genre;
     String? imageUrl = game.imageUrl;
+    String? difficulty = game.difficulty;
     int minPlayers = game.minPlayers;
     int maxPlayers = game.maxPlayers;
     int playTime = game.playTime;
@@ -535,7 +539,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                     value == null || value.isEmpty ? 'Enter a title' : null,
                 onSaved: (value) => title = value!.trim(),
               ),
-
               // Genre
               TextFormField(
                 initialValue: genre,
@@ -549,7 +552,11 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                 decoration: const InputDecoration(labelText: 'Image URL'),
                 onSaved: (value) => imageUrl = value!.trim(),
               ),
-
+              TextFormField(
+                initialValue: difficulty,
+                decoration: const InputDecoration(labelText: 'Difficulty'),
+                onSaved: (value) => difficulty = value!.trim(),
+              ),
               // Min Players
               TextFormField(
                 initialValue: minPlayers.toString(),
@@ -603,6 +610,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           title: title,
                           genre: genre,
                           imageUrl: imageUrl,
+                          difficulty: difficulty,
                           minPlayers: minPlayers,
                           maxPlayers: maxPlayers,
                           playTime: playTime,
@@ -651,6 +659,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     String title = '';
     String? genre = '';
     String? imageUrl = '';
+    String? difficulty = '';
     int minPlayers = 1;
     int maxPlayers = 4;
     int playTime = 30;
@@ -702,6 +711,11 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
               // Genre
               TextFormField(
                 decoration: const InputDecoration(labelText: 'Genre'),
+                onSaved: (value) => genre = value!.trim(),
+              ),
+
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Difficulty'),
                 onSaved: (value) => genre = value!.trim(),
               ),
 
@@ -761,6 +775,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           title: title,
                           genre: genre ?? '',
                           imageUrl: imageUrl ?? '',
+                          difficulty: difficulty ?? '',
                           minPlayers: minPlayers,
                           maxPlayers: maxPlayers,
                           playTime: playTime,

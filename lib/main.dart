@@ -10,7 +10,6 @@ import 'Presenters/home_page_presenter.dart';
 import 'Views/home_page_view.dart';
 import 'Views/settings_page_view.dart';
 import 'Views/profile_page_view.dart';
-import 'Views/games_page_view.dart';
 import 'Views/reviews_page_view.dart';
 import 'Views/edit_profile_view.dart';
 import 'Views/events_page_view.dart';
@@ -40,15 +39,18 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _auth.authStateChanges().listen((user) async {
-      if (user != null) { //Load settings on sign in
+      if (user != null) {
+        //Load settings on sign in
         await _applyUserSettings();
-      } else { //Revert settings when logged out
+      } else {
+        //Revert settings when logged out
         setState(() => _themeMode = ThemeMode.light);
       }
     });
   }
 
-  Future<void> _applyUserSettings() async { //Load settings from Firebase
+  Future<void> _applyUserSettings() async {
+    //Load settings from Firebase
     try {
       final settings = await _settingsRepo.fetchUserSettings();
       final darkMode = settings['Dark Mode'] ?? false;
@@ -78,13 +80,14 @@ class _MyAppState extends State<MyApp> {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
         '/authentication': (context) => const AuthPageView(clientId: clientId),
         '/settings': (context) => SettingsPageView(
-              title: 'Settings Page',
-              onThemeChanged: _toggleDarkMode,
-              isDarkMode: _themeMode == ThemeMode.dark,
-            ),
+          title: 'Settings Page',
+          onThemeChanged: _toggleDarkMode,
+          isDarkMode: _themeMode == ThemeMode.dark,
+        ),
         '/profile': (context) => ProfilePageView(title: 'Profile Page'),
         '/edit_profile': (context) {
-          final profile = ModalRoute.of(context)!.settings.arguments as UserProfileModel;
+          final profile =
+              ModalRoute.of(context)!.settings.arguments as UserProfileModel;
           return EditProfileView(
             presenter: EditProfilePresenter(
               userProfile: profile,

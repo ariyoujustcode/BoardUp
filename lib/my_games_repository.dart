@@ -32,6 +32,7 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
         playTime: data['playTime'] ?? 30,
         rating: (data['rating'] ?? 0).toDouble(),
         imageUrl: data['imageUrl'] ?? '',
+        difficulty: data['difficulty'] ?? '',
       );
     }).toList();
   }
@@ -50,6 +51,7 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
           'playTime': game.playTime,
           'rating': game.rating,
           'imageUrl': game.imageUrl,
+          'difficulty': game.difficulty,
         });
   }
 
@@ -80,6 +82,7 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
           'maxPlayers': game.maxPlayers,
           'playTime': game.playTime,
           'rating': game.rating,
+          'difficulty': game.difficulty,
           'updatedAt': FieldValue.serverTimestamp(),
         });
   }
@@ -99,6 +102,7 @@ extension GameFirestore on Game {
       'maxPlayers': maxPlayers,
       'playTime': playTime,
       'rating': rating,
+      'difficulty': difficulty,
       'addedAt': FieldValue.serverTimestamp(),
     };
   }
