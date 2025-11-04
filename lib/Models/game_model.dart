@@ -21,6 +21,28 @@ class Game {
     required this.rating,
   });
 
+  Game copyWith({
+    String? id,
+    String? title,
+    String? genre,
+    String? imageUrl,
+    int? minPlayers,
+    int? maxPlayers,
+    int? playTime,
+    double? rating,
+  }) {
+    return Game(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      genre: genre ?? this.genre,
+      imageUrl: imageUrl ?? this.imageUrl,
+      minPlayers: minPlayers ?? this.minPlayers,
+      maxPlayers: maxPlayers ?? this.maxPlayers,
+      playTime: playTime ?? this.playTime,
+      rating: rating ?? this.rating,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,

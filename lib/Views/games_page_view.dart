@@ -4,6 +4,7 @@ import '../Models/game_model.dart';
 import '../Presenters/my_games_presenter.dart';
 import '../my_games_repository.dart';
 import 'my_games_contract.dart';
+import 'package:share_plus/share_plus.dart';
 
 class MyGamesPage extends StatefulWidget {
   final String userId;
@@ -216,7 +217,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black54,
                 ),
               ),
               TextButton.icon(
@@ -435,15 +435,28 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
             title: const Text('Edit'),
             onTap: () {
               Navigator.pop(context);
-              // TODO: Edit functionality
+              _showEditGameSheet(context, game);
             },
           ),
           ListTile(
             leading: const Icon(Icons.share_outlined),
             title: const Text('Share'),
-            onTap: () {
+            onTap: () async {
               Navigator.pop(context);
-              // TODO: Share functionality
+
+              // ✅ New share_plus API
+              final shareText =
+                  '🎮 Check out my game: ${game.title}\n'
+                  'Genre: ${game.genre ?? "Unknown"}\n'
+                  'Players: ${game.minPlayers}-${game.maxPlayers}\n'
+                  'Play Time: ${game.playTime} min';
+
+              await SharePlus.instance.share(
+                ShareParams(
+                  text: shareText,
+                  subject: 'Check out this game: ${game.title}',
+                ),
+              );
             },
           ),
           ListTile(
@@ -456,6 +469,178 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
           ),
           const SizedBox(height: 8),
         ],
+      ),
+    );
+  }
+
+  void _showEditGameSheet(BuildContext context, Game game) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _buildEditGameSheet(context, game),
+    );
+  }
+
+  Widget _buildEditGameSheet(BuildContext context, Game game) {
+    final _formKey = GlobalKey<FormState>();
+    String title = game.title;
+    String? genre = game.genre;
+    String? imageUrl = game.imageUrl;
+    int minPlayers = game.minPlayers;
+    int maxPlayers = game.maxPlayers;
+    int playTime = game.playTime;
+    double rating = game.rating ?? 0;
+
+    return Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+        top: 16,
+        left: 24,
+        right: 24,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const Text(
+                'Edit Game',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+
+              // Title
+              TextFormField(
+                initialValue: title,
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Enter a title' : null,
+                onSaved: (value) => title = value!.trim(),
+              ),
+
+              // Genre
+              TextFormField(
+                initialValue: genre,
+                decoration: const InputDecoration(labelText: 'Genre'),
+                onSaved: (value) => genre = value!.trim(),
+              ),
+
+              // Image URL
+              TextFormField(
+                initialValue: imageUrl,
+                decoration: const InputDecoration(labelText: 'Image URL'),
+                onSaved: (value) => imageUrl = value!.trim(),
+              ),
+
+              // Min Players
+              TextFormField(
+                initialValue: minPlayers.toString(),
+                decoration: const InputDecoration(labelText: 'Min Players'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    minPlayers = int.tryParse(value ?? '1') ?? 1,
+              ),
+
+              // Max Players
+              TextFormField(
+                initialValue: maxPlayers.toString(),
+                decoration: const InputDecoration(labelText: 'Max Players'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    maxPlayers = int.tryParse(value ?? '4') ?? 4,
+              ),
+
+              // Play Time
+              TextFormField(
+                initialValue: playTime.toString(),
+                decoration: const InputDecoration(labelText: 'Play Time (min)'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) =>
+                    playTime = int.tryParse(value ?? '30') ?? 30,
+              ),
+
+              // Rating
+              TextFormField(
+                initialValue: rating.toString(),
+                decoration: const InputDecoration(labelText: 'Rating (0–10)'),
+                keyboardType: TextInputType.number,
+                onSaved: (value) => rating = double.tryParse(value ?? '0') ?? 0,
+              ),
+
+              const SizedBox(height: 24),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        final updatedGame = game.copyWith(
+                          title: title,
+                          genre: genre,
+                          imageUrl: imageUrl,
+                          minPlayers: minPlayers,
+                          maxPlayers: maxPlayers,
+                          playTime: playTime,
+                          rating: rating,
+                        );
+
+                        Navigator.pop(context);
+
+                        try {
+                          await _presenter.repository.updateGameInCollection(
+                            _presenter.userId,
+                            updatedGame,
+                          );
+                          await _presenter.loadGames();
+                        } catch (e) {
+                          _presenter.view.showError(
+                            'Failed to update game: $e',
+                          );
+                        }
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Save Changes'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
       ),
     );
   }
