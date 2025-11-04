@@ -6,6 +6,7 @@ abstract class MyGamesRepository {
   Future<List<Game>> fetchUserGames(String userId);
   Future<void> addGameToCollection(String userId, Game game);
   Future<void> removeGameFromCollection(String userId, String gameId);
+  Future<void> updateGameInCollection(String userId, Game game);
 }
 
 // ==================== FIREBASE IMPLEMENTATION ====================
@@ -60,6 +61,27 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
         .collection('favoriteGames')
         .doc(gameId)
         .delete();
+  }
+
+  @override
+  Future<void> updateGameInCollection(String userId, Game game) async {
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection(
+          'favoriteGames',
+        ) // ✅ Changed from 'games' to 'favoriteGames'
+        .doc(game.id)
+        .update({
+          'title': game.title,
+          'genre': game.genre,
+          'imageUrl': game.imageUrl,
+          'minPlayers': game.minPlayers,
+          'maxPlayers': game.maxPlayers,
+          'playTime': game.playTime,
+          'rating': game.rating,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
   }
 }
 
