@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
         '/authentication': (context) =>
-            const AuthPageView(clientId: clientId,),
+            const AuthPageView(clientId: clientId, title: '',),
         '/settings': (context) =>
             const SettingsPageView(title: 'Settings Page'),
         '/profile': (context) => 

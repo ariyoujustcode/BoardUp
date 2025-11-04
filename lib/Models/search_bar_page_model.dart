@@ -6,18 +6,106 @@ import '../Presenters/search_bar_page_presenter.dart';
 
 class EventsDataHolder {
 
+    //variables for Events
+    late final String creatorID; 
+    late final String date; 
+    late final String description; 
+    late final String imageURL; 
+    late final String location;
+    late final String subtitle;
+    late final String time; 
+    late final String title; 
+
+  
+
+
+    //constructors 
+
+    EventsDataHolder(String _creatorId, String _date, String _description, 
+      String _imageURL, String _location, String _subtitle, String _time, String _title  ) {
+
+      creatorID = _creatorId ; 
+      date = _date; 
+      description = _description; 
+      imageURL = _imageURL; 
+      location = _location;
+      subtitle = _subtitle;
+      time = _time; 
+      title = _title; 
+
+    }
+    //getters 
+    String getCreatorID() { 
+      return creatorID; 
+    }
+
+    String getDate() { 
+      return date; 
+    }
+    String getDescription() { 
+      return description; 
+    }
+    String getimageURL() { 
+      return imageURL; 
+    }
+    String getLocation() { 
+      return location; 
+    }
+    String getSubtitle() { 
+      return subtitle; 
+    }
+    String getTime() { 
+      return time; 
+    }
+    String getTitle() { 
+      return title; 
+    }
+
 
 
 }
 
 
 class GamesDataHolder {
+  // variables for Games
+  late final String description; 
+  late final String name; 
+
+  // constructors
+  GamesDataHolder(String _description, String _title) { 
+    description = _description; 
+    name = _title;
+  }
+
+  // getters 
+  String getDescription() {
+    return description;
+  }
+
+  String getName() {
+    return name;
+  }
 
 }
 
 
 class userDataHolder {
+  // variables
+  late final String name; 
+  late final String profileImagePath; 
 
+  //constructors
+  userDataHolder(String _name, String _profileImagePath) {
+    name = _name;
+    profileImagePath = _profileImagePath;
+  }
+  // getters
+  String getName() {
+    return name;
+  }
+  String getProfileImagePath() {
+    return profileImagePath;
+  }
 
 }
 
@@ -26,20 +114,24 @@ class userDataHolder {
 
 class SearchBarViewModel extends SearchPagePresenter{
 
-
-  List<EventsDataHolder> searchFirebaseForEvents() {
+  //methods to search for the data
+  List<EventsDataHolder> searchFirebaseForEvents(String SearchName) {
     
   } 
 
 
-  List<userDataHolder> searchFirebaseForUsers() {
+  List<userDataHolder> searchFirebaseForUsers(String SearchName) {
 
 
   }
 
-  List<GamesDataHolder> searchFirebaseForGames() {
+  List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
 
     
+  }
+  //methods to change the filter options
+  void changeCheck() {
+  
   }
 
   
