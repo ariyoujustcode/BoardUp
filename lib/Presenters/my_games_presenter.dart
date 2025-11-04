@@ -36,12 +36,24 @@ class MyGamesPresenter {
     view.navigateToGameDetails(game);
   }
 
+  void onGameOptionsPressed(Game game) {
+    view.showGameOptions(game);
+  }
+
   void onAddGameTapped() {
     view.navigateToAddGame();
   }
 
-  void onGameOptionsPressed(Game game) {
-    view.showGameOptions(game);
+  Future<void> addGame(Game game) async {
+    try {
+      view.showLoading();
+      await repository.addGameToCollection(userId, game);
+      await loadGames(); // ✅ now this works
+    } catch (e) {
+      view.showError('Failed to add game: $e');
+    } finally {
+      view.hideLoading();
+    }
   }
 
   Future<void> removeGame(Game game) async {
@@ -61,9 +73,10 @@ class MyGamesPresenter {
     }
   }
 
+  // Updated to pass full Game object
   Future<void> undoRemoveGame(Game game) async {
     try {
-      await repository.addGameToCollection(userId, game.id);
+      await repository.addGameToCollection(userId, game);
       _games.add(game);
       view.displayGames(_games);
     } catch (e) {
