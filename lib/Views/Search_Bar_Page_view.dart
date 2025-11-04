@@ -41,10 +41,24 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 
                 ), 
 
-              Checkbox(value: titleCheck, onChanged: , )
-      
+              Text( 
+                'Search by: ',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+
+              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Games', ),
+
+              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Users', ),
+
+              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Event Titles', ),
+
+              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Event dates', ),
+
+              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Games', ),
+              
 
           ],),)
+          
         
 
 
