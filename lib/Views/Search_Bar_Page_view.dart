@@ -17,6 +17,8 @@ class SearchBarPageView extends StatefulWidget {
 class _SearchBarPageState extends State<SearchBarPageView> {
   
 
+  late bool titleCheck; 
+
   late final SearchPagePresenter presenter; 
   @override
   Widget build (BuildContext context) {
@@ -27,7 +29,26 @@ class _SearchBarPageState extends State<SearchBarPageView> {
       
       ),
 
-      body: 
+      body: Padding(
+
+
+        padding: const EdgeInsets.all(20.0),
+        child: Center(
+          child: Column(
+            children: [
+              TextField(
+                onChanged: //add function in presenter and model for finding titles. 
+                
+                ), 
+
+              Checkbox(value: titleCheck, onChanged: , )
+      
+
+          ],),)
+        
+
+
+        )
 
         
     );
