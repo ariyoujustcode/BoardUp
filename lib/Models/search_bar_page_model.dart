@@ -112,7 +112,8 @@ class userDataHolder {
 
 
 
-class SearchBarViewModel extends SearchPagePresenter{
+class SearchBarViewModel {
+//bools for the filter checkboxes
 
 late bool gamesCheck; 
 late bool eventsGameCheck; 
@@ -120,9 +121,11 @@ late bool userNameCheck;
 late bool eventsTitleCheck; 
 late bool gamesByGenreCheck; 
 
-
+//constructors
 
 SearchBarViewModel(){
+  
+  
   gamesCheck = false;
   eventsGameCheck = false;
   userNameCheck = false; 

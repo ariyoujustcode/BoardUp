@@ -19,7 +19,7 @@ class _SearchBarPageState extends State<SearchBarPageView> {
 
   late bool titleCheck; 
 
-  late final SearchPagePresenter presenter; 
+  late final SearchPagePresenter _presenter; 
   @override
   Widget build (BuildContext context) {
     return Scaffold( 

@@ -23,7 +23,7 @@ import 'package:commit_crew_project/Models/search_bar_page_model.dart';
   }
 
   void changeCheckUser() {
-    _view.changeCheckUser();
+    _view.changeCheckUserName();
 
   }
 
