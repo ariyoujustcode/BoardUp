@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import '../Views/map_view.dart';
-import 'package:intl/intl.dart'; //Date Formatting
-import 'package:latlong2/latlong.dart'; //Location
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
@@ -34,29 +34,93 @@ class _EditEventViewState extends State<EditEventView> {
 
   @override
   void initState() {
-    super.initState();
-    _imageController = TextEditingController(text: widget.existingEvent?.imageUrl ?? '');
-    _titleController = TextEditingController(text: widget.existingEvent?.title ?? '');
-    _subtitleController = TextEditingController(text: widget.existingEvent?.subtitle ?? '');
-    _descriptionController = TextEditingController(text: widget.existingEvent?.description ?? '');
-    _dateTimeController = TextEditingController(
-      text: widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
-          ? "${widget.existingEvent!.date} • ${widget.existingEvent!.time}"
-          : '',
-    );
-    _locationNameController = TextEditingController(text: widget.existingEvent?.locationName ?? '');
-    _locationController = TextEditingController(text: widget.existingEvent?.location ?? '');
+  super.initState();
+
+  _imageController = TextEditingController();
+  _titleController = TextEditingController();
+  _subtitleController = TextEditingController();
+  _descriptionController = TextEditingController();
+  _dateTimeController = TextEditingController();
+  _locationNameController = TextEditingController();
+  _locationController = TextEditingController();
+
+  if (widget.existingEvent != null) {
+    final event = widget.existingEvent!;
+
+    try {
+      // Parse the saved date (supports both ISO and readable formats)
+      DateTime datePart;
+      if (event.date.contains('-')) {
+        datePart = DateFormat('yyyy-MM-dd').parse(event.date);
+      } else {
+        datePart = DateFormat('MMM d, yyyy').parse(event.date);
+      }
+
+      // Parse the saved time, defaulting to 00:00 only if invalid
+      final parsedTime = _parseTimeOfDay(event.time);
+      _selectedDateTime = DateTime(
+        datePart.year,
+        datePart.month,
+        datePart.day,
+        parsedTime.hour,
+        parsedTime.minute,
+      );
+    } catch (_) {
+      // If anything fails, fallback gracefully
+      _selectedDateTime = DateTime.now();
+    }
+
+    // Fill UI fields with existing data
+    _imageController.text = event.imageUrl;
+    _titleController.text = event.title;
+    _subtitleController.text = event.subtitle;
+    _descriptionController.text = event.description;
+    _locationController.text = event.location;
+    _locationNameController.text = event.locationName;
+    _dateTimeController.text =
+        "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
+    }
+  }
+
+  TimeOfDay _parseTimeOfDay(String timeString) {
+    try {
+      if (timeString.trim().isEmpty) throw Exception();
+      final format = DateFormat.jm(); // e.g. 5:30 PM
+      final dt = format.parse(timeString);
+      return TimeOfDay.fromDateTime(dt);
+    } catch (_) {
+      // If parsing fails, return 00:00 (midnight) instead of "now"
+      return const TimeOfDay(hour: 0, minute: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _imageController.dispose();
+    _titleController.dispose();
+    _subtitleController.dispose();
+    _descriptionController.dispose();
+    _dateTimeController.dispose();
+    _locationNameController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  //Attempts to parse a [TimeOfDay] from string, returning null if invalid.
+  TimeOfDay? _tryParseTimeOfDay(String timeString) {
+    try {
+      final format = DateFormat.jm();
+      final dt = format.parse(timeString);
+      return TimeOfDay.fromDateTime(dt);
+    } catch (_) {
+      return null;
+    }
   }
 
   //Combined Date + Time picker
   Future<void> _pickDateTime() async {
     final now = DateTime.now();
-
-    //Parse existing date if editing
-    DateTime initialDate = _selectedDateTime ??
-        (widget.existingEvent != null && widget.existingEvent!.date.isNotEmpty
-            ? DateFormat('yyyy-MM-dd').parse(widget.existingEvent!.date)
-            : now);
+    final initialDate = _selectedDateTime ?? now;
 
     //Pick Date
     final pickedDate = await showDatePicker(
@@ -71,12 +135,12 @@ class _EditEventViewState extends State<EditEventView> {
     //Pick Time
     final pickedTime = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_selectedDateTime ?? now),
+      initialTime: TimeOfDay.fromDateTime(initialDate),
     );
 
     if (pickedTime == null) return;
 
-    //Combine into DateTime
+    //Combine both
     final combined = DateTime(
       pickedDate.year,
       pickedDate.month,
@@ -94,7 +158,11 @@ class _EditEventViewState extends State<EditEventView> {
 
   Future<void> _saveEvent() async {
     if (_formKey.currentState!.validate()) {
-      final eventDate = _selectedDateTime ?? DateTime.now();
+      //Preserve previous event time if unchanged
+      final eventDateTime = _selectedDateTime ??
+          (widget.existingEvent != null
+              ? _combineExistingDateTime(widget.existingEvent!)
+              : DateTime.now());
 
       final event = Event(
         id: widget.existingEvent?.id,
@@ -103,8 +171,8 @@ class _EditEventViewState extends State<EditEventView> {
         title: _titleController.text,
         subtitle: _subtitleController.text,
         description: _descriptionController.text,
-        date: DateFormat('yyyy-MM-dd').format(eventDate),
-        time: DateFormat('h:mm a').format(eventDate),
+        date: DateFormat('MMM d, yyyy').format(eventDateTime),
+        time: DateFormat('h:mm a').format(eventDateTime),
         locationName: _locationNameController.text,
         location: _locationController.text,
       );
@@ -116,6 +184,30 @@ class _EditEventViewState extends State<EditEventView> {
       }
 
       if (mounted) Navigator.pop(context);
+    }
+  }
+
+  DateTime _combineExistingDateTime(Event event) {
+    try {
+      DateTime datePart;
+      if (event.date.contains('-')) {
+        datePart = DateFormat('yyyy-MM-dd').parse(event.date);
+      } else {
+        datePart = DateFormat('MMM d, yyyy').parse(event.date);
+      }
+
+      final timePart = _tryParseTimeOfDay(event.time) ??
+          TimeOfDay(hour: 12, minute: 0);
+
+      return DateTime(
+        datePart.year,
+        datePart.month,
+        datePart.day,
+        timePart.hour,
+        timePart.minute,
+      );
+    } catch (_) {
+      return DateTime.now();
     }
   }
 
@@ -152,7 +244,6 @@ class _EditEventViewState extends State<EditEventView> {
                 maxLines: 2,
               ),
               //Combined Date + Time Picker Field
-              //TODO: Don't update date + time unless opening the date & time UI
               TextFormField(
                 controller: _dateTimeController,
                 decoration: const InputDecoration(
@@ -161,17 +252,16 @@ class _EditEventViewState extends State<EditEventView> {
                 ),
                 readOnly: true,
                 onTap: _pickDateTime,
-                validator: (value) => value!.isEmpty ? 'Select date & time' : null,
+                validator: (value) =>
+                    value!.isEmpty ? 'Select date & time' : null,
               ),
-              //Location Name Field
               TextFormField(
                 controller: _locationNameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Location Name',
                   suffixIcon: Icon(Icons.location_city),
                 ),
               ),
-              //Location Coordinates Field + Map Picker
               TextFormField(
                 controller: _locationController,
                 decoration: InputDecoration(
@@ -189,11 +279,11 @@ class _EditEventViewState extends State<EditEventView> {
                           );
                         } catch (_) {}
                       }
-                      //Open the map picker
                       final selectedLocation = await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => MapView(initialLocation: initialLoc),
+                          builder: (context) =>
+                              MapView(initialLocation: initialLoc),
                         ),
                       );
                       if (selectedLocation != null) {
@@ -206,7 +296,7 @@ class _EditEventViewState extends State<EditEventView> {
                   ),
                 ),
               ),
-              const SizedBox(height: 80), //Spacer to avoid overlap with bottom button
+              const SizedBox(height: 80),
             ],
           ),
         ),
