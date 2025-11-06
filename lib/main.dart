@@ -1,72 +1,100 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'firebase_options.dart'; 
-//Import all the views here
+import 'package:firebase_auth/firebase_auth.dart';
+import 'firebase_options.dart';
 import 'Views/auth_page_view.dart';
 import 'Models/user_profile_model.dart';
 import 'profile_page_repository.dart';
 import 'Presenters/edit_profile_presenter.dart';
 import 'Presenters/home_page_presenter.dart';
 import 'Views/home_page_view.dart';
-import 'Views/auth_page_view.dart';
 import 'Views/settings_page_view.dart';
 import 'Views/profile_page_view.dart';
 import 'Views/games_page_view.dart';
 import 'Views/reviews_page_view.dart';
 import 'Views/edit_profile_view.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+import 'Views/events_page_view.dart';
+import 'settings_repository.dart';
 
 const clientId = 'YOUR_CLIENT_ID';
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final UserSettingsRepository _settingsRepo = UserSettingsRepository();
+
+  @override
+  void initState() {
+    super.initState();
+    _auth.authStateChanges().listen((user) async {
+      if (user != null) { //Load settings on sign in
+        await _applyUserSettings();
+      } else { //Revert settings when logged out
+        setState(() => _themeMode = ThemeMode.light);
+      }
+    });
+  }
+
+  Future<void> _applyUserSettings() async { //Load settings from Firebase
+    try {
+      final settings = await _settingsRepo.fetchUserSettings();
+      final darkMode = settings['Dark Mode'] ?? false;
+      setState(() {
+        _themeMode = darkMode ? ThemeMode.dark : ThemeMode.light;
+      });
+    } catch (e) {
+      debugPrint("Error applying user settings: $e");
+    }
+  }
+
+  void _toggleDarkMode(bool enabled) async {
+    setState(() => _themeMode = enabled ? ThemeMode.dark : ThemeMode.light);
+    await _settingsRepo.setUserSetting("Dark Mode", enabled);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-
       debugShowCheckedModeBanner: false,
       title: 'Board Game Meet and Play',
-      theme: ThemeData.dark(),
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: _themeMode,
       home: HomePageView(presenter: HomePagePresenter()),
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
-        '/authentication': (context) =>
-            const AuthPageView(clientId: clientId, title: '',),
-        '/settings': (context) =>
-            const SettingsPageView(title: 'Settings Page'),
-        '/profile': (context) => 
-            ProfilePageView(title: 'Profile Page'), //ProfileView creates/fetches the user model
+        '/authentication': (context) => const AuthPageView(clientId: clientId),
+        '/settings': (context) => SettingsPageView(
+              title: 'Settings Page',
+              onThemeChanged: _toggleDarkMode,
+              isDarkMode: _themeMode == ThemeMode.dark,
+            ),
+        '/profile': (context) => ProfilePageView(title: 'Profile Page'),
         '/edit_profile': (context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-          final userProfile = UserProfileModel(
-            userId: args?['userId'] ?? 'guest_user',
-            username: args?['username'] ?? 'Guest User',
-            description: args?['description'] ?? '',
-            profileImagePath: args?['profileImagePath'] ?? '',
-            favoriteGames: List<String>.from(args?['games'] ?? const []),
-            favoriteGameGenres: List<String>.from(args?['genres'] ?? const []),
-          );
+          final profile = ModalRoute.of(context)!.settings.arguments as UserProfileModel;
           return EditProfileView(
             presenter: EditProfilePresenter(
-              userProfile: userProfile,
+              userProfile: profile,
               onUpdate: () {},
               repository: FirebaseProfilePageRepository(),
             ),
           );
         },
-        '/my_games': (context) =>
-            const MyGamesPage(title: 'My Games Page', userId: ''),
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
+        '/events': (context) => const EventsPageView(title: 'Events Page'),
       },
     );
   }

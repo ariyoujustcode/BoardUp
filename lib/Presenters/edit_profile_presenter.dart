@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../Models/user_profile_model.dart';
 import '../profile_page_repository.dart';
 
@@ -16,12 +15,61 @@ class EditProfilePresenter {
   })  : _userProfile = userProfile,
         _repository = repository;
 
+  //List of board game genres for toggling
+  static const List<String> availableGenres = [
+    "Abstract",
+    "Adventure",
+    "Area Control",
+    "Card Game",
+    "Cooperative",
+    "Deck-Building",
+    "Dice Game",
+    "Economic",
+    "Engine-Building",
+    "Family",
+    "Legacy",
+    "Party",
+    "Puzzle",
+    "Social Deduction",
+    "Strategy",
+    "Thematic",
+    "Tile Placement",
+    "Trivia",
+    "War",
+    "Worker Placement",
+  ];
+
+  //Local user avatars
+  static const userAvatars = [
+    'assets/images/default_avatar.png',
+    'assets/images/avatar1.png',
+    'assets/images/avatar2.png',
+    'assets/images/avatar3.png',
+    'assets/images/avatar4.png',
+    'assets/images/avatar5.png',
+  ];
+
+  //Getters
   String get username => _userProfile.username;
   String get description => _userProfile.description;
   String get profileImagePath => _userProfile.profileImagePath;
   List<String> get favoriteGames => _userProfile.favoriteGames;
   List<String> get favoriteGenres => _userProfile.favoriteGameGenres;
 
+  //Genre selection logic
+  bool isGenreSelected(String genre) =>
+      _userProfile.favoriteGameGenres.contains(genre);
+
+  void toggleGenre(String genre) {
+    if (isGenreSelected(genre)) {
+      _userProfile.favoriteGameGenres.remove(genre);
+    } else {
+      _userProfile.favoriteGameGenres.add(genre);
+    }
+    onUpdate();
+  }
+
+  //Profile field updates
   void updateUsername(String newUsername) {
     _userProfile.username = newUsername.trim();
     onUpdate();
@@ -32,6 +80,7 @@ class EditProfilePresenter {
     onUpdate();
   }
 
+  //Favorite games
   void addGame(String game) {
     final trimmed = game.trim();
     if (trimmed.isNotEmpty && !_userProfile.favoriteGames.contains(trimmed)) {
@@ -45,49 +94,75 @@ class EditProfilePresenter {
     onUpdate();
   }
 
-  void addGenre(String genre) {
-    final trimmed = genre.trim();
-    if (trimmed.isNotEmpty && !_userProfile.favoriteGameGenres.contains(trimmed)) {
-      _userProfile.favoriteGameGenres.add(trimmed);
+  //Avatar picker using local assets
+  Future<void> chooseProfileAvatar(BuildContext context) async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Choose an Avatar"),
+        content: SizedBox(
+          width: 300,
+          height: 300,
+          child: GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            ),
+            itemCount: userAvatars.length,
+            itemBuilder: (context, index) {
+              final avatar = userAvatars[index];
+              return InkWell(
+                onTap: () => Navigator.pop(context, avatar),
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Colors.grey.withValues(alpha: 0.5),
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(avatar, fit: BoxFit.cover),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    if (selected != null) {
+      _userProfile.profileImagePath = selected;
       onUpdate();
     }
   }
 
-  void removeGenre(String genre) {
-    _userProfile.favoriteGameGenres.remove(genre);
-    onUpdate();
-  }
-
-  Future<void> pickProfileImage(BuildContext context) async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked != null) {
-      _userProfile.profileImagePath = picked.path;
-      onUpdate();
-    }
-  }
-
+  //Save changes to Firebase
   Future<void> saveChanges(BuildContext context) async {
-    try {
-      if (_userProfile.profileImagePath.isNotEmpty &&
-          !_userProfile.profileImagePath.startsWith('https://')) {
-        final url = await _repository.uploadProfileImage(
-          File(_userProfile.profileImagePath),
-        );
-        _userProfile.profileImagePath = url;
-      }
-
-      await _repository.setUserProfile(_userProfile);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Profile saved successfully.")),
-      );
-
-      Navigator.pop(context);
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to save profile: $e")),
-      );
+  try {
+    //Only upload if it's a real file (not asset and not already URL)
+    final path = _userProfile.profileImagePath;
+    if (path.isNotEmpty &&
+        !path.startsWith('https://') &&
+        !path.startsWith('assets/')) {
+      final url = await _repository.uploadProfileImage(File(path));
+      _userProfile.profileImagePath = url;
     }
+
+    await _repository.setUserProfile(_userProfile);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Profile saved successfully.")),
+    );
+
+    Navigator.pop(context);
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Failed to save profile: $e")),
+    );
   }
+}
 }

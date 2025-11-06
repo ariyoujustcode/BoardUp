@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import '../Presenters/edit_profile_presenter.dart';
 
@@ -56,20 +55,18 @@ class _EditProfileViewState extends State<EditProfileView> {
             //Profile Image
             Center(
               child: GestureDetector(
-                onTap: () => presenter.pickProfileImage(context),
+                onTap: () => presenter.chooseProfileAvatar(context),
                 child: CircleAvatar(
                   radius: 50,
                   backgroundImage: presenter.profileImagePath.isNotEmpty
-                      ? FileImage(File(presenter.profileImagePath))
-                      : const AssetImage('images/default_avatar.png')
-                          as ImageProvider,
+                  ? AssetImage(presenter.profileImagePath) 
+                  : const AssetImage('assets/images/default_avatar.png'),
                   child: Align(
                     alignment: Alignment.bottomRight,
                     child: CircleAvatar(
-                      backgroundColor: Colors.blueAccent,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       radius: 16,
-                      child: const Icon(Icons.camera_alt,
-                          size: 18, color: Colors.white),
+                      child: const Icon(Icons.photo_camera, size: 18, color: Colors.white),
                     ),
                   ),
                 ),
@@ -150,7 +147,7 @@ class _EditProfileViewState extends State<EditProfileView> {
               ],
             ),
             const SizedBox(height: 24),
-            //Favorite Genres
+            // Favorite Genres
             const Text(
               "Favorite Genres",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -159,38 +156,18 @@ class _EditProfileViewState extends State<EditProfileView> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: presenter.favoriteGenres
-                  .map((genre) => Chip(
-                        label: Text(genre),
-                        onDeleted: () {
-                          setState(() => presenter.removeGenre(genre));
-                        },
-                      ))
-                  .toList(),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _genreController,
-                    decoration: const InputDecoration(
-                      hintText: "Add a new genre...",
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      presenter.addGenre(_genreController.text);
-                      _genreController.clear();
-                    });
+              children: EditProfilePresenter.availableGenres.map((genre) {
+                final isSelected = presenter.isGenreSelected(genre);
+                return FilterChip(
+                  label: Text(genre),
+                  selected: isSelected,
+                  onSelected: (_) {
+                    setState(() => presenter.toggleGenre(genre));
                   },
-                  child: const Text("Add"),
-                ),
-              ],
+                  selectedColor: Colors.blueAccent.shade100,
+                  checkmarkColor: Colors.white,
+                );
+              }).toList(),
             ),
             const SizedBox(height: 32),
             //Save Button
