@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
+import '../Views/map_view.dart';
 import 'package:intl/intl.dart'; //Date Formatting
+import 'package:latlong2/latlong.dart'; //Location
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
@@ -25,6 +27,7 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _subtitleController;
   late TextEditingController _descriptionController;
   late TextEditingController _dateTimeController;
+  late TextEditingController _locationNameController;
   late TextEditingController _locationController;
 
   DateTime? _selectedDateTime;
@@ -41,6 +44,7 @@ class _EditEventViewState extends State<EditEventView> {
           ? "${widget.existingEvent!.date} • ${widget.existingEvent!.time}"
           : '',
     );
+    _locationNameController = TextEditingController(text: widget.existingEvent?.locationName ?? '');
     _locationController = TextEditingController(text: widget.existingEvent?.location ?? '');
   }
 
@@ -101,6 +105,7 @@ class _EditEventViewState extends State<EditEventView> {
         description: _descriptionController.text,
         date: DateFormat('yyyy-MM-dd').format(eventDate),
         time: DateFormat('h:mm a').format(eventDate),
+        locationName: _locationNameController.text,
         location: _locationController.text,
       );
 
@@ -144,9 +149,10 @@ class _EditEventViewState extends State<EditEventView> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Description'),
-                maxLines: 3,
+                maxLines: 2,
               ),
               //Combined Date + Time Picker Field
+              //TODO: Don't update date + time unless opening the date & time UI
               TextFormField(
                 controller: _dateTimeController,
                 decoration: const InputDecoration(
@@ -157,9 +163,48 @@ class _EditEventViewState extends State<EditEventView> {
                 onTap: _pickDateTime,
                 validator: (value) => value!.isEmpty ? 'Select date & time' : null,
               ),
+              //Location Name Field
+              TextFormField(
+                controller: _locationNameController,
+                decoration: InputDecoration(
+                  labelText: 'Location Name',
+                  suffixIcon: Icon(Icons.location_city),
+                ),
+              ),
+              //Location Coordinates Field + Map Picker
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(labelText: 'Location'),
+                decoration: InputDecoration(
+                  labelText: 'Location Coordinates',
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.map),
+                    onPressed: () async {
+                      LatLng? initialLoc;
+                      final parts = _locationController.text.split(',');
+                      if (parts.length == 2) {
+                        try {
+                          initialLoc = LatLng(
+                            double.parse(parts[0].trim()),
+                            double.parse(parts[1].trim()),
+                          );
+                        } catch (_) {}
+                      }
+                      //Open the map picker
+                      final selectedLocation = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MapView(initialLocation: initialLoc),
+                        ),
+                      );
+                      if (selectedLocation != null) {
+                        setState(() {
+                          _locationController.text =
+                              '${selectedLocation.latitude.toStringAsFixed(5)}, ${selectedLocation.longitude.toStringAsFixed(5)}';
+                        });
+                      }
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 80), //Spacer to avoid overlap with bottom button
             ],

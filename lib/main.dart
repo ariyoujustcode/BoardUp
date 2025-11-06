@@ -16,7 +16,7 @@ import 'Views/edit_profile_view.dart';
 import 'Views/events_page_view.dart';
 import 'settings_repository.dart';
 
-const clientId = 'YOUR_CLIENT_ID';
+const clientId = 'YOUR_CLIENT_ID';  
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

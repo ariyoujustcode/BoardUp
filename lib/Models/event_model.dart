@@ -7,6 +7,7 @@ class Event {
   String description;
   String date;
   String time;
+  String locationName;
   String location;
 
   Event({
@@ -18,6 +19,7 @@ class Event {
     required this.description,
     required this.date,
     required this.time,
+    required this.locationName,
     required this.location,
   });
 
@@ -30,6 +32,7 @@ class Event {
       'description': description,
       'date': date,
       'time': time,
+      'locationName': locationName,
       'location': location,
     };
   }
@@ -44,6 +47,7 @@ class Event {
       description: data['description'] ?? '',
       date: data['date'] ?? '',
       time: data['time'] ?? '',
+      locationName: data['locationName'] ?? '',
       location: data['location'] ?? '',
     );
   }
@@ -57,6 +61,7 @@ class Event {
     String? description,
     String? date,
     String? time,
+    String? locationName,
     String? location,
   }) {
     return Event(
@@ -68,6 +73,7 @@ class Event {
       description: description ?? this.description,
       date: date ?? this.date,
       time: time ?? this.time,
+      locationName: locationName ?? this.locationName,
       location: location ?? this.location,
     );
   }
