@@ -76,7 +76,7 @@ class _MyAppState extends State<MyApp> {
       home: HomePageView(presenter: HomePagePresenter()),
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
-        '/authentication': (context) => const AuthPageView(clientId: clientId),
+        '/authentication': (context) => const AuthPageView(clientId: clientId, title: '',),
         '/settings': (context) => SettingsPageView(
               title: 'Settings Page',
               onThemeChanged: _toggleDarkMode,
