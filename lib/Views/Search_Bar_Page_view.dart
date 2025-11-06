@@ -54,7 +54,6 @@ class _SearchBarPageState extends State<SearchBarPageView> {
 
               Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Event dates', ),
 
-              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Games', ),
               
               
           ],),)

@@ -1,7 +1,5 @@
-
-
-
-
+import 'dart:core';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../Presenters/search_bar_page_presenter.dart';
 
 class EventsDataHolder {
@@ -72,10 +70,7 @@ class GamesDataHolder {
   late final String name; 
 
   // constructors
-  GamesDataHolder(String _description, String _title) { 
-    description = _description; 
-    name = _title;
-  }
+  GamesDataHolder({required String description, required String name});
 
   // getters 
   String getDescription() {
@@ -120,6 +115,8 @@ late bool eventsGameCheck;
 late bool userNameCheck; 
 late bool eventsTitleCheck; 
 late bool gamesByGenreCheck; 
+late List<GamesDataHolder> gamesSearchList;
+
 
 //constructors
 
@@ -130,25 +127,65 @@ SearchBarViewModel(){
   eventsGameCheck = false;
   userNameCheck = false; 
   eventsTitleCheck = false;
-  gamesByGenreCheck = false;
+
+  
 
 
 }
 
 
   //methods to search for the data
-  List<EventsDataHolder> searchFirebaseForEvents(String SearchName) {
+  Future List<EventsDataHolder> searchFirebaseForEvents(String SearchName) async {
     
   } 
 
 
-  List<userDataHolder> searchFirebaseForUsers(String SearchName) {
+  Future List<userDataHolder> searchFirebaseForUsers(String SearchName) async{
 
 
   }
 
-  List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
-    
+  Future<List<GamesDataHolder>> searchFirebaseForGames(String SearchName) async{
+    try { 
+      final collectionRef = FirebaseFirestore.instance.collection('games', );
+
+      final querySnapshot = await collectionRef.get(); 
+
+      print('query snapshot refrence: ${querySnapshot.docs.length}')
+      final GamesList = querySnapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return GamesDataHolder(
+          
+          description: data['games']?.toString() ?? '', 
+        
+          name: data['name']?.toString() ?? '', 
+           
+        ); 
+        
+
+      }).toList();
+
+      for(GamesDataHolder dataHolder in GamesList) {
+        if(gamesCheck == true) {
+          if(dataHolder.getDescription().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            GamesList.remove(dataHolder);
+          }
+        }
+      }
+
+      return GamesList;
+
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+
+    return <GamesDataHolder>[];
     
   }
   //methods to change the filter options
@@ -190,14 +227,6 @@ SearchBarViewModel(){
     }
   }
 
-  void changeCheckGamesByGenre() {
-    if(gamesByGenreCheck == true) {
-      gamesByGenreCheck = false;
-    }
-    else {
-      gamesByGenreCheck = true; 
-    }
-  }
-  
+
 
 }
