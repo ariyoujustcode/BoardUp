@@ -114,6 +114,25 @@ class userDataHolder {
 
 class SearchBarViewModel extends SearchPagePresenter{
 
+late bool gamesCheck; 
+late bool eventsGameCheck; 
+late bool userNameCheck; 
+late bool eventsTitleCheck; 
+late bool gamesByGenreCheck; 
+
+
+
+SearchBarViewModel(){
+  gamesCheck = false;
+  eventsGameCheck = false;
+  userNameCheck = false; 
+  eventsTitleCheck = false;
+  gamesByGenreCheck = false;
+
+
+}
+
+
   //methods to search for the data
   List<EventsDataHolder> searchFirebaseForEvents(String SearchName) {
     
@@ -126,14 +145,56 @@ class SearchBarViewModel extends SearchPagePresenter{
   }
 
   List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
-
+    
     
   }
   //methods to change the filter options
-  void changeCheck() {
-  
+  void changeCheckGames() {
+    if(gamesCheck == true) {
+      gamesCheck = false;
+    }
+    else {
+      gamesCheck = true; 
+    }
   }
 
+  void changeCheckUserName() {
+    if(userNameCheck == true) {
+      userNameCheck = false;
+    }
+    else {
+      userNameCheck = true; 
+    }
+  }
+
+ 
+  void changeCheckEventsByGame() {
+    if(eventsGameCheck == true) {
+      eventsGameCheck = false;
+    }
+    else {
+      eventsGameCheck = true; 
+    }
+  }
+
+
+  void changeCheckEventsByTitle() {
+    if(eventsTitleCheck == true) {
+      eventsTitleCheck = false;
+    }
+    else {
+      eventsTitleCheck = true; 
+    }
+  }
+
+  void changeCheckGamesByGenre() {
+    if(gamesByGenreCheck == true) {
+      gamesByGenreCheck = false;
+    }
+    else {
+      gamesByGenreCheck = true; 
+    }
+  }
   
 
 }
