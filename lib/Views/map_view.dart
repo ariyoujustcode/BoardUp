@@ -48,7 +48,7 @@ class _MapViewState extends State<MapView> {
         mapController: _mapController,
         options: MapOptions(
           initialCenter: _selectedLocation!,
-          initialZoom: 13.0,
+          initialZoom: 10.0,
           onTap: _onTap,
         ),
         children: [

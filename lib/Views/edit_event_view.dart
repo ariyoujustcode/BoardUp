@@ -47,8 +47,7 @@ class _EditEventViewState extends State<EditEventView> {
   if (widget.existingEvent != null) {
     final event = widget.existingEvent!;
 
-    try {
-      //Parse the saved date (supports both ISO and readable formats)
+    try { //Read dates from Firebase (previous and current format)
       DateTime datePart;
       if (event.date.contains('-')) {
         datePart = DateFormat('yyyy-MM-dd').parse(event.date);
@@ -56,8 +55,7 @@ class _EditEventViewState extends State<EditEventView> {
         datePart = DateFormat('MMM d, yyyy').parse(event.date);
       }
 
-      //Parse the saved time, defaulting to 00:00 only if invalid
-      final parsedTime = _parseTimeOfDay(event.time);
+      final parsedTime = _parseTimeOfDay(event.time); //Try to read time from Firebase
       _selectedDateTime = DateTime(
         datePart.year,
         datePart.month,
@@ -66,11 +64,10 @@ class _EditEventViewState extends State<EditEventView> {
         parsedTime.minute,
       );
     } catch (_) {
-      //If anything fails, fallback gracefully
-      _selectedDateTime = DateTime.now();
+      _selectedDateTime = DateTime.now(); //Set to current time if it fails
     }
 
-    // Fill UI fields with existing data
+    //Fill UI fields with existing data
     _imageController.text = event.imageUrl;
     _titleController.text = event.title;
     _subtitleController.text = event.subtitle;
@@ -83,15 +80,31 @@ class _EditEventViewState extends State<EditEventView> {
   }
 
   TimeOfDay _parseTimeOfDay(String timeString) {
-    try {
-      if (timeString.trim().isEmpty) throw Exception();
-      final format = DateFormat.jm(); // e.g. 5:30 PM
-      final dt = format.parse(timeString);
-      return TimeOfDay.fromDateTime(dt);
-    } catch (_) {
-      // If parsing fails, return 00:00 (midnight) instead of "now"
-      return const TimeOfDay(hour: 0, minute: 0);
+    String cleaned = timeString.trim().toUpperCase();
+
+    //Normalize common variations
+    cleaned = cleaned
+        .replaceAll('.', '')     //remove periods in "p.m." etc
+        .replaceAll('AM', ' AM') //ensure spacing
+        .replaceAll('PM', ' PM')
+        .replaceAll(RegExp(r'\s+'), ' '); //collapse multiple spaces
+
+    //Ensure valid format for parser
+    final formats = [
+      DateFormat('h:mm a'),   //3:00 PM
+      DateFormat('hh:mm a'),  //03:00 PM
+      DateFormat('h:mma'),    //3:00PM
+      DateFormat('H:mm'),     //15:00 (24-hour)
+    ];
+
+    for (final format in formats) {
+      try {
+        final dt = format.parse(cleaned);
+        return TimeOfDay.fromDateTime(dt);
+      } catch (_) {}
     }
+
+    return const TimeOfDay(hour: 12, minute: 0);
   }
 
   @override
