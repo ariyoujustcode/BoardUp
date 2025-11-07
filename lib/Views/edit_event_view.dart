@@ -48,7 +48,7 @@ class _EditEventViewState extends State<EditEventView> {
     final event = widget.existingEvent!;
 
     try {
-      // Parse the saved date (supports both ISO and readable formats)
+      //Parse the saved date (supports both ISO and readable formats)
       DateTime datePart;
       if (event.date.contains('-')) {
         datePart = DateFormat('yyyy-MM-dd').parse(event.date);
@@ -56,7 +56,7 @@ class _EditEventViewState extends State<EditEventView> {
         datePart = DateFormat('MMM d, yyyy').parse(event.date);
       }
 
-      // Parse the saved time, defaulting to 00:00 only if invalid
+      //Parse the saved time, defaulting to 00:00 only if invalid
       final parsedTime = _parseTimeOfDay(event.time);
       _selectedDateTime = DateTime(
         datePart.year,
@@ -66,7 +66,7 @@ class _EditEventViewState extends State<EditEventView> {
         parsedTime.minute,
       );
     } catch (_) {
-      // If anything fails, fallback gracefully
+      //If anything fails, fallback gracefully
       _selectedDateTime = DateTime.now();
     }
 
