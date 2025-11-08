@@ -73,7 +73,6 @@ class MyGamesPresenter {
     }
   }
 
-  // Updated to pass full Game object
   Future<void> undoRemoveGame(Game game) async {
     try {
       await repository.addGameToCollection(userId, game);
@@ -82,11 +81,6 @@ class MyGamesPresenter {
     } catch (e) {
       view.showError('Failed to undo: ${e.toString()}');
     }
-  }
-
-  void onSortTapped() {
-    // Implement sorting logic
-    // Could show a dialog with sort options
   }
 
   int get gameCount => _games.length;
