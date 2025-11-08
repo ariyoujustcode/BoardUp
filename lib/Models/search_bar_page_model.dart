@@ -1,4 +1,6 @@
 import 'dart:core';
+import 'package:commit_crew_project/Models/event_model.dart';
+import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../Presenters/search_bar_page_presenter.dart';
 
@@ -19,19 +21,8 @@ class EventsDataHolder {
 
     //constructors 
 
-    EventsDataHolder(String _creatorId, String _date, String _description, 
-      String _imageURL, String _location, String _subtitle, String _time, String _title  ) {
-
-      creatorID = _creatorId ; 
-      date = _date; 
-      description = _description; 
-      imageURL = _imageURL; 
-      location = _location;
-      subtitle = _subtitle;
-      time = _time; 
-      title = _title; 
-
-    }
+    EventsDataHolder({required String creatorID, required String date, required String description, 
+      required String imageURL, required String location, required String subtitle, required String time, required String title  });
     //getters 
     String getCreatorID() { 
       return creatorID; 
@@ -90,10 +81,7 @@ class userDataHolder {
   late final String profileImagePath; 
 
   //constructors
-  userDataHolder(String _name, String _profileImagePath) {
-    name = _name;
-    profileImagePath = _profileImagePath;
-  }
+  userDataHolder({required String name, required String profileImagePath});
   // getters
   String getName() {
     return name;
@@ -111,11 +99,13 @@ class SearchBarViewModel {
 //bools for the filter checkboxes
 
 late bool gamesCheck; 
-late bool eventsGameCheck; 
+late bool eventsDateCheck; 
 late bool userNameCheck; 
 late bool eventsTitleCheck; 
-late bool gamesByGenreCheck; 
-late List<GamesDataHolder> gamesSearchList;
+late final List<GamesDataHolder> gamesList;
+late final List<userDataHolder> userList;
+late final List<EventsDataHolder> eventList;
+
 
 
 //constructors
@@ -124,7 +114,7 @@ SearchBarViewModel(){
   
   
   gamesCheck = false;
-  eventsGameCheck = false;
+  eventsDateCheck = false;
   userNameCheck = false; 
   eventsTitleCheck = false;
 
@@ -134,25 +124,77 @@ SearchBarViewModel(){
 }
 
 
-  //methods to search for the data
-  Future List<EventsDataHolder> searchFirebaseForEvents(String SearchName) async {
-    
-  } 
-
-
-  Future List<userDataHolder> searchFirebaseForUsers(String SearchName) async{
-
-
-  }
-
-  Future<List<GamesDataHolder>> searchFirebaseForGames(String SearchName) async{
+  //methods to get the data from firebase
+  Future <void> searchFirebaseForEvents(String SearchName) async {
     try { 
       final collectionRef = FirebaseFirestore.instance.collection('games', );
 
       final querySnapshot = await collectionRef.get(); 
 
-      print('query snapshot refrence: ${querySnapshot.docs.length}')
-      final GamesList = querySnapshot.docs.map((doc) {
+      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
+      eventList = querySnapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return EventsDataHolder(
+          
+          creatorID: data['creatorId']?.toString() ?? '', 
+          date: data['date']?.toString() ?? '', 
+          description: data['description']?.toString() ?? '', 
+          imageURL: data['imageUrl']?.toString() ?? '', 
+          location: data['location']?.toString() ?? '', 
+          subtitle: data['subtitle']?.toString() ?? '', 
+          time: data['time']?.toString() ?? '', 
+          title: data['title']?.toString() ?? '', 
+        ); 
+        
+
+      }).toList();
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+    
+  } 
+
+
+  Future <void> searchFirebaseForUsers(String SearchName) async{
+    try { 
+      final collectionRef = FirebaseFirestore.instance.collection('games', );
+
+      final querySnapshot = await collectionRef.get(); 
+
+      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
+      userList = querySnapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return userDataHolder(
+          
+          profileImagePath: data['profileImagePath']?.toString() ?? '', 
+        
+          name: data['username']?.toString() ?? '', 
+           
+        ); 
+        
+
+      }).toList();
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+    
+
+  }
+
+  Future<void> getFirebaseDataGames() async{
+    try { 
+      final collectionRef = FirebaseFirestore.instance.collection('games', );
+
+      final querySnapshot = await collectionRef.get(); 
+
+      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
+      gamesList = querySnapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return GamesDataHolder(
           
@@ -164,30 +206,80 @@ SearchBarViewModel(){
         
 
       }).toList();
-
-      for(GamesDataHolder dataHolder in GamesList) {
-        if(gamesCheck == true) {
-          if(dataHolder.getDescription().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
-          }
-          else {
-            GamesList.remove(dataHolder);
-          }
-        }
-      }
-
-      return GamesList;
-
     }
     catch(e) {
       print('Error getting Games List: $e');
       
        
     }
-
-    return <GamesDataHolder>[];
     
   }
+
+  // methods for sorting through based on the searched name. 
+
+  void sortGamesData(SearchName) {
+    for(GamesDataHolder dataHolder in gamesList) {
+        if(gamesCheck == true) {
+          if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            gamesList.remove(dataHolder);
+          }
+        }
+      }
+  }
+
+void sortUserData(SearchName) {
+    for(userDataHolder dataHolder in userList) {
+        if(userNameCheck == true) {
+          if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            gamesList.remove(dataHolder);
+          }
+        }
+      }
+  }
+
+
+
+void sortEventsData(SearchName) {
+    for(EventsDataHolder dataHolder in eventList) {
+        if(eventsDateCheck == true) {
+          if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            eventList.remove(dataHolder); 
+          }
+        }
+        if(eventsTitleCheck == true) {
+          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+            continue;
+          }
+          else{
+            eventList.remove(dataHolder); 
+          }
+        }
+      }
+  }
+
+  // getters for the data found from firebase
+
+  List<GamesDataHolder> returnSortedGamesList() {
+    return gamesList.cast<GamesDataHolder>();
+  }
+
+  List<userDataHolder> returnSortedUserList() {
+    return userList.cast<userDataHolder>();
+  }
+
+  List<EventsDataHolder> returnSortedEventsList() {
+    return eventList.cast<EventsDataHolder>();
+  }
+
   //methods to change the filter options
   void changeCheckGames() {
     if(gamesCheck == true) {
@@ -208,12 +300,12 @@ SearchBarViewModel(){
   }
 
  
-  void changeCheckEventsByGame() {
-    if(eventsGameCheck == true) {
-      eventsGameCheck = false;
+  void changeCheckEventsByDate() {
+    if(eventsDateCheck == true) {
+      eventsDateCheck = false;
     }
     else {
-      eventsGameCheck = true; 
+      eventsDateCheck = true; 
     }
   }
 
