@@ -1,3 +1,5 @@
+import 'package:commit_crew_project/Views/games_page_view.dart';
+import 'package:commit_crew_project/navigation_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -71,11 +73,11 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Board Game Meet and Play',
+      title: 'BoardUp',
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: _themeMode,
-      home: HomePageView(presenter: HomePagePresenter()),
+      home: const AppNavigationBar(), //Change to authpage for release
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
         '/authentication': (context) => const AuthPageView(clientId: clientId),
@@ -98,6 +100,14 @@ class _MyAppState extends State<MyApp> {
         },
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
         '/events': (context) => const EventsPageView(title: 'Events Page'),
+        '/games': (context) {
+          final user = FirebaseAuth.instance.currentUser;
+          if (user == null) {
+            // Redirect to authentication if not logged in
+            return const AuthPageView(clientId: clientId);
+          }
+          return MyGamesPage(userId: user.uid, title: 'My Games');
+        },
       },
     );
   }
