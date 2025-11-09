@@ -31,7 +31,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('You must be logged in to view your games.'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
         Navigator.pop(context);
@@ -99,7 +99,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
             ),
           ],
         ),
-        backgroundColor: Colors.red.shade700,
+        backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -155,7 +155,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.background.withOpacity(0),
       builder: (context) => _buildAddGameSheet(context),
     );
   }
@@ -366,7 +366,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     return Hero(
       tag: 'game-${game.id}',
       child: Material(
-        color: Colors.transparent,
+        color: Theme.of(context).colorScheme.background.withOpacity(0),
         child: InkWell(
           onTap: () => _presenter.onGameTapped(game),
           borderRadius: BorderRadius.circular(20),
@@ -415,13 +415,13 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.transparent,
-                            isDark
-                                ? Colors.black.withOpacity(0.25)
-                                : Colors.black.withOpacity(0.3),
-                            isDark
-                                ? Colors.black.withOpacity(0.7)
-                                : Colors.black.withOpacity(0.9),
+                            Theme.of(
+                              context,
+                            ).colorScheme.background.withOpacity(0),
+                            Theme.of(context).colorScheme.background
+                                .withOpacity(isDark ? 0.3 : 0.4),
+                            Theme.of(context).colorScheme.background
+                                .withOpacity(isDark ? 0.75 : 0.85),
                           ],
                           stops: const [0.0, 0.5, 1.0],
                         ),
@@ -935,11 +935,11 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   size: 20,
                 ),
               ),
-              title: const Text(
+              title: Text(
                 'Remove',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                 ),
               ),
               onTap: () {
@@ -1150,7 +1150,6 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
 
   Widget _buildAddGameSheet(BuildContext context) {
     final formKey = GlobalKey<FormState>();
-    String id = '';
     String title = '';
     String? genre = '';
     String? imageUrl = '';

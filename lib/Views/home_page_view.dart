@@ -11,7 +11,7 @@ class HomePageView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text('Board Game Meet and Play'),
+        title: const Text('Board Up'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -55,11 +55,10 @@ class HomePageView extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              ElevatedButton (
+              ElevatedButton(
                 onPressed: () => presenter.goToEvents(context),
                 child: const Text('Go to Events Page'),
-
-              )
+              ),
             ],
           ),
         ),
