@@ -196,7 +196,7 @@ class SearchBarViewModel {
   Future<void> getFirebaseDataGames() async{
     try { 
       
-      final collectionRef = FirebaseFirestore.instance.collection('games', );
+      final collectionRef = FirebaseFirestore.instance.collection('games');
       
       final querySnapshot = await collectionRef.get(); 
 

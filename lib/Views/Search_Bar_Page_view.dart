@@ -26,10 +26,10 @@ class _SearchBarPageState extends State<SearchBarPageView> {
   late final Future<List<userDataHolder>> userSearched;
   late final Future<List<EventsDataHolder>> eventSearched;
 
-  late final SearchPagePresenter _presenter; 
+  final SearchPagePresenter _presenter = SearchPagePresenter(); 
 
   @override
-  Future<void> initState() async{
+  void initState() {
     super.initState();
     gamesSearched = _presenter.searchFirebaseForGames(''); 
     userSearched = _presenter.searchFirebaseForUsers('');

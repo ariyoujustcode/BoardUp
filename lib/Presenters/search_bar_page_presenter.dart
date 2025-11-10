@@ -1,44 +1,46 @@
 import 'package:commit_crew_project/Models/search_bar_page_model.dart';
 
  class SearchPagePresenter {
+  
 
-  late final SearchBarViewModel _view; 
+
+  final SearchBarViewModel _Model = SearchBarViewModel(); 
 
   Future<List<EventsDataHolder>>  searchFirebaseForEvents(String SearchName) async{
-    await _view.searchFirebaseForEvents(); 
-    _view.sortEventsData(SearchName); 
-    return _view.eventList;
+    await _Model.searchFirebaseForEvents(); 
+    _Model.sortEventsData(SearchName); 
+    return _Model.eventList;
   } 
 
 
   Future<List<userDataHolder>> searchFirebaseForUsers(String SearchName) async{
-    await _view.searchFirebaseForUsers(); 
-    _view.sortUserData(SearchName); 
-    return _view.userList;
+    await _Model.searchFirebaseForUsers(); 
+    _Model.sortUserData(SearchName); 
+    return _Model.userList;
 
   }
 
   Future<List<GamesDataHolder>> searchFirebaseForGames(String SearchName) async{
-    await _view.getFirebaseDataGames(); 
-    _view.sortGamesData(SearchName); 
-    return _view.gamesList;
+    await _Model.getFirebaseDataGames(); 
+    _Model.sortGamesData(SearchName); 
+    return _Model.gamesList;
   }
 
   void changeCheckGames() {
-    _view.changeCheckGames();
+    _Model.changeCheckGames();
   }
 
   void changeCheckUser() {
-    _view.changeCheckUserName();
+    _Model.changeCheckUserName();
 
   }
 
   void changeCheckEventsByDate() {
-    _view.changeCheckEventsByDate();
+    _Model.changeCheckEventsByDate();
   }
 
   void changeCheckEventsByTitle() {
-    _view.changeCheckEventsByTitle();
+    _Model.changeCheckEventsByTitle();
   }
 
 
