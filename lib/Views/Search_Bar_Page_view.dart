@@ -20,7 +20,6 @@ class SearchBarPageView extends StatefulWidget {
 class _SearchBarPageState extends State<SearchBarPageView> {
   
 
-  late bool titleCheck; 
   late String searchInput; 
   late final Future<List<GamesDataHolder>> gamesSearched;
   late final Future<List<userDataHolder>> userSearched;
@@ -70,19 +69,19 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
-              Checkbox(value: titleCheck, onChanged: (GamesChanged) {
+              Checkbox(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) {
                 _presenter.changeCheckGames(); 
               }, semanticLabel: 'Games', ),
 
-              Checkbox(value: titleCheck, onChanged: (UsersChanged) {
+              Checkbox(value: _presenter.returnUserCheck(), onChanged: (UsersChanged) {
                 _presenter.changeCheckUser(); 
               }, semanticLabel: 'Users', ),
 
-              Checkbox(value: titleCheck, onChanged: (EventTitlesChanged) {
+              Checkbox(value: _presenter.returnEventNameCheck(), onChanged: (EventTitlesChanged) {
                 _presenter.changeCheckEventsByTitle();
               }, semanticLabel: 'Event Titles', ),
 
-              Checkbox(value: titleCheck, onChanged: (EventDatesChanged) {
+              Checkbox(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) {
                 _presenter.changeCheckEventsByDate(); 
               }, semanticLabel: 'Event dates', ),
 

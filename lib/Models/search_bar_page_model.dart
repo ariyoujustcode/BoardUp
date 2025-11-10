@@ -105,7 +105,10 @@ class SearchBarViewModel {
   late final List<GamesDataHolder> gamesList;
   late final List<userDataHolder> userList;
   late final List<EventsDataHolder> eventList;
-
+  late final List<GamesDataHolder> sortedGamesList;
+  late final List<userDataHolder> sortedUserList;
+  late final List<EventsDataHolder> SortedEventList;
+  
 
 
 
@@ -133,12 +136,12 @@ class SearchBarViewModel {
   //methods to get the data from firebase
   Future <void> searchFirebaseForEvents() async {
     try { 
-      final collectionRef = FirebaseFirestore.instance.collection('games', );
+      final collectionRefEvents = FirebaseFirestore.instance.collection('events', );
 
-      final querySnapshot = await collectionRef.get(); 
+      final querySnapshotEvents = await collectionRefEvents.get(); 
 
-      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
-      eventList = querySnapshot.docs.map((doc) {
+      print('query snapshot refrence: ${querySnapshotEvents.docs.length}'); 
+      eventList = querySnapshotEvents.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return EventsDataHolder(
           
@@ -166,12 +169,12 @@ class SearchBarViewModel {
 
   Future <void> searchFirebaseForUsers() async{
     try { 
-      final collectionRef = FirebaseFirestore.instance.collection('games', );
+      final collectionRefUsers = FirebaseFirestore.instance.collection('users', );
 
-      final querySnapshot = await collectionRef.get(); 
+      final querySnapshotUsers = await collectionRefUsers.get(); 
 
-      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
-      userList = querySnapshot.docs.map((doc) {
+      print('query snapshot refrence: ${querySnapshotUsers.docs.length}'); 
+      userList = querySnapshotUsers.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return userDataHolder(
           
@@ -196,12 +199,12 @@ class SearchBarViewModel {
   Future<void> getFirebaseDataGames() async{
     try { 
       
-      final collectionRef = FirebaseFirestore.instance.collection('games');
+      final collectionRefGames = FirebaseFirestore.instance.collection('games');
       
-      final querySnapshot = await collectionRef.get(); 
+      final querySnapshotGames = await collectionRefGames.get(); 
 
-      print('query snapshot refrence: ${querySnapshot.docs.length}'); 
-      gamesList = querySnapshot.docs.map((doc) {
+      print('query snapshot refrence: ${querySnapshotGames.docs.length}'); 
+      gamesList = querySnapshotGames.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return GamesDataHolder(
           
@@ -225,9 +228,10 @@ class SearchBarViewModel {
   // methods for sorting through based on the searched name. 
 
   void sortGamesData(SearchName) {
-    for(GamesDataHolder dataHolder in gamesList) {
+    sortedGamesList = gamesList; 
+    for(GamesDataHolder dataHolder in sortedGamesList) {
         if(gamesCheck == true) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '' ) {
 
             continue; 
           }
@@ -235,11 +239,11 @@ class SearchBarViewModel {
             continue; 
           }
           else {
-            gamesList.remove(dataHolder);
+            sortedGamesList.remove(dataHolder);
           }
         }
         else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '' ) {
 
             continue; 
           }
@@ -247,19 +251,20 @@ class SearchBarViewModel {
             continue; 
           }
           else {
-            gamesList.remove(dataHolder);
+            sortedGamesList.remove(dataHolder);
           }
         }
         else{
-          gamesList.remove(dataHolder);
+          sortedGamesList.remove(dataHolder);
         }
       }
   }
 
-void sortUserData(SearchName) {
-    for(userDataHolder dataHolder in userList) {
+  void sortUserData(SearchName) {
+    sortedUserList = userList;
+    for(userDataHolder dataHolder in sortedUserList) {
         if(userNameCheck == true) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '') {
 
             continue; 
           }
@@ -267,11 +272,11 @@ void sortUserData(SearchName) {
             continue; 
           }
           else {
-            gamesList.remove(dataHolder);
+            sortedUserList.remove(dataHolder);
           }
         }
         else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '') {
 
             continue; 
           }
@@ -279,11 +284,11 @@ void sortUserData(SearchName) {
             continue; 
           }
           else {
-            gamesList.remove(dataHolder);
+            sortedUserList.remove(dataHolder);
           }
         }
         else{
-          gamesList.remove(dataHolder);
+          sortedUserList.remove(dataHolder);
         }
       }
   }
@@ -291,9 +296,11 @@ void sortUserData(SearchName) {
 
 
 void sortEventsData(SearchName) {
-    for(EventsDataHolder dataHolder in eventList) {
+  SortedEventList = eventList; 
+
+    for(EventsDataHolder dataHolder in SortedEventList) {
         if(eventsDateCheck == true) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '' ) {
 
             continue; 
           }
@@ -301,11 +308,11 @@ void sortEventsData(SearchName) {
             continue; 
           }
           else {
-            eventList.remove(dataHolder); 
+            SortedEventList.remove(dataHolder); 
           }
         }
         if(eventsTitleCheck == true) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '') {
 
             continue; 
           }
@@ -313,11 +320,11 @@ void sortEventsData(SearchName) {
             continue;
           }
           else{
-            eventList.remove(dataHolder); 
+            SortedEventList.remove(dataHolder); 
           }
         }
         if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
-          if(SearchName == '' || SearchName.empty) {
+          if(SearchName == '') {
 
             continue; 
           }
@@ -329,11 +336,11 @@ void sortEventsData(SearchName) {
           }
           
           else {
-            eventList.remove(dataHolder); 
+            SortedEventList.remove(dataHolder); 
           }
         }
         else if(eventsTitleCheck == false && eventsDateCheck == false) {
-          eventList.remove(dataHolder);
+          SortedEventList.remove(dataHolder);
         }
       }
   }
@@ -350,6 +357,21 @@ void sortEventsData(SearchName) {
 
   List<EventsDataHolder> returnSortedEventsList() {
     return eventList.cast<EventsDataHolder>();
+  }
+
+  //getters for true false values for filter
+
+  bool getEventTitleCheck() {
+    return eventsTitleCheck;
+  }
+  bool getEventDateCheck() {
+    return eventsDateCheck; 
+  }
+  bool getUsernameCheck() {
+    return userNameCheck; 
+  }
+  bool getGameTitleCheck() {
+    return gamesCheck; 
   }
 
   //methods to change the filter options
