@@ -187,6 +187,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
+      centerTitle: true,
       elevation: 0,
       title: Text(
         'My Games',
@@ -391,9 +392,10 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                     child: Image.network(
                       (game.imageUrl != null && game.imageUrl!.isNotEmpty)
                           ? game.imageUrl!
-                          : 'https://via.placeholder.com/600x400/6366F1/FFFFFF?text=${Uri.encodeComponent(game.title)}',
+                          : 'https://source.unsplash.com/random/600x400',
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
+                        debugPrint('Image load error: $error');
                         return Container(
                           color: colorScheme.primary,
                           child: Center(
@@ -546,7 +548,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           // Stats Row - Responsive
                           LayoutBuilder(
                             builder: (context, constraints) {
-                              final isSmallScreen = constraints.maxWidth < 280;
+                              final isSmallScreen = constraints.maxWidth < 320;
                               return isSmallScreen
                                   ? Column(
                                       crossAxisAlignment:
@@ -695,7 +697,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                     child: Image.network(
                       (game.imageUrl != null && game.imageUrl!.isNotEmpty)
                           ? game.imageUrl!
-                          : 'https://via.placeholder.com/400x200',
+                          : 'https://source.unsplash.com/random/600x400',
                       height: 180,
                       width: double.infinity,
                       fit: BoxFit.cover,
@@ -1060,10 +1062,12 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   ),
                 ),
               ),
-              Text(
-                'Edit Game',
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Center(
+                child: Text(
+                  'Edit Game',
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -1247,10 +1251,12 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   ),
                 ),
               ),
-              Text(
-                'Add New Game',
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Center(
+                child: Text(
+                  'Add New Game',
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
