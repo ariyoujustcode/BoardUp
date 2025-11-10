@@ -105,7 +105,7 @@ class SearchBarViewModel {
   late final List<GamesDataHolder> gamesList;
   late final List<userDataHolder> userList;
   late final List<EventsDataHolder> eventList;
-  
+
 
 
 
@@ -195,8 +195,9 @@ class SearchBarViewModel {
 
   Future<void> getFirebaseDataGames() async{
     try { 
+      
       final collectionRef = FirebaseFirestore.instance.collection('games', );
-
+      
       final querySnapshot = await collectionRef.get(); 
 
       print('query snapshot refrence: ${querySnapshot.docs.length}'); 
@@ -226,18 +227,31 @@ class SearchBarViewModel {
   void sortGamesData(SearchName) {
     for(GamesDataHolder dataHolder in gamesList) {
         if(gamesCheck == true) {
-          if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
             continue; 
           }
           else {
             gamesList.remove(dataHolder);
           }
         }
-        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
-          gamesList.remove(dataHolder);
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            gamesList.remove(dataHolder);
+          }
         }
         else{
-          continue;
+          gamesList.remove(dataHolder);
         }
       }
   }
@@ -245,18 +259,31 @@ class SearchBarViewModel {
 void sortUserData(SearchName) {
     for(userDataHolder dataHolder in userList) {
         if(userNameCheck == true) {
-          if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
             continue; 
           }
           else {
             gamesList.remove(dataHolder);
           }
         }
-        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
-          gamesList.remove(dataHolder);
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else {
+            gamesList.remove(dataHolder);
+          }
         }
         else{
-          continue;
+          gamesList.remove(dataHolder);
         }
       }
   }
@@ -266,7 +293,11 @@ void sortUserData(SearchName) {
 void sortEventsData(SearchName) {
     for(EventsDataHolder dataHolder in eventList) {
         if(eventsDateCheck == true) {
-          if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
             continue; 
           }
           else {
@@ -274,6 +305,10 @@ void sortEventsData(SearchName) {
           }
         }
         if(eventsTitleCheck == true) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
           if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
             continue;
           }
@@ -281,10 +316,23 @@ void sortEventsData(SearchName) {
             eventList.remove(dataHolder); 
           }
         }
-        if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
-          gamesList.remove(dataHolder);
+        if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+          if(SearchName == '' || SearchName.empty) {
+
+            continue; 
+          }
+          else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+            continue; 
+          }
+          else if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+            continue;
+          }
+          
+          else {
+            eventList.remove(dataHolder); 
+          }
         }
-        if(eventsTitleCheck == false && eventsDateCheck == false) {
+        else if(eventsTitleCheck == false && eventsDateCheck == false) {
           eventList.remove(dataHolder);
         }
       }

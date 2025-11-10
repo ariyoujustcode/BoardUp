@@ -5,7 +5,9 @@ import '../Models/search_bar_page_model.dart';
 class SearchBarPageView extends StatefulWidget {
 
 
-  const SearchBarPageView({super.key, required String title});
+  const SearchBarPageView({super.key, required this.title});
+  final String title;
+
 
   @override
   State<SearchBarPageView> createState() => _SearchBarPageState();
@@ -25,11 +27,22 @@ class _SearchBarPageState extends State<SearchBarPageView> {
   late final Future<List<EventsDataHolder>> eventSearched;
 
   late final SearchPagePresenter _presenter; 
+
+  @override
+  Future<void> initState() async{
+    super.initState();
+    gamesSearched = _presenter.searchFirebaseForGames(''); 
+    userSearched = _presenter.searchFirebaseForUsers('');
+    eventSearched = _presenter.searchFirebaseForEvents('');
+    
+
+  }
+
   @override
   Widget build (BuildContext context) {
     return Scaffold( 
       appBar: AppBar(
-        title: 
+        title:  Text(widget.title)
          
       
       ),
@@ -57,13 +70,21 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
-              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Games', ),
+              Checkbox(value: titleCheck, onChanged: (GamesChanged) {
+                _presenter.changeCheckGames(); 
+              }, semanticLabel: 'Games', ),
 
-              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Users', ),
+              Checkbox(value: titleCheck, onChanged: (UsersChanged) {
+                _presenter.changeCheckUser(); 
+              }, semanticLabel: 'Users', ),
 
-              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Event Titles', ),
+              Checkbox(value: titleCheck, onChanged: (EventTitlesChanged) {
+                _presenter.changeCheckEventsByTitle();
+              }, semanticLabel: 'Event Titles', ),
 
-              Checkbox(value: titleCheck, onChanged: , semanticLabel: 'Event dates', ),
+              Checkbox(value: titleCheck, onChanged: (EventDatesChanged) {
+                _presenter.changeCheckEventsByDate(); 
+              }, semanticLabel: 'Event dates', ),
 
               
               
