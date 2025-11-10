@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'Models/reviews_page_model.dart';
 
+
 class FirebaseReviewsRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -18,6 +19,9 @@ class FirebaseReviewsRepository {
           return Review(
             rating: r['rating'] ?? 0,
             comment: r['comment'] ?? '',
+            comments: (r['comments'] as List<dynamic>? ?? []).map((c) {
+              return Comment(text: c as String);
+            }).toList(),
           );
         }).toList(),
       );
