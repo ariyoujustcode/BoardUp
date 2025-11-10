@@ -543,32 +543,88 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 12),
-                          // Stats Row
-                          Row(
-                            children: [
-                              _buildStatChip(
-                                Icons.people_outline,
-                                '${game.minPlayers}-${game.maxPlayers}',
-                              ),
-                              const SizedBox(width: 10),
-                              _buildStatChip(
-                                Icons.schedule_outlined,
-                                '${game.playTime}m',
-                              ),
-                              if (game.difficulty != null &&
-                                  game.difficulty!.isNotEmpty) ...[
-                                const SizedBox(width: 10),
-                                _buildStatChip(
-                                  Icons.trending_up,
-                                  game.difficulty!,
-                                ),
-                              ],
-                              const SizedBox(width: 10),
-                              _buildStatChip(
-                                Icons.star,
-                                game.rating?.toStringAsFixed(1) ?? '0.0',
-                              ),
-                            ],
+                          // Stats Row - Responsive
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final isSmallScreen = constraints.maxWidth < 280;
+                              return isSmallScreen
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: _buildStatChip(
+                                                Icons.people_outline,
+                                                '${game.minPlayers}-${game.maxPlayers}',
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: _buildStatChip(
+                                                Icons.schedule_outlined,
+                                                '${game.playTime}m',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            if (game.difficulty != null &&
+                                                game
+                                                    .difficulty!
+                                                    .isNotEmpty) ...[
+                                              Expanded(
+                                                child: _buildStatChip(
+                                                  Icons.trending_up,
+                                                  game.difficulty!,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                            ],
+                                            Expanded(
+                                              child: _buildStatChip(
+                                                Icons.star,
+                                                game.rating?.toStringAsFixed(
+                                                      1,
+                                                    ) ??
+                                                    '0.0',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    )
+                                  : Row(
+                                      children: [
+                                        _buildStatChip(
+                                          Icons.people_outline,
+                                          '${game.minPlayers}-${game.maxPlayers}',
+                                        ),
+                                        const SizedBox(width: 10),
+                                        _buildStatChip(
+                                          Icons.schedule_outlined,
+                                          '${game.playTime}m',
+                                        ),
+                                        if (game.difficulty != null &&
+                                            game.difficulty!.isNotEmpty) ...[
+                                          const SizedBox(width: 10),
+                                          _buildStatChip(
+                                            Icons.trending_up,
+                                            game.difficulty!,
+                                          ),
+                                        ],
+                                        const SizedBox(width: 10),
+                                        _buildStatChip(
+                                          Icons.star,
+                                          game.rating?.toStringAsFixed(1) ??
+                                              '0.0',
+                                        ),
+                                      ],
+                                    );
+                            },
                           ),
                         ],
                       ),
