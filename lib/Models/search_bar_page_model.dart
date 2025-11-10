@@ -105,6 +105,7 @@ class SearchBarViewModel {
   late final List<GamesDataHolder> gamesList;
   late final List<userDataHolder> userList;
   late final List<EventsDataHolder> eventList;
+  
 
 
 
@@ -232,6 +233,9 @@ class SearchBarViewModel {
             gamesList.remove(dataHolder);
           }
         }
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
+          gamesList.remove(dataHolder);
+        }
         else{
           continue;
         }
@@ -247,6 +251,9 @@ void sortUserData(SearchName) {
           else {
             gamesList.remove(dataHolder);
           }
+        }
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
+          gamesList.remove(dataHolder);
         }
         else{
           continue;
@@ -274,8 +281,11 @@ void sortEventsData(SearchName) {
             eventList.remove(dataHolder); 
           }
         }
-        if(eventsDateCheck == false && eventsTitleCheck == false) {
-          continue; 
+        if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck && userNameCheck == false) {
+          gamesList.remove(dataHolder);
+        }
+        if(eventsTitleCheck == false && eventsDateCheck == false) {
+          eventList.remove(dataHolder);
         }
       }
   }

@@ -4,18 +4,24 @@ import 'package:commit_crew_project/Models/search_bar_page_model.dart';
 
   late final SearchBarViewModel _view; 
 
-  List<EventsDataHolder> searchFirebaseForEvents(String SearchName) {
-    
+  Future<List<EventsDataHolder>>  searchFirebaseForEvents(String SearchName) async{
+    await _view.searchFirebaseForEvents(); 
+    _view.sortEventsData(SearchName); 
+    return _view.eventList;
   } 
 
 
-  List<userDataHolder> searchFirebaseForUsers(String SearchName) {
-
+  Future<List<userDataHolder>> searchFirebaseForUsers(String SearchName) async{
+    await _view.searchFirebaseForUsers(); 
+    _view.sortUserData(SearchName); 
+    return _view.userList;
 
   }
 
-  List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
-    
+  Future<List<GamesDataHolder>> searchFirebaseForGames(String SearchName) async{
+    await _view.getFirebaseDataGames(); 
+    _view.sortGamesData(SearchName); 
+    return _view.gamesList;
   }
 
   void changeCheckGames() {

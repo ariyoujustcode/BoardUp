@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../Presenters/search_bar_page_presenter.dart';
+import '../Models/search_bar_page_model.dart';
 
 class SearchBarPageView extends StatefulWidget {
 
@@ -18,6 +19,10 @@ class _SearchBarPageState extends State<SearchBarPageView> {
   
 
   late bool titleCheck; 
+  late String searchInput; 
+  late final Future<List<GamesDataHolder>> gamesSearched;
+  late final Future<List<userDataHolder>> userSearched;
+  late final Future<List<EventsDataHolder>> eventSearched;
 
   late final SearchPagePresenter _presenter; 
   @override
@@ -37,7 +42,13 @@ class _SearchBarPageState extends State<SearchBarPageView> {
           child: Column(
             children: [
               TextField(
-                onChanged: //add function in presenter and model for finding titles. 
+                onChanged: (valueChanged) {
+                  setState((){
+                    eventSearched = _presenter.searchFirebaseForEvents(valueChanged);
+                    gamesSearched = _presenter.searchFirebaseForGames(valueChanged); 
+                    userSearched = _presenter.searchFirebaseForUsers(valueChanged);  
+                  });
+                }
                 
                 ), 
 
