@@ -102,12 +102,12 @@ class SearchBarViewModel {
   late bool eventsDateCheck; 
   late bool userNameCheck; 
   late bool eventsTitleCheck; 
-  late final List<GamesDataHolder> gamesList;
-  late final List<userDataHolder> userList;
-  late final List<EventsDataHolder> eventList;
-  late List<GamesDataHolder> sortedGamesList;
-  late List<userDataHolder> sortedUserList;
-  late List<EventsDataHolder> SortedEventList;
+  late List<GamesDataHolder> gamesList = [];
+  late List<userDataHolder> userList = [];
+  late List<EventsDataHolder> eventList = [];
+  late List<GamesDataHolder> sortedGamesList = [];
+  late List<userDataHolder> sortedUserList = [];
+  late List<EventsDataHolder> SortedEventList = [];
   
 
 
@@ -227,68 +227,66 @@ class SearchBarViewModel {
 
   // methods for sorting through based on the searched name. 
 
-  void sortGamesData(SearchName) {
-    sortedGamesList = gamesList; 
-    for(GamesDataHolder dataHolder in sortedGamesList) {
+  void sortGamesData(SearchName) { 
+    for(GamesDataHolder dataHolder in gamesList) {
         if(gamesCheck == true) {
           if(SearchName == '' ) {
 
-            continue; 
+            sortedGamesList.add(dataHolder); 
           }
           else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            sortedGamesList.add(dataHolder); 
           }
           else {
-            sortedGamesList.remove(dataHolder);
+            continue;
           }
         }
         else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
           if(SearchName == '' ) {
 
-            continue; 
+            sortedGamesList.add(dataHolder); 
           }
           else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            sortedGamesList.add(dataHolder); 
           }
           else {
-            sortedGamesList.remove(dataHolder);
+            continue;
           }
         }
         else{
-          sortedGamesList.remove(dataHolder);
+          continue;
         }
       }
   }
 
   void sortUserData(SearchName) {
-    sortedUserList = userList;
-    for(userDataHolder dataHolder in sortedUserList) {
+    for(userDataHolder dataHolder in userList) {
         if(userNameCheck == true) {
           if(SearchName == '') {
 
-            continue; 
+            sortedUserList.add(dataHolder); 
           }
           else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            sortedUserList.add(dataHolder); 
           }
           else {
-            sortedUserList.remove(dataHolder);
+            continue;
           }
         }
         else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
           if(SearchName == '') {
 
-            continue; 
+            sortedUserList.add(dataHolder); 
           }
           else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            sortedUserList.add(dataHolder); 
           }
           else {
-            sortedUserList.remove(dataHolder);
+            continue;
           }
         }
         else{
-          sortedUserList.remove(dataHolder);
+          continue;
         }
       }
   }
@@ -296,51 +294,49 @@ class SearchBarViewModel {
 
 
 void sortEventsData(SearchName) {
-  SortedEventList = eventList; 
-
-    for(EventsDataHolder dataHolder in SortedEventList) {
+    for(EventsDataHolder dataHolder in eventList) {
         if(eventsDateCheck == true) {
           if(SearchName == '' ) {
 
-            continue; 
+            SortedEventList.add(dataHolder); 
           }
           else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            SortedEventList.add(dataHolder); 
           }
           else {
-            SortedEventList.remove(dataHolder); 
+            continue; 
           }
         }
         if(eventsTitleCheck == true) {
           if(SearchName == '') {
 
-            continue; 
+            SortedEventList.add(dataHolder); 
           }
           if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
-            continue;
+            SortedEventList.add(dataHolder);
           }
           else{
-            SortedEventList.remove(dataHolder); 
+            continue; 
           }
         }
         if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
           if(SearchName == '') {
 
-            continue; 
+            SortedEventList.add(dataHolder);
           }
           else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
-            continue; 
+            SortedEventList.add(dataHolder); 
           }
           else if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
-            continue;
+            SortedEventList.add(dataHolder);
           }
           
           else {
-            SortedEventList.remove(dataHolder); 
+            continue; 
           }
         }
         else if(eventsTitleCheck == false && eventsDateCheck == false) {
-          SortedEventList.remove(dataHolder);
+          continue;
         }
       }
   }
@@ -348,15 +344,15 @@ void sortEventsData(SearchName) {
   // getters for the data found from firebase
 
   List<GamesDataHolder> returnSortedGamesList() {
-    return gamesList.cast<GamesDataHolder>();
+    return sortedGamesList.cast<GamesDataHolder>();
   }
 
   List<userDataHolder> returnSortedUserList() {
-    return userList.cast<userDataHolder>();
+    return sortedUserList.cast<userDataHolder>();
   }
 
   List<EventsDataHolder> returnSortedEventsList() {
-    return eventList.cast<EventsDataHolder>();
+    return SortedEventList.cast<EventsDataHolder>();
   }
 
   //getters for true false values for filter
