@@ -241,7 +241,8 @@ class SearchBarViewModel {
             continue;
           }
         }
-        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
           if(SearchName == '' ) {
 
             sortedGamesList.add(dataHolder); 
@@ -273,7 +274,8 @@ class SearchBarViewModel {
             continue;
           }
         }
-        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
           if(SearchName == '') {
 
             sortedUserList.add(dataHolder); 
@@ -295,31 +297,8 @@ class SearchBarViewModel {
 
 void sortEventsData(SearchName) {
     for(EventsDataHolder dataHolder in eventList) {
-        if(eventsDateCheck == true) {
-          if(SearchName == '' ) {
-
-            SortedEventList.add(dataHolder); 
-          }
-          else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
-            SortedEventList.add(dataHolder); 
-          }
-          else {
-            continue; 
-          }
-        }
-        if(eventsTitleCheck == true) {
-          if(SearchName == '') {
-
-            SortedEventList.add(dataHolder); 
-          }
-          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
-            SortedEventList.add(dataHolder);
-          }
-          else{
-            continue; 
-          }
-        }
-        if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false) {
+      if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
           if(SearchName == '') {
 
             SortedEventList.add(dataHolder);
@@ -335,10 +314,51 @@ void sortEventsData(SearchName) {
             continue; 
           }
         }
-        else if(eventsTitleCheck == false && eventsDateCheck == false) {
-          continue;
+      else {
+        if(eventsDateCheck == true && eventsTitleCheck == true) {
+          if(SearchName == '') {
+
+            SortedEventList.add(dataHolder); 
+          }
+          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase() || dataHolder.getDate().toLowerCase() == SearchName.toLowerCase()) {
+            SortedEventList.add(dataHolder);
+          }
+          else{
+            continue; 
+          }
+        }
+        else{
+          if(eventsDateCheck == true) {
+            if(SearchName == '' ) {
+
+              SortedEventList.add(dataHolder); 
+            }
+            else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+              SortedEventList.add(dataHolder); 
+            }
+            else {
+              continue; 
+            }
+          }
+          if(eventsTitleCheck == true) {
+            if(SearchName == '') {
+
+              SortedEventList.add(dataHolder); 
+            }
+            if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+              SortedEventList.add(dataHolder);
+            }
+            else{
+              continue; 
+            }
+          }
+        
+          else if(eventsTitleCheck == false && eventsDateCheck == false) {
+            continue;
+          }
         }
       }
+    }
   }
 
   // getters for the data found from firebase

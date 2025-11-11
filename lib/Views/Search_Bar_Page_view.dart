@@ -20,7 +20,7 @@ class SearchBarPageView extends StatefulWidget {
 class _SearchBarPageState extends State<SearchBarPageView> {
   
 
-  late String searchInput; 
+  late String searchInput = ''; 
   late List<GamesDataHolder> gamesSearched;
   late List<userDataHolder> userSearched;
   late List<EventsDataHolder> eventSearched;
@@ -58,9 +58,10 @@ class _SearchBarPageState extends State<SearchBarPageView> {
               TextField(
                 onChanged: (valueChanged) async {
                   _presenter.ClearData(); 
-                  final events = await _presenter.searchFirebaseForEvents(valueChanged);
-                  final games = await _presenter.searchFirebaseForGames(valueChanged);
-                  final users = await _presenter.searchFirebaseForUsers(valueChanged);
+                  searchInput = valueChanged;
+                  final events = await _presenter.searchFirebaseForEvents(searchInput);
+                  final games = await _presenter.searchFirebaseForGames(searchInput);
+                  final users = await _presenter.searchFirebaseForUsers(searchInput);
 
                   setState((){
 
@@ -77,38 +78,66 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
-              CheckboxListTile(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) {
+              CheckboxListTile(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) async{
+                _presenter.ClearData(); 
+                _presenter.changeCheckGames();
+                final events = await _presenter.searchFirebaseForEvents(searchInput);
+                final games = await _presenter.searchFirebaseForGames(searchInput);
+                final users = await _presenter.searchFirebaseForUsers(searchInput);                
                 setState((){
-                  _presenter.changeCheckGames(); 
-                }
-                );
+                  eventSearched = events;
+                  gamesSearched = games; 
+                  userSearched = users;  
+              });
               }, title: Text( 'Games'), ),
 
-              CheckboxListTile(value: _presenter.returnUserCheck(), onChanged: (UsersChanged) {
+              CheckboxListTile(value: _presenter.returnUserCheck(), onChanged: (UsersChanged) async{
+                _presenter.ClearData(); 
+
+                _presenter.changeCheckUser();
+                final events = await _presenter.searchFirebaseForEvents(searchInput);
+                final games = await _presenter.searchFirebaseForGames(searchInput);
+                final users = await _presenter.searchFirebaseForUsers(searchInput);                
                 setState((){
-                _presenter.changeCheckUser(); 
+                  eventSearched = events;
+                  gamesSearched = games; 
+                  userSearched = users;  
               });
               }, title: Text('users'), ),
 
-              CheckboxListTile(value: _presenter.returnEventNameCheck(), onChanged: (EventTitlesChanged) {
-                setState((){
-                _presenter.changeCheckEventsByTitle();
+              CheckboxListTile(value: _presenter.returnEventNameCheck(), onChanged: (EventTitlesChanged) async{
+                _presenter.ClearData(); 
 
-                });
+                _presenter.changeCheckEventsByTitle();
+                final events = await _presenter.searchFirebaseForEvents(searchInput);
+                final games = await _presenter.searchFirebaseForGames(searchInput);
+                final users = await _presenter.searchFirebaseForUsers(searchInput);                
+                setState((){
+                  eventSearched = events;
+                  gamesSearched = games; 
+                  userSearched = users;  
+              });
               }, title: Text('Event Titles'), ),
 
-              CheckboxListTile(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) {
-                setState((){
-                _presenter.changeCheckEventsByDate(); 
+              CheckboxListTile(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) async {
+                _presenter.ClearData(); 
 
-                });
+                _presenter.changeCheckEventsByDate();
+                final events = await _presenter.searchFirebaseForEvents(searchInput);
+                final games = await _presenter.searchFirebaseForGames(searchInput);
+                final users = await _presenter.searchFirebaseForUsers(searchInput);                
+                setState((){
+                  eventSearched = events;
+                  gamesSearched = games; 
+                  userSearched = users;  
+              });
               }, title: Text('Event dates'), ),
               
               Expanded(child: ListView(
                 children: [
-                  if(gamesSearched != []) ...eventSearched.map((event) => ListTile( 
+                  if(eventSearched != []) ...eventSearched.map((event) => ListTile( 
                     title: Text (event.title),
-                    subtitle: Text(event.description), 
+                    subtitle: Text("${event.date} \n ${event.description}"), 
                     )
                   ),
                   if(gamesSearched != []) ...gamesSearched.map((games) => ListTile( 
@@ -116,7 +145,7 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                     subtitle: Text(games.description), 
                     )
                   ),
-                  if(gamesSearched != []) ...userSearched.map((user) => ListTile( 
+                  if(userSearched != []) ...userSearched.map((user) => ListTile( 
                     title: Text (user.name),
                     )
                   ),
