@@ -1,10 +1,11 @@
 import 'package:commit_crew_project/Models/search_bar_page_model.dart';
+import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
 
  class SearchPagePresenter {
 
 
 
-  final SearchBarViewModel _Model = SearchBarViewModel(); 
+ late final SearchBarViewModel _Model = SearchBarViewModel(); 
 
 
   // constructor
@@ -12,10 +13,10 @@ import 'package:commit_crew_project/Models/search_bar_page_model.dart';
 
   // methods to communicate for search data from firebase to the view
 
-  Future<void> initLists() async{
-    await _Model.searchFirebaseForEvents(); 
-    await _Model.searchFirebaseForUsers(); 
-    await _Model.getFirebaseDataGames();
+  void initLists() {
+    _Model.searchFirebaseForEvents(); 
+    _Model.searchFirebaseForUsers(); 
+    _Model.getFirebaseDataGames();
   }
 
   List<EventsDataHolder>  searchFirebaseForEvents(String SearchName) {

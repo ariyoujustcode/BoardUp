@@ -36,6 +36,8 @@ class _SearchBarPageState extends State<SearchBarPageView> {
     userSearched = _presenter.searchFirebaseForUsers('');
   }
 
+
+
   @override
   Widget build (BuildContext context) {
     return Scaffold( 

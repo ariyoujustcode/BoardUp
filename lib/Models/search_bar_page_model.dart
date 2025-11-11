@@ -102,9 +102,9 @@ class SearchBarViewModel {
   late bool eventsDateCheck; 
   late bool userNameCheck; 
   late bool eventsTitleCheck; 
-  late List<GamesDataHolder> gamesList;
-  late List<userDataHolder> userList;
-  late List<EventsDataHolder> eventList;
+  late final List<GamesDataHolder> gamesList;
+  late final List<userDataHolder> userList;
+  late final List<EventsDataHolder> eventList;
   late List<GamesDataHolder> sortedGamesList;
   late List<userDataHolder> sortedUserList;
   late List<EventsDataHolder> SortedEventList;
