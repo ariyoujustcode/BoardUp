@@ -21,20 +21,19 @@ class _SearchBarPageState extends State<SearchBarPageView> {
   
 
   late String searchInput; 
-  late final Future<List<GamesDataHolder>> gamesSearched;
-  late final Future<List<userDataHolder>> userSearched;
-  late final Future<List<EventsDataHolder>> eventSearched;
+  late List<GamesDataHolder> gamesSearched;
+  late List<userDataHolder> userSearched;
+  late List<EventsDataHolder> eventSearched;
 
   final SearchPagePresenter _presenter = SearchPagePresenter(); 
 
   @override
   void initState() {
     super.initState();
+    _presenter.initLists(); 
     gamesSearched = _presenter.searchFirebaseForGames(''); 
+    eventSearched = _presenter.searchFirebaseForEvents(''); 
     userSearched = _presenter.searchFirebaseForUsers('');
-    eventSearched = _presenter.searchFirebaseForEvents('');
-    
-
   }
 
   @override
@@ -52,10 +51,12 @@ class _SearchBarPageState extends State<SearchBarPageView> {
         padding: const EdgeInsets.all(20.0),
         child: Center(
           child: Column(
+            
             children: [
               TextField(
                 onChanged: (valueChanged) {
                   setState((){
+
                     eventSearched = _presenter.searchFirebaseForEvents(valueChanged);
                     gamesSearched = _presenter.searchFirebaseForGames(valueChanged); 
                     userSearched = _presenter.searchFirebaseForUsers(valueChanged);  
@@ -84,6 +85,27 @@ class _SearchBarPageState extends State<SearchBarPageView> {
               Checkbox(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) {
                 _presenter.changeCheckEventsByDate(); 
               }, semanticLabel: 'Event dates', ),
+              
+              Expanded(child: ListView(
+                children: [
+                  if(gamesSearched != []) ...eventSearched.map((event) => ListTile( 
+                    title: Text (event.title),
+                    subtitle: Text(event.description), 
+                    )
+                  ),
+                  if(gamesSearched != []) ...gamesSearched.map((games) => ListTile( 
+                    title: Text (games.name),
+                    subtitle: Text(games.description), 
+                    )
+                  ),
+                  if(gamesSearched != []) ...userSearched.map((user) => ListTile( 
+                    title: Text (user.name),
+                    )
+                  ),
+
+                ]
+              )), 
+              
 
               
               

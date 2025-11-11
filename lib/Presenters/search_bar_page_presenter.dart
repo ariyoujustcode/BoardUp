@@ -8,27 +8,52 @@ import 'package:commit_crew_project/Models/search_bar_page_model.dart';
 
 
   // constructor
-  SearchPagePresenter() {
-    _Model.searchFirebaseForEvents(); 
-    _Model.searchFirebaseForUsers(); 
-    _Model.getFirebaseDataGames(); 
-  }
+
+
   // methods to communicate for search data from firebase to the view
-  Future<List<EventsDataHolder>>  searchFirebaseForEvents(String SearchName) async{
-    _Model.sortEventsData(SearchName); 
-    return _Model.eventList;
+
+  Future<void> initLists() async{
+    await _Model.searchFirebaseForEvents(); 
+    await _Model.searchFirebaseForUsers(); 
+    await _Model.getFirebaseDataGames();
+  }
+
+  List<EventsDataHolder>  searchFirebaseForEvents(String SearchName) {
+    try {
+      _Model.sortEventsData(SearchName); 
+      return _Model.eventList;
+    }
+    catch(e) {
+      print("Exception $e"); 
+            return <EventsDataHolder>[];
+
+
+    }
   } 
 
 
-  Future<List<userDataHolder>> searchFirebaseForUsers(String SearchName) async{
+  List<userDataHolder> searchFirebaseForUsers(String SearchName) {
+    
+    try {
     _Model.sortUserData(SearchName); 
     return _Model.userList;
-
+    }
+    catch(e) {
+      print("Exception $e"); 
+      return <userDataHolder>[];
+    }
   }
 
-  Future<List<GamesDataHolder>> searchFirebaseForGames(String SearchName) async{
+  List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
+    try{
     _Model.sortGamesData(SearchName); 
     return _Model.gamesList;
+    }
+    catch(e) {
+      print("Exception $e");
+      return <GamesDataHolder>[];
+    
+    }
   }
   // methods to change the check marks for the filter
   void changeCheckGames() {

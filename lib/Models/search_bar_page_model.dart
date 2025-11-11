@@ -7,22 +7,22 @@ import '../Presenters/search_bar_page_presenter.dart';
 class EventsDataHolder {
 
     //variables for Events
-    late final String creatorID; 
-    late final String date; 
-    late final String description; 
-    late final String imageURL; 
-    late final String location;
-    late final String subtitle;
-    late final String time; 
-    late final String title; 
+    late String creatorID; 
+    late String date; 
+    late String description; 
+    late String imageURL; 
+    late String location;
+    late String subtitle;
+    late String time; 
+    late String title; 
 
   
 
 
     //constructors 
 
-    EventsDataHolder({required String creatorID, required String date, required String description, 
-      required String imageURL, required String location, required String subtitle, required String time, required String title  });
+    EventsDataHolder({required  this.creatorID, required this.date, required this.description, 
+      required this.imageURL, required this.location, required this.subtitle, required this.time, required this.title});
     //getters 
     String getCreatorID() { 
       return creatorID; 
@@ -57,11 +57,11 @@ class EventsDataHolder {
 
 class GamesDataHolder {
   // variables for Games
-  late final String description; 
-  late final String name; 
+  late String description; 
+  late String name; 
 
   // constructors
-  GamesDataHolder({required String description, required String name});
+  GamesDataHolder({required this.description, required this.name});
 
   // getters 
   String getDescription() {
@@ -77,11 +77,11 @@ class GamesDataHolder {
 
 class userDataHolder {
   // variables
-  late final String name; 
-  late final String profileImagePath; 
+  late String name; 
+  late String profileImagePath; 
 
   //constructors
-  userDataHolder({required String name, required String profileImagePath});
+  userDataHolder({required this.name, required this.profileImagePath});
   // getters
   String getName() {
     return name;
@@ -102,12 +102,12 @@ class SearchBarViewModel {
   late bool eventsDateCheck; 
   late bool userNameCheck; 
   late bool eventsTitleCheck; 
-  late final List<GamesDataHolder> gamesList;
-  late final List<userDataHolder> userList;
-  late final List<EventsDataHolder> eventList;
-  late final List<GamesDataHolder> sortedGamesList;
-  late final List<userDataHolder> sortedUserList;
-  late final List<EventsDataHolder> SortedEventList;
+  late List<GamesDataHolder> gamesList;
+  late List<userDataHolder> userList;
+  late List<EventsDataHolder> eventList;
+  late List<GamesDataHolder> sortedGamesList;
+  late List<userDataHolder> sortedUserList;
+  late List<EventsDataHolder> SortedEventList;
   
 
 
