@@ -19,10 +19,14 @@ import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
     _Model.getFirebaseDataGames();
   }
 
+  void ClearData() {
+    _Model.clearSortedData(); 
+  }
+
   List<EventsDataHolder>  searchFirebaseForEvents(String SearchName) {
     try {
       _Model.sortEventsData(SearchName); 
-      return _Model.eventList;
+      return _Model.SortedEventList;
     }
     catch(e) {
       print("Exception $e"); 
@@ -36,8 +40,8 @@ import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
   List<userDataHolder> searchFirebaseForUsers(String SearchName) {
     
     try {
-    _Model.sortUserData(SearchName); 
-    return _Model.userList;
+      _Model.sortUserData(SearchName); 
+      return _Model.sortedUserList;
     }
     catch(e) {
       print("Exception $e"); 
@@ -48,7 +52,7 @@ import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
   List<GamesDataHolder> searchFirebaseForGames(String SearchName) {
     try{
     _Model.sortGamesData(SearchName); 
-    return _Model.gamesList;
+    return _Model.sortedGamesList;
     }
     catch(e) {
       print("Exception $e");

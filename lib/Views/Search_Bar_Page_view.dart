@@ -56,12 +56,17 @@ class _SearchBarPageState extends State<SearchBarPageView> {
             
             children: [
               TextField(
-                onChanged: (valueChanged) {
+                onChanged: (valueChanged) async {
+                  _presenter.ClearData(); 
+                  final events = await _presenter.searchFirebaseForEvents(valueChanged);
+                  final games = await _presenter.searchFirebaseForGames(valueChanged);
+                  final users = await _presenter.searchFirebaseForUsers(valueChanged);
+
                   setState((){
 
-                    eventSearched = _presenter.searchFirebaseForEvents(valueChanged);
-                    gamesSearched = _presenter.searchFirebaseForGames(valueChanged); 
-                    userSearched = _presenter.searchFirebaseForUsers(valueChanged);  
+                    eventSearched = events;
+                    gamesSearched = games; 
+                    userSearched = users;  
                   });
                 }
                 
@@ -72,21 +77,32 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
-              Checkbox(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) {
-                _presenter.changeCheckGames(); 
-              }, semanticLabel: 'Games', ),
+              CheckboxListTile(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) {
+                setState((){
+                  _presenter.changeCheckGames(); 
+                }
+                );
+              }, title: Text( 'Games'), ),
 
-              Checkbox(value: _presenter.returnUserCheck(), onChanged: (UsersChanged) {
+              CheckboxListTile(value: _presenter.returnUserCheck(), onChanged: (UsersChanged) {
+                setState((){
                 _presenter.changeCheckUser(); 
-              }, semanticLabel: 'Users', ),
+              });
+              }, title: Text('users'), ),
 
-              Checkbox(value: _presenter.returnEventNameCheck(), onChanged: (EventTitlesChanged) {
+              CheckboxListTile(value: _presenter.returnEventNameCheck(), onChanged: (EventTitlesChanged) {
+                setState((){
                 _presenter.changeCheckEventsByTitle();
-              }, semanticLabel: 'Event Titles', ),
 
-              Checkbox(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) {
+                });
+              }, title: Text('Event Titles'), ),
+
+              CheckboxListTile(value: _presenter.returnEventDateCheck(), onChanged: (EventDatesChanged) {
+                setState((){
                 _presenter.changeCheckEventsByDate(); 
-              }, semanticLabel: 'Event dates', ),
+
+                });
+              }, title: Text('Event dates'), ),
               
               Expanded(child: ListView(
                 children: [

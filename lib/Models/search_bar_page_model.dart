@@ -409,6 +409,13 @@ void sortEventsData(SearchName) {
     }
   }
 
+  //method for clearing the old search data
+  void clearSortedData() {
+    sortedGamesList = []; 
+    sortedUserList = [];
+    SortedEventList = []; 
+
+  }
 
 
 }
