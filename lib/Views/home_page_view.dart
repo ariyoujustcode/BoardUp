@@ -54,7 +54,7 @@ class HomePageView extends StatelessWidget {
                 child: const Text('Go to Events Page'),
               ),
 
-              ), 
+               
               ElevatedButton(
                 onPressed: () => presenter.goToSearchPage(context), 
                 child: Text('go to Search Page')
