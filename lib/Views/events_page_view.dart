@@ -4,6 +4,7 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
+//TODO: Delete events with dates that have passed
 class EventsPageView extends StatefulWidget {
   const EventsPageView({super.key, required this.title});
   final String title;
@@ -145,7 +146,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                                   ],
                                 ),
                               ),
-                              if (isOwner) // Only show edit/delete if creator
+                              if (isOwner) //Only show edit/delete if creator
                                 Column(
                                   children: [
                                     IconButton(
@@ -168,6 +169,14 @@ class _EventsPageViewState extends State<EventsPageView> {
                               const Icon(Icons.calendar_today, size: 18),
                               const SizedBox(width: 6),
                               Text('${event.date} • ${event.time}'),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(Icons.home_filled, size: 18),
+                              const SizedBox(width: 6),
+                              Text(event.locationName),
                             ],
                           ),
                           const SizedBox(height: 6),

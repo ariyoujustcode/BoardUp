@@ -68,7 +68,7 @@ class _SettingsPageViewState extends State<SettingsPageView> {
       body: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         itemCount: settings.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final setting = settings[index];
           return Card(

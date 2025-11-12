@@ -42,6 +42,12 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_presenter.name),
+        leading: IconButton(
+          icon: const Icon(Icons.settings),
+          onPressed: () {
+            Navigator.pushNamed(context, '/settings');
+          },
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -74,7 +80,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                               _getProfileImage(_presenter.profileImagePath),
                         ),
                         const SizedBox(height: 16),
-
                         //Username
                         Text(
                           _presenter.name,
@@ -85,7 +90,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
-
                         //Email
                         Text(
                           _presenter.email,
@@ -93,7 +97,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
-
                         //Description
                         Text(
                           _presenter.description.isNotEmpty
@@ -103,7 +106,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           style: const TextStyle(fontSize: 16),
                         ),
                         const SizedBox(height: 32),
-
                         //Favorite Games
                         _buildChipSection(
                           context,
@@ -112,7 +114,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           emptyText: "No games added yet.",
                         ),
                         const SizedBox(height: 32),
-
                         //Favorite Genres
                         _buildChipSection(
                           context,
@@ -127,7 +128,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                 ),
               ),
             ),
-
             //Fixed Sign Out Button
             SafeArea(
               top: false,

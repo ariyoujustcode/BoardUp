@@ -5,6 +5,7 @@ class Game {
   final String title;
   final String? genre;
   final String? imageUrl;
+  final String? difficulty;
   final int minPlayers;
   final int maxPlayers;
   final int playTime;
@@ -15,6 +16,7 @@ class Game {
     required this.title,
     required this.genre,
     required this.imageUrl,
+    required this.difficulty,
     required this.minPlayers,
     required this.maxPlayers,
     required this.playTime,
@@ -26,6 +28,7 @@ class Game {
     String? title,
     String? genre,
     String? imageUrl,
+    String? difficulty,
     int? minPlayers,
     int? maxPlayers,
     int? playTime,
@@ -36,6 +39,7 @@ class Game {
       title: title ?? this.title,
       genre: genre ?? this.genre,
       imageUrl: imageUrl ?? this.imageUrl,
+      difficulty: difficulty ?? this.difficulty,
       minPlayers: minPlayers ?? this.minPlayers,
       maxPlayers: maxPlayers ?? this.maxPlayers,
       playTime: playTime ?? this.playTime,
@@ -48,6 +52,7 @@ class Game {
     'title': title,
     'genre': genre,
     'imageUrl': imageUrl,
+    'difficulty': difficulty,
     'minPlayers': minPlayers,
     'maxPlayers': maxPlayers,
     'playTime': playTime,
@@ -59,6 +64,7 @@ class Game {
     title: json['title'] ?? '',
     genre: json['genre'] ?? '',
     imageUrl: json['imageUrl'] ?? '',
+    difficulty: json['difficulty'] ?? '',
     minPlayers: json['minPlayers'] ?? 1,
     maxPlayers: json['maxPlayers'] ?? 4,
     playTime: json['playTime'] ?? 30,
@@ -71,6 +77,7 @@ class Game {
       title: data['title'] ?? '',
       genre: data['genre'] ?? '',
       imageUrl: data['imageUrl'] ?? '',
+      difficulty: data['difficulty'] ?? '',
       minPlayers: data['minPlayers'] ?? 0,
       maxPlayers: data['maxPlayers'] ?? 0,
       playTime: data['playTime'] ?? 0,
@@ -90,6 +97,7 @@ extension GameFirestore on Game {
       'maxPlayers': maxPlayers,
       'playTime': playTime,
       'rating': rating,
+      'difficulty': difficulty,
       'addedAt': FieldValue.serverTimestamp(),
     };
   }
