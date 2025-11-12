@@ -11,7 +11,7 @@ class HomePageView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text('Board Game Meet and Play'),
+        title: const Text('Board Up'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -24,42 +24,35 @@ class HomePageView extends StatelessWidget {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 30),
-
               ElevatedButton(
                 onPressed: () => presenter.goToAuthentication(context),
                 child: const Text('Go to Authentication Page'),
               ),
               const SizedBox(height: 10),
-
               ElevatedButton(
                 onPressed: () => presenter.goToSettings(context),
                 child: const Text('Go to Settings Page'),
               ),
               const SizedBox(height: 10),
-
               ElevatedButton(
                 onPressed: () => presenter.goToProfile(context),
                 child: const Text('Go to Profile Page'),
               ),
               const SizedBox(height: 10),
-
               ElevatedButton(
                 onPressed: () => presenter.goToMyGames(context),
                 child: const Text('Go to My Games Page'),
               ),
               const SizedBox(height: 10),
-
               ElevatedButton(
                 onPressed: () => presenter.goToReviews(context),
                 child: const Text('Go to Reviews Page'),
               ),
               const SizedBox(height: 10),
-
-              ElevatedButton (
+              ElevatedButton(
                 onPressed: () => presenter.goToEvents(context),
                 child: const Text('Go to Events Page'),
-
-              )
+              ),
             ],
           ),
         ),
