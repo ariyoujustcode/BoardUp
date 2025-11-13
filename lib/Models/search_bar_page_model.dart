@@ -1,4 +1,5 @@
 import 'dart:core';
+import 'dart:ffi';
 import 'package:commit_crew_project/Models/event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,6 +16,7 @@ class EventsDataHolder {
     late String subtitle;
     late String time; 
     late String title; 
+    late double rating = 0;
 
   
 
@@ -23,6 +25,29 @@ class EventsDataHolder {
 
     EventsDataHolder({required  this.creatorID, required this.date, required this.description, 
       required this.imageURL, required this.location, required this.subtitle, required this.time, required this.title});
+
+    //methods
+    void findRatingOfReletivity(String searchedName) {
+      int numOfLettersCorrelatingTitle = 0; 
+      int numOfLettersCorrelatingDate = 0; 
+
+      for(int i = 0; i< searchedName.length; i++){ 
+        if(i < title.length) {
+          if(title[i] == searchedName[i]) {
+            numOfLettersCorrelatingTitle++;
+          }
+          
+        }
+      }
+      if(numOfLettersCorrelatingDate >= numOfLettersCorrelatingTitle) {
+        rating = numOfLettersCorrelatingDate / title.length; 
+      }
+      else {
+      rating = numOfLettersCorrelatingTitle / title.length; 
+      }
+    }
+
+
     //getters 
     String getCreatorID() { 
       return creatorID; 
@@ -49,6 +74,9 @@ class EventsDataHolder {
     String getTitle() { 
       return title; 
     }
+    double getRating() {
+      return rating; 
+    }
 
 
 
@@ -59,9 +87,24 @@ class GamesDataHolder {
   // variables for Games
   late String description; 
   late String name; 
+  late double rating = 0; 
 
   // constructors
   GamesDataHolder({required this.description, required this.name});
+
+  //methods
+
+  void findRatingOfReletivity(String searchedName) {
+      int numOfLettersCorrelating = 0; 
+      for(int i = 0; i< searchedName.length; i++){ 
+        if(i < name.length) {
+          if(name[i] == searchedName[i]) {
+            numOfLettersCorrelating++;
+          }
+        }
+      }
+      rating = numOfLettersCorrelating / name.length; 
+    }
 
   // getters 
   String getDescription() {
@@ -71,6 +114,9 @@ class GamesDataHolder {
   String getName() {
     return name;
   }
+  double getRating() {
+    return rating; 
+  }
 
 }
 
@@ -79,15 +125,34 @@ class userDataHolder {
   // variables
   late String name; 
   late String profileImagePath; 
+  late double rating = 0; 
 
   //constructors
   userDataHolder({required this.name, required this.profileImagePath});
+
+  //Methods
+
+    void findRatingOfReletivity(String searchedName) {
+      int numOfLettersCorrelating = 0; 
+      for(int i = 0; i< searchedName.length; i++){ 
+        if(i < name.length) {
+          if(name[i] == searchedName[i]) {
+            numOfLettersCorrelating++;
+          }
+        }
+      }
+      rating = numOfLettersCorrelating / name.length; 
+    }
+
   // getters
   String getName() {
     return name;
   }
   String getProfileImagePath() {
     return profileImagePath;
+  }
+  double getRating() {
+    return rating; 
   }
 
 }
