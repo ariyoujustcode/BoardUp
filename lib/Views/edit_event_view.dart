@@ -8,7 +8,7 @@ import '../Views/map_view.dart';
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
-  final Event? existingEvent;
+  final Event? existingEvent;  
 
   const EditEventView({
     super.key,
@@ -29,7 +29,6 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _dateTimeController;
   late TextEditingController _locationNameController;
   late TextEditingController _locationController;
-  late TextEditingController _instructionalController;
   late TextEditingController _skillLevelController;
   late TextEditingController _experienceLevelController;
 
@@ -37,42 +36,20 @@ class _EditEventViewState extends State<EditEventView> {
 
   String? _selectedGame;
   String? _selectedGenre;
+  bool _instructional = false;
 
   //Replace from Firebase or API if added
   final List<String> _games = [
-    "7 Wonders",
-    "Axis and Allies 1942",
-    "Carcassonne",
-    "Catan",
-    "Dominion",
-    "King of Tokyo",
-    "Monopoly",
-    "Splendor",
-    "Ticket to Ride",
-    "Twilight Imperium",
+    "7 Wonders", "Axis and Allies 1942", "Carcassonne", "Catan",
+    "Dominion", "King of Tokyo", "Monopoly", "Splendor",
+    "Ticket to Ride", "Twilight Imperium",
   ];
 
   final List<String> _genres = [
-    "Abstract",
-    "Adventure",
-    "Area Control",
-    "Card Game",
-    "Cooperative",
-    "Deck-Building",
-    "Dice Game",
-    "Economic",
-    "Engine-Building",
-    "Family",
-    "Legacy",
-    "Party",
-    "Puzzle",
-    "Social Deduction",
-    "Strategy",
-    "Thematic",
-    "Tile Placement",
-    "Trivia",
-    "War",
-    "Worker Placement",
+    "Abstract", "Adventure", "Area Control", "Card Game", "Cooperative",
+    "Deck-Building", "Dice Game", "Economic", "Engine-Building", "Family",
+    "Legacy", "Party", "Puzzle", "Social Deduction", "Strategy", "Thematic",
+    "Tile Placement", "Trivia", "War", "Worker Placement",
   ];
 
   @override
@@ -85,7 +62,6 @@ class _EditEventViewState extends State<EditEventView> {
     _dateTimeController = TextEditingController();
     _locationNameController = TextEditingController();
     _locationController = TextEditingController();
-    _instructionalController = TextEditingController();
     _skillLevelController = TextEditingController();
     _experienceLevelController = TextEditingController();
 
@@ -94,6 +70,7 @@ class _EditEventViewState extends State<EditEventView> {
 
       _selectedGame = event.game;
       _selectedGenre = event.gameGenre;
+      _instructional = event.instructional;
 
       try {
         DateTime datePart;
@@ -120,7 +97,6 @@ class _EditEventViewState extends State<EditEventView> {
       _descriptionController.text = event.description;
       _locationController.text = event.location;
       _locationNameController.text = event.locationName;
-      _instructionalController.text = event.instructional;
       _skillLevelController.text = event.skillLevel;
       _experienceLevelController.text = event.experienceLevel;
 
@@ -163,7 +139,6 @@ class _EditEventViewState extends State<EditEventView> {
     _dateTimeController.dispose();
     _locationNameController.dispose();
     _locationController.dispose();
-    _instructionalController.dispose();
     _skillLevelController.dispose();
     _experienceLevelController.dispose();
     super.dispose();
@@ -231,7 +206,7 @@ class _EditEventViewState extends State<EditEventView> {
         time: DateFormat('h:mm a').format(eventDateTime),
         locationName: _locationNameController.text,
         location: _locationController.text,
-        instructional: _instructionalController.text,
+        instructional: _instructional,
         skillLevel: _skillLevelController.text,
         experienceLevel: _experienceLevelController.text,
         game: _selectedGame ?? "",
@@ -303,12 +278,7 @@ class _EditEventViewState extends State<EditEventView> {
               DropdownButtonFormField<String>(
                 value: _selectedGame,
                 decoration: const InputDecoration(labelText: 'Select Game'),
-                items: _games
-                    .map((g) => DropdownMenuItem(
-                          value: g,
-                          child: Text(g),
-                        ))
-                    .toList(),
+                items: _games.map((g) => DropdownMenuItem(value: g, child: Text(g),)).toList(),
                 onChanged: (value) => setState(() => _selectedGame = value),
                 validator: (value) =>
                     value == null ? "Please select a game" : null,
@@ -316,33 +286,33 @@ class _EditEventViewState extends State<EditEventView> {
               DropdownButtonFormField<String>(
                 value: _selectedGenre,
                 decoration: const InputDecoration(labelText: 'Select Game Genre'),
-                items: _genres
-                    .map((g) => DropdownMenuItem(
-                          value: g,
-                          child: Text(g),
-                        ))
-                    .toList(),
+                items: _genres.map((g) => DropdownMenuItem(value: g, child: Text(g),)).toList(),
                 onChanged: (value) => setState(() => _selectedGenre = value),
                 validator: (value) =>
                     value == null ? "Please select a genre" : null,
               ),
-              TextFormField(
-                controller: _instructionalController,
-                decoration: const InputDecoration(labelText: 'Instructional'),
+              SwitchListTile(
+                title: const Text("Is The Event Instructional?"),
+                value: _instructional,
+                onChanged: (value) {
+                  setState(() {
+                    _instructional = value;
+                  });
+                },
               ),
               TextFormField(
                 controller: _skillLevelController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration:
-                    const InputDecoration(labelText: 'Game Skill Level (1-10)'),
+                    const InputDecoration(labelText: 'Game Difficulty: (1-10)'),
               ),
               TextFormField(
                 controller: _experienceLevelController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(
-                    labelText: 'Your Experience Level (1-10)'),
+                    labelText: 'Your Experience Level: (1-10)'),
               ),
               //Date Time Picker
               TextFormField(

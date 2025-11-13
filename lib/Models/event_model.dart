@@ -8,7 +8,7 @@ class Event {
   String time;
   String locationName;
   String location;
-  String instructional;
+  bool instructional;
   String skillLevel;
   String experienceLevel;
   String game;
@@ -41,7 +41,7 @@ class Event {
     String? time,
     String? locationName,
     String? location,
-    String? instructional,
+    bool? instructional,
     String? skillLevel,
     String? experienceLevel,
     String? game,
@@ -84,6 +84,17 @@ class Event {
   }
 
   factory Event.fromFirestore(String id, Map<String, dynamic> data) {
+    final rawInstructional = data['instructional'];
+
+    bool instructionalValue;
+    if (rawInstructional is bool) {
+      instructionalValue = rawInstructional;
+    } else if (rawInstructional is String) {
+      instructionalValue = rawInstructional.toLowerCase() == 'true';
+    } else {
+      instructionalValue = false;
+    }
+    
     return Event(
       id: id,
       creatorId: data['creatorId'] ?? '',
@@ -94,7 +105,7 @@ class Event {
       time: data['time'] ?? '',
       locationName: data['locationName'] ?? '',
       location: data['location'] ?? '',
-      instructional: data['instructional'] ?? '',
+      instructional: instructionalValue,
       skillLevel: data['skillLevel'] ?? '',
       experienceLevel: data['experienceLevel'] ?? '',
       game: data['game'] ?? '',

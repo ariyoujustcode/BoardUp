@@ -4,7 +4,6 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
-//TODO: Delete events with dates that have passed
 class EventsPageView extends StatefulWidget {
   const EventsPageView({super.key, required this.title});
   final String title;
@@ -91,19 +90,16 @@ class _EventsPageViewState extends State<EventsPageView> {
           if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
-
           final events = snapshot.data ?? [];
           if (events.isEmpty) {
             return const Center(child: Text('No events available.'));
           }
-
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: events.length,
             itemBuilder: (context, index) {
               final event = events[index];
               final isOwner = event.creatorId == _currentUserId;
-
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -118,7 +114,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                         height: 250,
                         width: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox(
+                        errorBuilder: (_, __, ___) => const SizedBox(
                           height: 250,
                           child: Center(child: Icon(Icons.broken_image)),
                         ),
@@ -137,17 +133,32 @@ class _EventsPageViewState extends State<EventsPageView> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(event.title,
-                                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                                        style: theme.textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                        )),
+                                    const SizedBox(height: 6),
+                                    if (event.instructional) 
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green.shade100,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Text(
+                                          "Instructional Event",
+                                          style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
                                     const SizedBox(height: 8),
                                     Text(event.description),
                                     const SizedBox(height: 8),
-                                    Text("Skill Level: ${event.skillLevel}"),
+                                    Text('Game: ${event.game} • Genre: ${event.gameGenre}'),
                                     const SizedBox(height: 8),
-                                    Text("Experience Level: ${event.experienceLevel}"),
+                                    Text('Game Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}'),
                                   ],
                                 ),
                               ),
-                              if (isOwner) //Only show edit/delete if creator
+                              if (isOwner)
                                 Column(
                                   children: [
                                     IconButton(
@@ -198,13 +209,14 @@ class _EventsPageViewState extends State<EventsPageView> {
           );
         },
       ),
-      floatingActionButton: _currentUserId != null //Only show if user is logged in
-      ? FloatingActionButton.extended(
-        onPressed: () => _navigateToEditPage(),
-        label: const Text('Create Event'),
-        icon: const Icon(Icons.add),
-      )
-      : null,
+
+      floatingActionButton: _currentUserId != null
+          ? FloatingActionButton.extended(
+              onPressed: () => _navigateToEditPage(),
+              label: const Text('Create Event'),
+              icon: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }
