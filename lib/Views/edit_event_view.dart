@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import '../Models/event_model.dart';
@@ -24,77 +25,124 @@ class _EditEventViewState extends State<EditEventView> {
 
   late TextEditingController _imageController;
   late TextEditingController _titleController;
-  late TextEditingController _subtitleController;
   late TextEditingController _descriptionController;
   late TextEditingController _dateTimeController;
   late TextEditingController _locationNameController;
   late TextEditingController _locationController;
+  late TextEditingController _instructionalController;
+  late TextEditingController _skillLevelController;
+  late TextEditingController _experienceLevelController;
 
   DateTime? _selectedDateTime;
 
+  String? _selectedGame;
+  String? _selectedGenre;
+
+  //Replace from Firebase or API if added
+  final List<String> _games = [
+    "7 Wonders",
+    "Axis and Allies 1942",
+    "Carcassonne",
+    "Catan",
+    "Dominion",
+    "King of Tokyo",
+    "Monopoly",
+    "Splendor",
+    "Ticket to Ride",
+    "Twilight Imperium",
+  ];
+
+  final List<String> _genres = [
+    "Abstract",
+    "Adventure",
+    "Area Control",
+    "Card Game",
+    "Cooperative",
+    "Deck-Building",
+    "Dice Game",
+    "Economic",
+    "Engine-Building",
+    "Family",
+    "Legacy",
+    "Party",
+    "Puzzle",
+    "Social Deduction",
+    "Strategy",
+    "Thematic",
+    "Tile Placement",
+    "Trivia",
+    "War",
+    "Worker Placement",
+  ];
+
   @override
   void initState() {
-  super.initState();
+    super.initState();
 
-  _imageController = TextEditingController();
-  _titleController = TextEditingController();
-  _subtitleController = TextEditingController();
-  _descriptionController = TextEditingController();
-  _dateTimeController = TextEditingController();
-  _locationNameController = TextEditingController();
-  _locationController = TextEditingController();
+    _imageController = TextEditingController();
+    _titleController = TextEditingController();
+    _descriptionController = TextEditingController();
+    _dateTimeController = TextEditingController();
+    _locationNameController = TextEditingController();
+    _locationController = TextEditingController();
+    _instructionalController = TextEditingController();
+    _skillLevelController = TextEditingController();
+    _experienceLevelController = TextEditingController();
 
-  if (widget.existingEvent != null) {
-    final event = widget.existingEvent!;
+    if (widget.existingEvent != null) {
+      final event = widget.existingEvent!;
 
-    try { //Read dates from Firebase (previous and current format)
-      DateTime datePart;
-      if (event.date.contains('-')) {
-        datePart = DateFormat('yyyy-MM-dd').parse(event.date);
-      } else {
-        datePart = DateFormat('MMM d, yyyy').parse(event.date);
+      _selectedGame = event.game;
+      _selectedGenre = event.gameGenre;
+
+      try {
+        DateTime datePart;
+        if (event.date.contains('-')) {
+          datePart = DateFormat('yyyy-MM-dd').parse(event.date);
+        } else {
+          datePart = DateFormat('MMM d, yyyy').parse(event.date);
+        }
+
+        final parsedTime = _parseTimeOfDay(event.time);
+        _selectedDateTime = DateTime(
+          datePart.year,
+          datePart.month,
+          datePart.day,
+          parsedTime.hour,
+          parsedTime.minute,
+        );
+      } catch (_) {
+        _selectedDateTime = DateTime.now();
       }
 
-      final parsedTime = _parseTimeOfDay(event.time); //Try to read time from Firebase
-      _selectedDateTime = DateTime(
-        datePart.year,
-        datePart.month,
-        datePart.day,
-        parsedTime.hour,
-        parsedTime.minute,
-      );
-    } catch (_) {
-      _selectedDateTime = DateTime.now(); //Set to current time if it fails
-    }
+      _imageController.text = event.imageUrl;
+      _titleController.text = event.title;
+      _descriptionController.text = event.description;
+      _locationController.text = event.location;
+      _locationNameController.text = event.locationName;
+      _instructionalController.text = event.instructional;
+      _skillLevelController.text = event.skillLevel;
+      _experienceLevelController.text = event.experienceLevel;
 
-    //Fill UI fields with existing data
-    _imageController.text = event.imageUrl;
-    _titleController.text = event.title;
-    _subtitleController.text = event.subtitle;
-    _descriptionController.text = event.description;
-    _locationController.text = event.location;
-    _locationNameController.text = event.locationName;
-    _dateTimeController.text =
-        "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
+      _dateTimeController.text =
+          "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
     }
   }
 
   TimeOfDay _parseTimeOfDay(String timeString) {
     String cleaned = timeString.trim().toUpperCase();
 
-    //Normalize common variations
     cleaned = cleaned
-        .replaceAll('.', '')     //remove periods in "p.m." etc
-        .replaceAll('AM', ' AM') //ensure spacing
+        .replaceAll('.', '')
+        .replaceAll('AM', ' AM')
         .replaceAll('PM', ' PM')
-        .replaceAll(RegExp(r'\s+'), ' '); //collapse multiple spaces
+        .replaceAll(RegExp(r'\s+'), ' ');
 
-    //Ensure valid format for parser
     final formats = [
-      DateFormat('h:mm a'),   //3:00 PM
-      DateFormat('hh:mm a'),  //03:00 PM
-      DateFormat('h:mma'),    //3:00PM
-      DateFormat('H:mm'),     //15:00 (24-hour)
+      DateFormat('h:mm a'),
+      DateFormat('hh:mm a'),
+      DateFormat('h:mma'),
+      DateFormat('H:mm'),
     ];
 
     for (final format in formats) {
@@ -111,15 +159,16 @@ class _EditEventViewState extends State<EditEventView> {
   void dispose() {
     _imageController.dispose();
     _titleController.dispose();
-    _subtitleController.dispose();
     _descriptionController.dispose();
     _dateTimeController.dispose();
     _locationNameController.dispose();
     _locationController.dispose();
+    _instructionalController.dispose();
+    _skillLevelController.dispose();
+    _experienceLevelController.dispose();
     super.dispose();
   }
 
-  //Attempts to parse a [TimeOfDay] from string, returning null if invalid.
   TimeOfDay? _tryParseTimeOfDay(String timeString) {
     try {
       final format = DateFormat.jm();
@@ -130,12 +179,10 @@ class _EditEventViewState extends State<EditEventView> {
     }
   }
 
-  //Combined Date + Time picker
   Future<void> _pickDateTime() async {
     final now = DateTime.now();
     final initialDate = _selectedDateTime ?? now;
 
-    //Pick Date
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -145,7 +192,6 @@ class _EditEventViewState extends State<EditEventView> {
 
     if (pickedDate == null) return;
 
-    //Pick Time
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(initialDate),
@@ -153,7 +199,6 @@ class _EditEventViewState extends State<EditEventView> {
 
     if (pickedTime == null) return;
 
-    //Combine both
     final combined = DateTime(
       pickedDate.year,
       pickedDate.month,
@@ -171,7 +216,6 @@ class _EditEventViewState extends State<EditEventView> {
 
   Future<void> _saveEvent() async {
     if (_formKey.currentState!.validate()) {
-      //Preserve previous event time if unchanged
       final eventDateTime = _selectedDateTime ??
           (widget.existingEvent != null
               ? _combineExistingDateTime(widget.existingEvent!)
@@ -182,12 +226,16 @@ class _EditEventViewState extends State<EditEventView> {
         creatorId: widget.existingEvent?.creatorId ?? '',
         imageUrl: _imageController.text,
         title: _titleController.text,
-        subtitle: _subtitleController.text,
         description: _descriptionController.text,
         date: DateFormat('MMM d, yyyy').format(eventDateTime),
         time: DateFormat('h:mm a').format(eventDateTime),
         locationName: _locationNameController.text,
         location: _locationController.text,
+        instructional: _instructionalController.text,
+        skillLevel: _skillLevelController.text,
+        experienceLevel: _experienceLevelController.text,
+        game: _selectedGame ?? "",
+        gameGenre: _selectedGenre ?? "",
       );
 
       if (widget.existingEvent == null) {
@@ -248,15 +296,55 @@ class _EditEventViewState extends State<EditEventView> {
                 validator: (value) => value!.isEmpty ? 'Enter a title' : null,
               ),
               TextFormField(
-                controller: _subtitleController,
-                decoration: const InputDecoration(labelText: 'Subtitle'),
-              ),
-              TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Description'),
                 maxLines: 2,
               ),
-              //Combined Date + Time Picker Field
+              DropdownButtonFormField<String>(
+                value: _selectedGame,
+                decoration: const InputDecoration(labelText: 'Select Game'),
+                items: _games
+                    .map((g) => DropdownMenuItem(
+                          value: g,
+                          child: Text(g),
+                        ))
+                    .toList(),
+                onChanged: (value) => setState(() => _selectedGame = value),
+                validator: (value) =>
+                    value == null ? "Please select a game" : null,
+              ),
+              DropdownButtonFormField<String>(
+                value: _selectedGenre,
+                decoration: const InputDecoration(labelText: 'Select Game Genre'),
+                items: _genres
+                    .map((g) => DropdownMenuItem(
+                          value: g,
+                          child: Text(g),
+                        ))
+                    .toList(),
+                onChanged: (value) => setState(() => _selectedGenre = value),
+                validator: (value) =>
+                    value == null ? "Please select a genre" : null,
+              ),
+              TextFormField(
+                controller: _instructionalController,
+                decoration: const InputDecoration(labelText: 'Instructional'),
+              ),
+              TextFormField(
+                controller: _skillLevelController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration:
+                    const InputDecoration(labelText: 'Game Skill Level (1-10)'),
+              ),
+              TextFormField(
+                controller: _experienceLevelController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                    labelText: 'Your Experience Level (1-10)'),
+              ),
+              //Date Time Picker
               TextFormField(
                 controller: _dateTimeController,
                 decoration: const InputDecoration(
@@ -268,6 +356,7 @@ class _EditEventViewState extends State<EditEventView> {
                 validator: (value) =>
                     value!.isEmpty ? 'Select date & time' : null,
               ),
+              //Location Name
               TextFormField(
                 controller: _locationNameController,
                 decoration: const InputDecoration(
@@ -275,6 +364,7 @@ class _EditEventViewState extends State<EditEventView> {
                   suffixIcon: Icon(Icons.location_city),
                 ),
               ),
+              //Map Picker
               TextFormField(
                 controller: _locationController,
                 decoration: InputDecoration(
@@ -308,7 +398,9 @@ class _EditEventViewState extends State<EditEventView> {
                     },
                   ),
                 ),
+                validator: (value) => value!.isEmpty ? 'Select a location' : null,
               ),
+
               const SizedBox(height: 80),
             ],
           ),
