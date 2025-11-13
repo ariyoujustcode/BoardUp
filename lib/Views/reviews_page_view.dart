@@ -97,6 +97,7 @@ Color _getRatingColor(int rating) {
     );
   }
 
+<<<<<<< HEAD
   void _showAddCommentDialog(int gameIndex, int reviewIndex) {
     final commentController = TextEditingController();
 
@@ -127,6 +128,70 @@ Color _getRatingColor(int rating) {
       },
     );
   }
+=======
+  Widget _buildGameCard(int index) {
+    final game = _presenter.games[index];
+    final avgRating = _calculateAverageRating(game.reviews);
+
+    return Card(
+    margin: const EdgeInsets.all(10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    elevation: 3,
+    child: Padding(
+      padding: const EdgeInsets.all(12.0),
+      child: ExpansionTile(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                game.name,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (game.reviews.isNotEmpty)
+              Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.amber, size: 20),
+                  Text(
+                    avgRating.toStringAsFixed(1),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        subtitle: Text(game.description),
+        children: [
+          const Divider(),
+          const Text('Reviews:', style: TextStyle(fontWeight: FontWeight.bold)),
+          ...game.reviews.map(
+            (review) => ListTile(
+              leading: CircleAvatar(
+                backgroundColor: _getRatingColor(review.rating),
+                child: Text(
+                  review.rating.toString(),
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+              title: Text(review.comment),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _showAddReviewDialog(index),
+              icon: const Icon(Icons.add_comment),
+              label: const Text('Add Review'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+>>>>>>> ari-homepage
 
   Widget _buildGameCard(int index) {
     final game = _presenter.games[index];

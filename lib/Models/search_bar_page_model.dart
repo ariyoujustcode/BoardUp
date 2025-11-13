@@ -1,0 +1,441 @@
+import 'dart:core';
+import 'package:commit_crew_project/Models/event_model.dart';
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../Presenters/search_bar_page_presenter.dart';
+
+class EventsDataHolder {
+
+    //variables for Events
+    late String creatorID; 
+    late String date; 
+    late String description; 
+    late String imageURL; 
+    late String location;
+    late String subtitle;
+    late String time; 
+    late String title; 
+
+  
+
+
+    //constructors 
+
+    EventsDataHolder({required  this.creatorID, required this.date, required this.description, 
+      required this.imageURL, required this.location, required this.subtitle, required this.time, required this.title});
+    //getters 
+    String getCreatorID() { 
+      return creatorID; 
+    }
+
+    String getDate() { 
+      return date; 
+    }
+    String getDescription() { 
+      return description; 
+    }
+    String getimageURL() { 
+      return imageURL; 
+    }
+    String getLocation() { 
+      return location; 
+    }
+    String getSubtitle() { 
+      return subtitle; 
+    }
+    String getTime() { 
+      return time; 
+    }
+    String getTitle() { 
+      return title; 
+    }
+
+
+
+}
+
+
+class GamesDataHolder {
+  // variables for Games
+  late String description; 
+  late String name; 
+
+  // constructors
+  GamesDataHolder({required this.description, required this.name});
+
+  // getters 
+  String getDescription() {
+    return description;
+  }
+
+  String getName() {
+    return name;
+  }
+
+}
+
+
+class userDataHolder {
+  // variables
+  late String name; 
+  late String profileImagePath; 
+
+  //constructors
+  userDataHolder({required this.name, required this.profileImagePath});
+  // getters
+  String getName() {
+    return name;
+  }
+  String getProfileImagePath() {
+    return profileImagePath;
+  }
+
+}
+
+
+
+
+class SearchBarViewModel {
+  //bools for the filter checkboxes
+
+  late bool gamesCheck; 
+  late bool eventsDateCheck; 
+  late bool userNameCheck; 
+  late bool eventsTitleCheck; 
+  late List<GamesDataHolder> gamesList = [];
+  late List<userDataHolder> userList = [];
+  late List<EventsDataHolder> eventList = [];
+  late List<GamesDataHolder> sortedGamesList = [];
+  late List<userDataHolder> sortedUserList = [];
+  late List<EventsDataHolder> SortedEventList = [];
+  
+
+
+
+  //constructors
+
+  SearchBarViewModel(){
+  
+  
+    gamesCheck = false;
+    eventsDateCheck = false;
+    userNameCheck = false; 
+    eventsTitleCheck = false;
+
+  
+
+
+  }
+
+
+  
+
+
+
+
+  //methods to get the data from firebase
+  Future <void> searchFirebaseForEvents() async {
+    try { 
+      final collectionRefEvents = FirebaseFirestore.instance.collection('events', );
+
+      final querySnapshotEvents = await collectionRefEvents.get(); 
+
+      print('query snapshot refrence: ${querySnapshotEvents.docs.length}'); 
+      eventList = querySnapshotEvents.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return EventsDataHolder(
+          
+          creatorID: data['creatorId']?.toString() ?? '', 
+          date: data['date']?.toString() ?? '', 
+          description: data['description']?.toString() ?? '', 
+          imageURL: data['imageUrl']?.toString() ?? '', 
+          location: data['location']?.toString() ?? '', 
+          subtitle: data['subtitle']?.toString() ?? '', 
+          time: data['time']?.toString() ?? '', 
+          title: data['title']?.toString() ?? '', 
+        ); 
+        
+
+      }).toList();
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+    
+  } 
+
+
+  Future <void> searchFirebaseForUsers() async{
+    try { 
+      final collectionRefUsers = FirebaseFirestore.instance.collection('users', );
+
+      final querySnapshotUsers = await collectionRefUsers.get(); 
+
+      print('query snapshot refrence: ${querySnapshotUsers.docs.length}'); 
+      userList = querySnapshotUsers.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return userDataHolder(
+          
+          profileImagePath: data['profileImagePath']?.toString() ?? '', 
+        
+          name: data['username']?.toString() ?? '', 
+           
+        ); 
+        
+
+      }).toList();
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+    
+
+  }
+
+  Future<void> getFirebaseDataGames() async{
+    try { 
+      
+      final collectionRefGames = FirebaseFirestore.instance.collection('games');
+      
+      final querySnapshotGames = await collectionRefGames.get(); 
+
+      print('query snapshot refrence: ${querySnapshotGames.docs.length}'); 
+      gamesList = querySnapshotGames.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return GamesDataHolder(
+          
+          description: data['games']?.toString() ?? '', 
+        
+          name: data['name']?.toString() ?? '', 
+           
+        ); 
+        
+
+      }).toList();
+    }
+    catch(e) {
+      print('Error getting Games List: $e');
+      
+       
+    }
+    
+  }
+
+  // methods for sorting through based on the searched name. 
+
+  void sortGamesData(SearchName) { 
+    for(GamesDataHolder dataHolder in gamesList) {
+        if(gamesCheck == true) {
+          if(SearchName == '' ) {
+
+            sortedGamesList.add(dataHolder); 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            sortedGamesList.add(dataHolder); 
+          }
+          else {
+            continue;
+          }
+        }
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
+          if(SearchName == '' ) {
+
+            sortedGamesList.add(dataHolder); 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            sortedGamesList.add(dataHolder); 
+          }
+          else {
+            continue;
+          }
+        }
+        else{
+          continue;
+        }
+      }
+  }
+
+  void sortUserData(SearchName) {
+    for(userDataHolder dataHolder in userList) {
+        if(userNameCheck == true) {
+          if(SearchName == '') {
+
+            sortedUserList.add(dataHolder); 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            sortedUserList.add(dataHolder); 
+          }
+          else {
+            continue;
+          }
+        }
+        else if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
+          if(SearchName == '') {
+
+            sortedUserList.add(dataHolder); 
+          }
+          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
+            sortedUserList.add(dataHolder); 
+          }
+          else {
+            continue;
+          }
+        }
+        else{
+          continue;
+        }
+      }
+  }
+
+
+
+void sortEventsData(SearchName) {
+    for(EventsDataHolder dataHolder in eventList) {
+      if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
+          if(SearchName == '') {
+
+            SortedEventList.add(dataHolder);
+          }
+          else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+            SortedEventList.add(dataHolder); 
+          }
+          else if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+            SortedEventList.add(dataHolder);
+          }
+          
+          else {
+            continue; 
+          }
+        }
+      else {
+        if(eventsDateCheck == true && eventsTitleCheck == true) {
+          if(SearchName == '') {
+
+            SortedEventList.add(dataHolder); 
+          }
+          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase() || dataHolder.getDate().toLowerCase() == SearchName.toLowerCase()) {
+            SortedEventList.add(dataHolder);
+          }
+          else{
+            continue; 
+          }
+        }
+        else{
+          if(eventsDateCheck == true) {
+            if(SearchName == '' ) {
+
+              SortedEventList.add(dataHolder); 
+            }
+            else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
+              SortedEventList.add(dataHolder); 
+            }
+            else {
+              continue; 
+            }
+          }
+          if(eventsTitleCheck == true) {
+            if(SearchName == '') {
+
+              SortedEventList.add(dataHolder); 
+            }
+            if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+              SortedEventList.add(dataHolder);
+            }
+            else{
+              continue; 
+            }
+          }
+        
+          else if(eventsTitleCheck == false && eventsDateCheck == false) {
+            continue;
+          }
+        }
+      }
+    }
+  }
+
+  // getters for the data found from firebase
+
+  List<GamesDataHolder> returnSortedGamesList() {
+    return sortedGamesList.cast<GamesDataHolder>();
+  }
+
+  List<userDataHolder> returnSortedUserList() {
+    return sortedUserList.cast<userDataHolder>();
+  }
+
+  List<EventsDataHolder> returnSortedEventsList() {
+    return SortedEventList.cast<EventsDataHolder>();
+  }
+
+  //getters for true false values for filter
+
+  bool getEventTitleCheck() {
+    return eventsTitleCheck;
+  }
+  bool getEventDateCheck() {
+    return eventsDateCheck; 
+  }
+  bool getUsernameCheck() {
+    return userNameCheck; 
+  }
+  bool getGameTitleCheck() {
+    return gamesCheck; 
+  }
+
+  //methods to change the filter options
+  void changeCheckGames() {
+    if(gamesCheck == true) {
+      gamesCheck = false;
+    }
+    else {
+      gamesCheck = true; 
+    }
+  }
+
+  void changeCheckUserName() {
+    if(userNameCheck == true) {
+      userNameCheck = false;
+    }
+    else {
+      userNameCheck = true; 
+    }
+  }
+
+ 
+  void changeCheckEventsByDate() {
+    if(eventsDateCheck == true) {
+      eventsDateCheck = false;
+    }
+    else {
+      eventsDateCheck = true; 
+    }
+  }
+
+
+  void changeCheckEventsByTitle() {
+    if(eventsTitleCheck == true) {
+      eventsTitleCheck = false;
+    }
+    else {
+      eventsTitleCheck = true; 
+    }
+  }
+
+  //method for clearing the old search data
+  void clearSortedData() {
+    sortedGamesList = []; 
+    sortedUserList = [];
+    SortedEventList = []; 
+
+  }
+
+
+}

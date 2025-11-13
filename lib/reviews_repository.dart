@@ -18,9 +18,12 @@ class FirebaseReviewsRepository {
           return Review(
             rating: r['rating'] ?? 0,
             comment: r['comment'] ?? '',
+<<<<<<< HEAD
             comments: (r['comments'] as List<dynamic>? ?? []).map((c) {
               return Comment(text: c as String);
             }).toList(),
+=======
+>>>>>>> ari-homepage
           );
         }).toList(),
       );

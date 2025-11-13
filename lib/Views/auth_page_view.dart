@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 
 class AuthPageView extends StatelessWidget{
-  const AuthPageView({super.key, required this.clientId});
+  const AuthPageView({super.key, required this.clientId, required String title});
 
 
   final String clientId; 

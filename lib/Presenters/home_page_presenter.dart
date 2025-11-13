@@ -39,6 +39,10 @@ class HomePagePresenter {
     );
   }
 
+  void goToSearchPage(BuildContext context) {
+    Navigator.pushNamed(context, '/search'); 
+  }
+
   void goToReviews(BuildContext context) {
     Navigator.pushNamed(context, '/reviews');
   }
