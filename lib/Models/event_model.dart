@@ -13,6 +13,8 @@ class Event {
   String experienceLevel;
   String game;
   String gameGenre;
+  List<String> rsvps;
+  int maxAttendees;
 
   Event({
     this.id,
@@ -29,9 +31,11 @@ class Event {
     required this.experienceLevel,
     required this.game,
     required this.gameGenre,
+    required this.rsvps,
+    required this.maxAttendees,
   });
 
-    Event copyWith({
+  Event copyWith({
     String? id,
     String? creatorId,
     String? imageUrl,
@@ -46,6 +50,8 @@ class Event {
     String? experienceLevel,
     String? game,
     String? gameGenre,
+    List<String>? rsvps,
+    int? maxAttendees,
   }) {
     return Event(
       id: id ?? this.id,
@@ -62,6 +68,8 @@ class Event {
       experienceLevel: experienceLevel ?? this.experienceLevel,
       game: game ?? this.game,
       gameGenre: gameGenre ?? this.gameGenre,
+      rsvps: rsvps ?? this.rsvps,
+      maxAttendees: maxAttendees ?? this.maxAttendees,
     );
   }
 
@@ -80,6 +88,8 @@ class Event {
       'experienceLevel': experienceLevel,
       'game': game,
       'gameGenre': gameGenre,
+      'rsvps': rsvps,
+      'maxAttendees': maxAttendees,
     };
   }
 
@@ -94,7 +104,7 @@ class Event {
     } else {
       instructionalValue = false;
     }
-    
+
     return Event(
       id: id,
       creatorId: data['creatorId'] ?? '',
@@ -110,6 +120,8 @@ class Event {
       experienceLevel: data['experienceLevel'] ?? '',
       game: data['game'] ?? '',
       gameGenre: data['gameGenre'] ?? '',
+      rsvps: List<String>.from(data['rsvps'] ?? []),
+      maxAttendees: data['maxAttendees'] ?? 0,
     );
   }
 }

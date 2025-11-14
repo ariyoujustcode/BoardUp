@@ -1,8 +1,10 @@
 import '../Models/event_model.dart';
 import '../events_repository.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class EventsPresenter {
   final FirebaseEventsRepository _repository = FirebaseEventsRepository();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<List<Event>> loadEvents() async {
     return await _repository.fetchEvents();
@@ -18,5 +20,43 @@ class EventsPresenter {
 
   Future<void> deleteEvent(String id) async {
     await _repository.deleteEvent(id);
+  }
+
+  //RSVP toggle logic
+  Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,   // from your Event object
+  ) async {
+    final docRef = _firestore.collection('events').doc(eventId);
+
+    //Fetch most recent data
+    final eventSnap = await docRef.get();
+    final data = eventSnap.data() ?? {};
+
+    //Creator ID from Firestore
+    final creatorId = data['creatorId'] ?? creatorIdFromEventModel;
+
+    //Current RSVPs from Firestore
+    List<dynamic> rsvpsDynamic = data['rsvps'] ?? [];
+    List<String> rsvps = rsvpsDynamic.map((e) => e.toString()).toList();
+
+    //ALWAYS ensure creator is FIRST RSVP
+    rsvps.remove(creatorId);   //remove duplicates or misplaced entries
+    rsvps.insert(0, creatorId);
+
+    //Creator cannot be removed
+    if (userId == creatorId) {
+      await docRef.update({'rsvps': rsvps});
+      print("Creator cannot remove their RSVP. Creator pinned as first.");
+      return;
+    }
+
+    //Standard RSVP Logic
+    if (rsvps.contains(userId)) {
+      rsvps.remove(userId);
+    } else {
+      rsvps.add(userId);
+    }
+
+    //Commit final list
+    await docRef.update({'rsvps': rsvps});
   }
 }

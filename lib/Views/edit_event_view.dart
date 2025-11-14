@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import '../Views/map_view.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
@@ -31,12 +32,13 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _locationController;
   late TextEditingController _skillLevelController;
   late TextEditingController _experienceLevelController;
+  late TextEditingController _maxAttendeesController;
 
   DateTime? _selectedDateTime;
-
   String? _selectedGame;
   String? _selectedGenre;
   bool _instructional = false;
+  List<String> _rsvps = [];
 
   //Replace from Firebase or API if added
   final List<String> _games = [
@@ -64,6 +66,7 @@ class _EditEventViewState extends State<EditEventView> {
     _locationController = TextEditingController();
     _skillLevelController = TextEditingController();
     _experienceLevelController = TextEditingController();
+    _maxAttendeesController = TextEditingController();
 
     if (widget.existingEvent != null) {
       final event = widget.existingEvent!;
@@ -71,6 +74,7 @@ class _EditEventViewState extends State<EditEventView> {
       _selectedGame = event.game;
       _selectedGenre = event.gameGenre;
       _instructional = event.instructional;
+      _rsvps = List<String>.from(event.rsvps);
 
       try {
         DateTime datePart;
@@ -99,16 +103,30 @@ class _EditEventViewState extends State<EditEventView> {
       _locationNameController.text = event.locationName;
       _skillLevelController.text = event.skillLevel;
       _experienceLevelController.text = event.experienceLevel;
+      _maxAttendeesController.text = widget.existingEvent!.maxAttendees.toString();
 
       _dateTimeController.text =
           "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
     }
   }
 
+  @override
+  void dispose() {
+    _imageController.dispose();
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _dateTimeController.dispose();
+    _locationNameController.dispose();
+    _locationController.dispose();
+    _skillLevelController.dispose();
+    _experienceLevelController.dispose();
+    _maxAttendeesController.dispose();
+    super.dispose();
+  }
+
   TimeOfDay _parseTimeOfDay(String timeString) {
     String cleaned = timeString.trim().toUpperCase();
-
-    cleaned = cleaned
+      cleaned = cleaned
         .replaceAll('.', '')
         .replaceAll('AM', ' AM')
         .replaceAll('PM', ' PM')
@@ -129,19 +147,6 @@ class _EditEventViewState extends State<EditEventView> {
     }
 
     return const TimeOfDay(hour: 12, minute: 0);
-  }
-
-  @override
-  void dispose() {
-    _imageController.dispose();
-    _titleController.dispose();
-    _descriptionController.dispose();
-    _dateTimeController.dispose();
-    _locationNameController.dispose();
-    _locationController.dispose();
-    _skillLevelController.dispose();
-    _experienceLevelController.dispose();
-    super.dispose();
   }
 
   TimeOfDay? _tryParseTimeOfDay(String timeString) {
@@ -190,6 +195,9 @@ class _EditEventViewState extends State<EditEventView> {
   }
 
   Future<void> _saveEvent() async {
+
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+
     if (_formKey.currentState!.validate()) {
       final eventDateTime = _selectedDateTime ??
           (widget.existingEvent != null
@@ -211,6 +219,8 @@ class _EditEventViewState extends State<EditEventView> {
         experienceLevel: _experienceLevelController.text,
         game: _selectedGame ?? "",
         gameGenre: _selectedGenre ?? "",
+        rsvps: widget.existingEvent?.rsvps ?? [userId],
+        maxAttendees: int.parse(_maxAttendeesController.text),
       );
 
       if (widget.existingEvent == null) {
@@ -313,6 +323,36 @@ class _EditEventViewState extends State<EditEventView> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(
                     labelText: 'Your Experience Level: (1-10)'),
+              ),
+              //RSVP Counter (read-only)
+              if (widget.existingEvent != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 8),
+                  child: Text(
+                    "Current RSVPs: ${_rsvps.length}",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              //Max Attendees
+              TextFormField(
+                controller: _maxAttendeesController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Maximum Attendees',
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) return "Enter a max attendee limit";
+                  final max = int.tryParse(value);
+                  if (max == null) return "Enter a valid number";
+                  //ensure max is >= existing RSVP count
+                  if (max < _rsvps.length) {
+                    return "Cannot set max attendees below current RSVPs (${_rsvps.length})";
+                  }
+                  return null;
+                },
               ),
               //Date Time Picker
               TextFormField(
