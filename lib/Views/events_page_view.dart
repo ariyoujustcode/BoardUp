@@ -15,8 +15,8 @@ class EventsPageView extends StatefulWidget {
 class _EventsPageViewState extends State<EventsPageView> {
   final EventsPresenter _presenter = EventsPresenter();
   final _auth = FirebaseAuth.instance;
-  late Future<List<Event>> _eventsFuture;
 
+  late Future<List<Event>> _eventsFuture;
   String? _currentUserId;
 
   @override
@@ -103,30 +103,34 @@ class _EventsPageViewState extends State<EventsPageView> {
               final isFull = event.rsvps.length >= event.maxAttendees;
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                elevation: 4,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                elevation: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // IMAGE
                     ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(18)),
                       child: Image.network(
                         event.imageUrl,
-                        height: 250,
+                        height: 220,
                         width: double.infinity,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => const SizedBox(
-                          height: 250,
+                          height: 220,
                           child: Center(child: Icon(Icons.broken_image)),
                         ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Title + Owner Controls
+                          //Title, Edit, and Delete
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -139,77 +143,88 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 ),
                               ),
                               if (isOwner)
-                                Column(
+                                Row(
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.edit),
-                                      tooltip: 'Edit Event',
-                                      onPressed: () => _navigateToEditPage(event: event),
+                                      icon: const Icon(Icons.edit, size: 20),
+                                      onPressed: () =>
+                                          _navigateToEditPage(event: event),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete, color: Colors.red),
-                                      tooltip: 'Delete Event',
+                                      icon: const Icon(Icons.delete,
+                                          color: Colors.red, size: 20),
                                       onPressed: () => _deleteEvent(event),
                                     ),
                                   ],
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          //Instructional badge
+                          const SizedBox(height: 6),
+                          //Instructional Badge
                           if (event.instructional)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.green.shade100,
-                                borderRadius: BorderRadius.circular(8),
+                                color: Colors.green.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                               child: const Text(
-                                "Instructional Event",
+                                "Instructional",
                                 style: TextStyle(
                                   color: Colors.green,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
+                          const SizedBox(height: 8),
+                          //Description
+                          Text(
+                            event.description,
+                            style: theme.textTheme.bodyMedium,
+                          ),
                           const SizedBox(height: 10),
-                          Text(event.description),
+                          //Game Info
+                          Text(
+                            "${event.game} • ${event.gameGenre} • Skill: ${event.skillLevel}",
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          //Date and Time
+                          Row(
+                            children: [
+                              Icon(Icons.calendar_month,
+                                  size: 18, color: colorScheme.primary),
+                              const SizedBox(width: 8),
+                              Text("${event.date} • ${event.time}"),
+                            ],
+                          ),
                           const SizedBox(height: 10),
-                          Text('Game: ${event.game} • Genre: ${event.gameGenre}'),
-                          const SizedBox(height: 6),
-                          Text('Game Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}'),
+                          //Loation Name and Coordinates
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.location_on,
+                                  size: 18, color: colorScheme.primary),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  "${event.locationName}\n${event.location}",
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 16),
-                          //Date
-                          Row(
-                            children: [
-                              const Icon(Icons.calendar_today, size: 20),
-                              const SizedBox(width: 8),
-                              Text('${event.date} • ${event.time}'),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          //Location name
-                          Row(
-                            children: [
-                              const Icon(Icons.home_filled, size: 20),
-                              const SizedBox(width: 8),
-                              Text(event.locationName),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          //Coordinates
-                          Row(
-                            children: [
-                              const Icon(Icons.location_on, size: 20),
-                              const SizedBox(width: 8),
-                              Text(event.location),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
                           Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 12),
                             decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainer.withValues(alpha: 0.5),
+                              color:
+                                  colorScheme.surface.withOpacity(0.5),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: colorScheme.outlineVariant,
@@ -218,13 +233,10 @@ class _EventsPageViewState extends State<EventsPageView> {
                             ),
                             child: Row(
                               children: [
-                                Icon(
-                                  Icons.people,
-                                  size: 22,
-                                  color: colorScheme.primary,
-                                ),
-                                const SizedBox(width: 10),
-                                //RSVP Count
+                                Icon(Icons.people,
+                                    size: 20, color: colorScheme.primary),
+                                const SizedBox(width: 8),
+                                //Count
                                 Expanded(
                                   child: Text(
                                     "${event.rsvps.length} / ${event.maxAttendees}",
@@ -239,21 +251,23 @@ class _EventsPageViewState extends State<EventsPageView> {
                                       ? null
                                       : () async {
                                           await _presenter.toggleRSVP(
-                                              event.id!,
-                                              _currentUserId!,
-                                              event.rsvps,
-                                              event.creatorId);
+                                            event.id!,
+                                            _currentUserId!,
+                                            event.rsvps,
+                                            event.creatorId,
+                                          );
                                           _loadEvents();
                                         },
                                   style: ElevatedButton.styleFrom(
-                                    minimumSize: const Size(80, 36),
-                                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                                    minimumSize: const Size(75, 34),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                   child: Text(
-                                    isOwner ? "HOST" : (isFull ? "FULL" : "RSVP"),
+                                    isOwner
+                                        ? "HOST"
+                                        : (isFull ? "FULL" : "RSVP"),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                     ),
