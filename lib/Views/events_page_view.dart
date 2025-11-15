@@ -101,6 +101,7 @@ class _EventsPageViewState extends State<EventsPageView> {
               final event = events[index];
               final isOwner = event.creatorId == _currentUserId;
               final isFull = event.rsvps.length >= event.maxAttendees;
+              final hasRSVPd = event.rsvps.contains(_currentUserId);
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 10),
                 shape: RoundedRectangleBorder(
@@ -110,7 +111,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // IMAGE
+                    //Image
                     ClipRRect(
                       borderRadius:
                           const BorderRadius.vertical(top: Radius.circular(18)),
@@ -130,7 +131,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          //Title, Edit, and Delete
+                          //Title, Edit and Delete
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -159,38 +160,48 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          //Instructional Badge
-                          if (event.instructional)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                "Instructional",
-                                style: TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                          SizedBox(height: 8),
+                          //Instructional badge inline with description (better alignment)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (event.instructional)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 0), 
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      "Instructional",
+                                      style: TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(width: 8),
+                              //Description
+                              Expanded(
+                                child: Text(
+                                  event.description,
+                                  style: theme.textTheme.bodyMedium,
                                 ),
                               ),
-                            ),
-                          const SizedBox(height: 8),
-                          //Description
-                          Text(
-                            event.description,
-                            style: theme.textTheme.bodyMedium,
+                            ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           //Game Info
-                          Text(
-                            "${event.game} • ${event.gameGenre} • Skill: ${event.skillLevel}",
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          Row(children: [Icon(Icons.casino, size: 18, color: colorScheme.primary)
+                          , const SizedBox(width: 8),
+                              Text(
+                                "Game: ${event.game} • ${event.gameGenre} • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
+                                style: theme.textTheme.bodyMedium?.copyWith()),
+                            ],
                           ),
                           const SizedBox(height: 14),
                           //Date and Time
@@ -202,7 +213,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                               Text("${event.date} • ${event.time}"),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           //Loation Name and Coordinates
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +223,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  "${event.locationName}\n${event.location}",
+                                  "${event.locationName} • ${event.location}",
                                   style: theme.textTheme.bodyMedium,
                                 ),
                               ),
@@ -224,7 +235,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 vertical: 10, horizontal: 12),
                             decoration: BoxDecoration(
                               color:
-                                  colorScheme.surface.withOpacity(0.5),
+                                  colorScheme.surface.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: colorScheme.outlineVariant,
@@ -247,7 +258,9 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 ),
                                 //RSVP Button
                                 ElevatedButton(
-                                  onPressed: (isFull || isOwner)
+                                  onPressed: (isOwner)
+                                    ? null
+                                    : (!hasRSVPd && isFull)
                                       ? null
                                       : () async {
                                           await _presenter.toggleRSVP(
@@ -265,9 +278,13 @@ class _EventsPageViewState extends State<EventsPageView> {
                                     ),
                                   ),
                                   child: Text(
-                                    isOwner
-                                        ? "HOST"
-                                        : (isFull ? "FULL" : "RSVP"),
+                                    isOwner 
+                                      ? "HOST" 
+                                      : !hasRSVPd && isFull
+                                        ? "FULL"
+                                        : hasRSVPd 
+                                          ? "CANCEL" 
+                                          : "RSVP",
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                     ),
