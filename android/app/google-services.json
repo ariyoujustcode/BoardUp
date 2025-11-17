@@ -12,7 +12,12 @@
           "package_name": "com.example.commit_crew_project"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBQPce9ZADhx6rj3ths4B6TEIKCamMbDBs"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "810296251239-fen2ngupg0sli3947sg0badrnvj84mvu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.commitCrewProject"
+              }
+            }
+          ]
         }
       }
     }
