@@ -1,9 +1,6 @@
 import 'package:commit_crew_project/Views/games_page_view.dart';
 import 'package:commit_crew_project/navigation_bar.dart';
-<<<<<<< HEAD
-=======
 import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
->>>>>>> ari-homepage
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -108,18 +105,11 @@ class _MyAppState extends State<MyApp> {
           final user = FirebaseAuth.instance.currentUser;
           if (user == null) {
             // Redirect to authentication if not logged in
-<<<<<<< HEAD
-            return const AuthPageView(clientId: clientId);
-          }
-          return MyGamesPage(userId: user.uid, title: 'My Games');
-        },
-=======
             return const AuthPageView(clientId: clientId, title: '',);
           }
           return MyGamesPage(userId: user.uid, title: 'My Games');
         },
         '/search' : (context) => const SearchBarPageView(title: 'Search Page'), 
->>>>>>> ari-homepage
       },
     );
   }
