@@ -16,11 +16,11 @@ class SettingItem {
 class SettingsPagePresenter extends ChangeNotifier {
   final UserSettingsRepository _repository;
   final List<SettingItem> _settings = [
-    SettingItem(name: "Notifications (TODO)", icon: Icons.notifications_active),
+    SettingItem(name: "Notifications", icon: Icons.notifications_active),
     SettingItem(name: "Dark Mode", icon: Icons.dark_mode),
-    SettingItem(name: "Location Access (TODO)", icon: Icons.location_on),
-    SettingItem(name: "Auto Updates (TODO)", icon: Icons.system_update),
-    SettingItem(name: "Sound Effects (TODO)", icon: Icons.volume_up),
+    SettingItem(name: "Location Access", icon: Icons.location_on),
+    SettingItem(name: "Auto Updates", icon: Icons.system_update),
+    SettingItem(name: "Sound Effects", icon: Icons.volume_up),
   ];
 
   SettingsPagePresenter({UserSettingsRepository? repository})

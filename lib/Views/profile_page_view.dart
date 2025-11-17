@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
+import '../Views/settings_page_view.dart';
 
 //Profile Page View (works with or without Firebase)
 class ProfilePageView extends StatefulWidget {
@@ -45,7 +46,14 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         leading: IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
-            Navigator.pushNamed(context, '/settings');
+            Navigator.of(context).push( 
+              MaterialPageRoute( 
+                fullscreenDialog: true,
+                builder: (_) => const SettingsPageView(
+                  title: 'Settings',
+                ),
+              ),
+            );
           },
         ),
         actions: [

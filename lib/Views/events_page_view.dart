@@ -74,9 +74,9 @@ class _EventsPageViewState extends State<EventsPageView> {
       }
     }
   }
-
+//TODO: Add user that created event and show attendees list. Allow user to click on profiles in the list and view the profile information (no edit access).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Scaffold(

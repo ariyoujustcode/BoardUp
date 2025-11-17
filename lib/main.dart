@@ -1,5 +1,5 @@
 import 'package:commit_crew_project/Views/games_page_view.dart';
-import 'package:commit_crew_project/navigation_bar.dart';
+import 'package:commit_crew_project/Views/navigation_bar.dart';
 import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
