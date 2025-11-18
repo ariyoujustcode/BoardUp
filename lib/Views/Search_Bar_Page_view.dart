@@ -146,7 +146,7 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                         ClipRRect(
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(12)), 
                           child: Image.network(
-                            event.imageURL, 
+                            event.getimageURL(), 
                             height: 150, 
                             width: double.infinity, 
                             fit: BoxFit.cover, 

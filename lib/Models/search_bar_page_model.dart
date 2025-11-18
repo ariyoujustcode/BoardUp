@@ -60,7 +60,18 @@ class EventsDataHolder {
       return description; 
     }
     String getimageURL() { 
-      return imageURL; 
+      if(imageURL == '') {
+        return ("https://upload.wikimedia.org/wikipedia/commons/1/14/No_Image_Available.jpg"
+        );
+      }
+      else {
+        return imageURL; 
+      }
+
+        
+        
+        
+      
     }
     String getLocation() { 
       return location; 
