@@ -1,8 +1,12 @@
+import 'package:commit_crew_project/Models/user_profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Presenters/home_page_presenter.dart';
 import '../Models/event_model.dart';
 import '../events_repository.dart';
+
+import '../profile_page_repository.dart';
+
 
 class HomePageView extends StatefulWidget {
   final HomePagePresenter presenter;
@@ -18,12 +22,40 @@ class _HomePageViewState extends State<HomePageView> {
   List<Event> _events = [];
   bool _isLoadingEvents = true;
   User? _currentUser;
+String? _profileImageUrl;
+
+
+Future<void> _loadProfileImage() async {
+  try {
+    final repo = FirebaseProfilePageRepository();
+    final UserProfileModel? userProfile = await repo.getUserProfile();
+
+    if (mounted) {
+      setState(() {
+        if (userProfile != null && userProfile.profileImagePath.isNotEmpty) {
+          _profileImageUrl = userProfile.profileImagePath;
+        } else {
+          _profileImageUrl = 'assets/images/default_avatar.png';
+        }
+      });
+    }
+  } catch (e) {
+    print("Error loading profile image: $e");
+    if (mounted) {
+      setState(() {
+        _profileImageUrl = 'assets/images/default_avatar.png';
+      });
+    }
+  }
+}
+
 
   @override
   void initState() {
     super.initState();
     _currentUser = FirebaseAuth.instance.currentUser;
     _loadEvents();
+    _loadProfileImage();
 
     // Listen to auth state changes
     FirebaseAuth.instance.authStateChanges().listen((User? user) {
@@ -201,76 +233,70 @@ class _HomePageViewState extends State<HomePageView> {
   }
 
   Widget _buildAuthButton(BuildContext context) {
-    if (_currentUser != null) {
-      // User is signed in - show profile button
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => widget.presenter.goToProfile(context),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    _currentUser!.email?.substring(0, 1).toUpperCase() ?? 'U',
-                    style: const TextStyle(
-                      color: Color(0xFF9D6FDD),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(
-                  Icons.arrow_drop_down,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    } else {
-      // User is not signed in - show sign in button
-      return ElevatedButton(
-        onPressed: () => widget.presenter.goToAuthentication(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF9D6FDD),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
+  if (_currentUser != null) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => widget.presenter.goToProfile(context),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.2),
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: _profileImageUrl != null
+                    ? (_profileImageUrl!.startsWith('http')
+                        ? NetworkImage(_profileImageUrl!)
+                        : AssetImage(_profileImageUrl!) as ImageProvider)
+                    : const AssetImage('assets/images/default_avatar.png'),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.arrow_drop_down,
+                color: Colors.white,
+                size: 20,
+              ),
+            ],
           ),
         ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.login, size: 18),
-            SizedBox(width: 6),
-            Text(
-              'Sign In',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-          ],
+      ),
+    );
+  } else {
+    return ElevatedButton(
+      onPressed: () => widget.presenter.goToAuthentication(context),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF9D6FDD),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-      );
-    }
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.login, size: 18),
+          SizedBox(width: 6),
+          Text(
+            'Sign In',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
   }
+}
 
   Widget _buildUpcomingEvents(BuildContext context, bool isDark) {
     return Column(
