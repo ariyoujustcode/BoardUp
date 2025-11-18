@@ -68,9 +68,6 @@ class EventsDataHolder {
         return imageURL; 
       }
 
-        
-        
-        
       
     }
     String getLocation() { 
@@ -160,7 +157,13 @@ class userDataHolder {
     return name;
   }
   String getProfileImagePath() {
-    return profileImagePath;
+    if(profileImagePath == '') {
+        return ("assets/images/default_avatar.png"
+        );
+      }
+      else {
+        return profileImagePath; 
+      }
   }
   double getRating() {
     return rating; 

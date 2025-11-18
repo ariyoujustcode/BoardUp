@@ -168,14 +168,63 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                      
                     ),
                   ),
-                  if(gamesSearched != []) ...gamesSearched.map((games) => ListTile( 
-                    title: Text (games.name),
-                    subtitle: Text(games.description), 
-                    )
+                  if(gamesSearched != []) ...gamesSearched.map((games) => Card( 
+                    elevation: 4, 
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12), 
+                    ), 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                        Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Text(
+                            games.getName(),
+                            style: const TextStyle( 
+                              fontSize: 18, 
+                              fontWeight: FontWeight.w600, 
+                            ), 
+                            ),
+                            
+                          ),
+                          
+                      ]
+                      ), 
+                     
+                    ),
                   ),
-                  if(userSearched != []) ...userSearched.map((user) => ListTile( 
-                    title: Text (user.name),
-                    )
+                  if(userSearched != []) ...userSearched.map((user) => Card( 
+                    elevation: 4, 
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12), 
+                    ), 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)), 
+                          child: Image.asset(
+                            user.getProfileImagePath(), 
+                            height: 150, 
+                            width: double.infinity, 
+                            fit: BoxFit.cover, 
+                          ), 
+                        ), 
+                        
+                        Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Text(
+                            user.getName(),
+                            style: const TextStyle( 
+                              fontSize: 18, 
+                              fontWeight: FontWeight.w600, 
+                            ), 
+                            ),
+                          ),
+                      ]
+                      ), 
+                     
+                    ),
                   ),
 
                 ]
