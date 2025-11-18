@@ -74,7 +74,80 @@ class _EventsPageViewState extends State<EventsPageView> {
       }
     }
   }
-//TODO: Add user that created event and show attendees list. Allow user to click on profiles in the list and view the profile information (no edit access).
+
+  void _showAttendees(Event event) async {
+    final attendees = await _presenter.getUsersByIds(event.rsvps);
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Attendees (${attendees.length}/${event.maxAttendees})",
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+
+              if (attendees.isEmpty)
+                const Text("No attendees yet.")
+              else
+                ...attendees.map((user) {
+                  final isCreator = user.userId == event.creatorId;
+                  return ListTile(
+                    leading: CircleAvatar(
+                      backgroundImage: user.profileImagePath.isNotEmpty
+                          ? NetworkImage(user.profileImagePath)
+                          : null,
+                      child: user.profileImagePath.isEmpty
+                          ? const Icon(Icons.person)
+                          : null,
+                    ),
+                    title: Row(
+                      children: [
+                        Text(user.username),
+                        if (isCreator)
+                          Container(
+                            margin: const EdgeInsets.only(left: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              "HOST",
+                              style: TextStyle(
+                                color: Colors.orange,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    onTap: () {
+                      // TODO: Navigate to profile page (read-only)
+                      // Navigator.push(...)
+                    },
+                  );
+                }),
+              const SizedBox(height: 12),
+            ],
+          ),
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) { 
     final theme = Theme.of(context);
@@ -230,18 +303,19 @@ class _EventsPageViewState extends State<EventsPageView> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 10, horizontal: 12),
-                            decoration: BoxDecoration(
-                              color:
-                                  colorScheme.surface.withValues(alpha: 0.5),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: colorScheme.outlineVariant,
-                                width: 1,
+                          InkWell(
+                            onTap: () => _showAttendees(event),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surface.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: colorScheme.outlineVariant,
+                                  width: 1,
+                                ),
                               ),
-                            ),
                             child: Row(
                               children: [
                                 Icon(Icons.people,
@@ -254,6 +328,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                                     style: theme.textTheme.bodyLarge?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
+                                    
                                   ),
                                 ),
                                 //RSVP Button
@@ -263,12 +338,8 @@ class _EventsPageViewState extends State<EventsPageView> {
                                     : (!hasRSVPd && isFull)
                                       ? null
                                       : () async {
-                                          await _presenter.toggleRSVP(
-                                            event.id!,
-                                            _currentUserId!,
-                                            event.rsvps,
-                                            event.creatorId,
-                                          );
+                                          await _presenter.toggleRSVP(event.id!, _currentUserId!,
+                                          event.rsvps, event.creatorId, );
                                           _loadEvents();
                                         },
                                   style: ElevatedButton.styleFrom(
@@ -292,6 +363,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 ),
                               ],
                             ),
+                          ),
                           ),
                           const SizedBox(height: 12),
                         ],

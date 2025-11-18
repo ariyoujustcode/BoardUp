@@ -1,3 +1,5 @@
+import 'package:commit_crew_project/Models/user_profile_model.dart';
+
 import '../Models/event_model.dart';
 import '../events_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -22,8 +24,23 @@ class EventsPresenter {
     await _repository.deleteEvent(id);
   }
 
+  Future<List<UserProfileModel>> getUsersByIds(List<String> userIds) async {
+  if (userIds.isEmpty) return [];
+  
+  final query = await FirebaseFirestore.instance
+      .collection('users')
+      .where(FieldPath.documentId, whereIn: userIds)
+      .get();
+
+  return query.docs
+      .map(
+        (doc) => UserProfileModel.fromFirestore(doc.data(), doc.id),
+      )
+      .toList();
+}
+
   //RSVP toggle logic
-  Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,   // from your Event object
+  Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,
   ) async {
     final docRef = _firestore.collection('events').doc(eventId);
 

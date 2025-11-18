@@ -7,7 +7,7 @@ import '../Presenters/events_page_presenter.dart';
 import '../Views/map_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class EditEventView extends StatefulWidget {
+class EditEventView extends StatefulWidget { 
   final EventsPresenter presenter;
   final Event? existingEvent;  
 
@@ -261,7 +261,7 @@ class _EditEventViewState extends State<EditEventView> {
   Widget build(BuildContext context) {
     final isEditing = widget.existingEvent != null;
 
-    return Scaffold(
+    return Scaffold( //TODO: Clean up UI
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Event' : 'Create Event'),
       ),
