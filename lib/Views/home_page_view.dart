@@ -4,7 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../Presenters/home_page_presenter.dart';
 import '../Models/event_model.dart';
 import '../events_repository.dart';
+
 import '../profile_page_repository.dart';
+
 
 class HomePageView extends StatefulWidget {
   final HomePagePresenter presenter;
@@ -47,12 +49,14 @@ Future<void> _loadProfileImage() async {
   }
 }
 
+
   @override
   void initState() {
     super.initState();
     _currentUser = FirebaseAuth.instance.currentUser;
     _loadEvents();
     _loadProfileImage();
+
     // Listen to auth state changes
     FirebaseAuth.instance.authStateChanges().listen((User? user) {
       if (mounted) {
