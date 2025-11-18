@@ -19,7 +19,6 @@ class SearchBarPageView extends StatefulWidget {
 
 class _SearchBarPageState extends State<SearchBarPageView> {
   
-
   late String searchInput = ''; 
   late List<GamesDataHolder> gamesSearched;
   late List<userDataHolder> userSearched;
@@ -73,10 +72,13 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                 
                 ), 
 
+            
+
               Text( 
                 'Search by: ',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
+
 
               CheckboxListTile(value: _presenter.returnGamesCheck(), onChanged: (GamesChanged) async{
                 _presenter.ClearData(); 
