@@ -132,17 +132,17 @@ class userDataHolder {
 
   //Methods
 
-    void findRatingOfReletivity(String searchedName) {
-      int numOfLettersCorrelating = 0; 
-      for(int i = 0; i< searchedName.length; i++){ 
-        if(i < name.length) {
-          if(name[i] == searchedName[i]) {
-            numOfLettersCorrelating++;
-          }
+  void findRatingOfReletivity(String searchedName) {
+    int numOfLettersCorrelating = 0; 
+    for(int i = 0; i< searchedName.length; i++){ 
+      if(i < name.length) {
+        if(name[i] == searchedName[i]) {
+          numOfLettersCorrelating++;
         }
       }
-      rating = numOfLettersCorrelating / name.length; 
     }
+    rating = numOfLettersCorrelating / name.length; 
+  }
 
   // getters
   String getName() {
@@ -327,6 +327,7 @@ class SearchBarViewModel {
 
   void sortUserData(SearchName) {
     for(userDataHolder dataHolder in userList) {
+      if(dataHolder.rating > 0) {
         if(userNameCheck == true) {
           if(SearchName == '') {
 
@@ -355,6 +356,10 @@ class SearchBarViewModel {
         else{
           continue;
         }
+      }
+      else {
+        continue; 
+      }
       }
   }
 
