@@ -135,10 +135,38 @@ class _SearchBarPageState extends State<SearchBarPageView> {
               
               Expanded(child: ListView(
                 children: [
-                  if(eventSearched != []) ...eventSearched.map((event) => ListTile( 
-                    title: Text (event.title),
-                    subtitle: Text("${event.date} \n ${event.description}"), 
-                    )
+                  if(eventSearched != []) ...eventSearched.map((event) => Card( 
+                    elevation: 4, 
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12), 
+                    ), 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)), 
+                          child: Image.network(
+                            event.imageURL, 
+                            height: 150, 
+                            width: double.infinity, 
+                            fit: BoxFit.cover, 
+                          ), 
+                        ), 
+                        
+                        Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Text(
+                            event.title,
+                            style: const TextStyle( 
+                              fontSize: 18, 
+                              fontWeight: FontWeight.w600, 
+                            ), 
+                            ),
+                          ),
+                      ]
+                      ), 
+                     
+                    ),
                   ),
                   if(gamesSearched != []) ...gamesSearched.map((games) => ListTile( 
                     title: Text (games.name),
