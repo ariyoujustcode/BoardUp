@@ -15,11 +15,11 @@ class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
   late ReviewsPresenter _presenter;
 
   @override
-void initState() {
+ void initState() {
   super.initState();
   _presenter = ReviewsPresenter(this);
   _presenter.loadGames(); // fetch from Firebase
-}
+ }
 
   @override
   void refresh() {
@@ -37,17 +37,17 @@ void initState() {
     );
   }
 
-double _calculateAverageRating(List<Review> reviews) {
+ double _calculateAverageRating(List<Review> reviews) {
   if (reviews.isEmpty) return 0.0;
   final total = reviews.fold<int>(0, (sum, r) => sum + r.rating);
   return total / reviews.length;
-}
+ }
 
-Color _getRatingColor(int rating) {
+ Color _getRatingColor(int rating) {
   if (rating >= 8) return Colors.green;
   if (rating >= 5) return Colors.orange;
   return Colors.red;
-}
+ }
 
   void _showAddReviewDialog(int gameIndex) {
     final ratingController = TextEditingController();
@@ -97,6 +97,37 @@ Color _getRatingColor(int rating) {
     );
   }
 
+  void _showAddCommentDialog(int gameIndex, int reviewIndex) {
+    final commentController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add Comment'),
+          content: TextField(
+            controller: commentController,
+            decoration: const InputDecoration(labelText: 'Your comment'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final text = commentController.text.trim();
+                _presenter.addCommentToReview(gameIndex, reviewIndex, text); 
+                Navigator.pop(context);
+              },
+              child: const Text('Post'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildGameCard(int index) {
     final game = _presenter.games[index];
     final avgRating = _calculateAverageRating(game.reviews);
@@ -133,32 +164,64 @@ Color _getRatingColor(int rating) {
         children: [
           const Divider(),
           const Text('Reviews:', style: TextStyle(fontWeight: FontWeight.bold)),
-          ...game.reviews.map(
-            (review) => ListTile(
-              leading: CircleAvatar(
-                backgroundColor: _getRatingColor(review.rating),
-                child: Text(
-                  review.rating.toString(),
-                  style: const TextStyle(color: Colors.white),
+          ...game.reviews.asMap().entries.map((entry) {
+              final reviewIndex = entry.key;
+              final review = entry.value;
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Card(
+                  elevation: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  child: ExpansionTile(
+                    leading: CircleAvatar(
+                      backgroundColor: _getRatingColor(review.rating),
+                      child: Text(
+                        review.rating.toString(),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    title: Text(review.comment),
+                    subtitle: review.comments.isEmpty
+                        ? const Text('0 Comments') 
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Comments:',
+                                  style: TextStyle(fontWeight: FontWeight.bold)),
+                              ...review.comments.map((c) => Padding(
+                                    padding: const EdgeInsets.only(left: 8.0, top: 2.0),
+                                    child: Text(c.text), 
+                                  )),
+                            ],
+                          ),
+                    children: [
+                      TextButton.icon(
+                        icon: const Icon(Icons.add_comment_outlined),
+                        label: const Text('Add Comment'),
+                        onPressed: () => _showAddCommentDialog(index, reviewIndex), 
+                      ),
+                    ],
+                  ),
                 ),
+              );
+            }),
+
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _showAddReviewDialog(index),
+                icon: const Icon(Icons.add_comment),
+                label: const Text('Add Review'),
               ),
-              title: Text(review.comment),
             ),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => _showAddReviewDialog(index),
-              icon: const Icon(Icons.add_comment),
-              label: const Text('Add Review'),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
