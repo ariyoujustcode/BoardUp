@@ -340,14 +340,27 @@ class SearchBarViewModel {
   }
 
   void sortUserData(SearchName) {
+    userDataHolder rating1 = new userDataHolder(name: '', profileImagePath: '');
+    userDataHolder rating2 = new userDataHolder(name: '', profileImagePath: '');
+    userDataHolder rating3 = new userDataHolder(name: '', profileImagePath: '');
     for(userDataHolder dataHolder in userList) {
+      dataHolder.findRatingOfReletivity(SearchName); 
         if(userNameCheck == true) {
           if(SearchName == '') {
 
             sortedUserList.add(dataHolder); 
           }
-          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            sortedUserList.add(dataHolder); 
+          else if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1;
+            rating1 = dataHolder; 
+          }
+          else if(dataHolder.getRating() > rating2.getRating() ) {
+            rating3 = rating2; 
+            rating2 = dataHolder;  
+          }
+          else if(dataHolder.getRating() > rating3.getRating()) {
+            rating3 = dataHolder; 
           }
           else {
             continue;
@@ -359,8 +372,17 @@ class SearchBarViewModel {
 
             sortedUserList.add(dataHolder); 
           }
-          else if(dataHolder.getName().toLowerCase() == SearchName.toLowerCase() ) {
-            sortedUserList.add(dataHolder); 
+          else if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1;
+            rating1 = dataHolder; 
+          }
+          else if(dataHolder.getRating() > rating2.getRating() ) {
+            rating3 = rating2; 
+            rating2 = dataHolder;  
+          }
+          else if(dataHolder.getRating() > rating3.getRating()) {
+            rating3 = dataHolder; 
           }
           else {
             continue;
@@ -370,6 +392,12 @@ class SearchBarViewModel {
           continue;
         }
       }
+      if(SearchName != ''){
+        sortedUserList.add(rating1); 
+        sortedUserList.add(rating2);
+        sortedUserList.add(rating3);
+      }
+
   }
 
 
