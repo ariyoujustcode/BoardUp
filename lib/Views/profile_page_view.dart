@@ -1,10 +1,11 @@
 import 'dart:io';
+import 'package:commit_crew_project/Views/events_page_view.dart';
 import 'package:flutter/material.dart';
 import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
 import '../Views/settings_page_view.dart';
+import '../Presenters/events_page_presenter.dart';
 
-//Profile Page View (works with or without Firebase)
 class ProfilePageView extends StatefulWidget {
   const ProfilePageView({super.key, required String title});
 
@@ -22,6 +23,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     _presenter = ProfilePagePresenter(
       onProfileUpdated: () => setState(() {}),
       repository: FirebaseProfilePageRepository(),
+      eventsPresenter: EventsPresenter(),
     );
     _initializeProfile();
   }
@@ -29,6 +31,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   Future<void> _initializeProfile() async {
     setState(() => _isLoading = true);
     await _presenter.loadUserProfile();
+    await _presenter.loadMyEvents(); 
     setState(() => _isLoading = false);
   }
 
@@ -46,8 +49,8 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         leading: IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
-            Navigator.of(context).push( 
-              MaterialPageRoute( 
+            Navigator.of(context).push(
+              MaterialPageRoute(
                 fullscreenDialog: true,
                 builder: (_) => const SettingsPageView(
                   title: 'Settings',
@@ -130,13 +133,16 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           emptyText: "No genres selected yet.",
                         ),
                         const SizedBox(height: 48),
+                        //Events Created
+                        _buildCreatedEventsSection(),
+                        const SizedBox(height: 48),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-            //Fixed Sign Out Button
+            //Sign Out Button
             SafeArea(
               top: false,
               child: Padding(
@@ -179,7 +185,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
       return FileImage(File(path));
     }
   }
-  //Builds a section with wrapped chips that adjust to screen width
+
   Widget _buildChipSection(
     BuildContext context, {
     required String title,
@@ -205,9 +211,12 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         ),
         const SizedBox(height: 8),
         items.isEmpty
-            ? Text(emptyText,
+            ? Text(
+                emptyText,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.6)))
+                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              )
             : Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 8,
@@ -232,6 +241,48 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                     )
                     .toList(),
               ),
+      ],
+    );
+  }
+
+  Widget _buildCreatedEventsSection() {
+    final events = _presenter.myEvents;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Events You Created",
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+
+        if (events.isEmpty)
+          const Text(
+            "You haven't created any events yet.",
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          )
+        else
+          Column(
+            children: events.map((event) {
+              return Card(
+                child: ListTile(
+                  title: Text(event.title),
+                  subtitle: Text(
+                    "${event.location}\n${event.date} at ${event.time}",
+                  ),
+                  isThreeLine: true,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EventsPageView(title: event.title),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }

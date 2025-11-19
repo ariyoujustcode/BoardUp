@@ -285,7 +285,7 @@ class _EditEventViewState extends State<EditEventView> {
                 decoration: const InputDecoration(labelText: 'Description'),
                 maxLines: 2,
               ),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>( //TODO:Grab games from API and auto select Genre based on game
                 value: _selectedGame,
                 decoration: const InputDecoration(labelText: 'Select Game'),
                 items: _games.map((g) => DropdownMenuItem(value: g, child: Text(g),)).toList(),

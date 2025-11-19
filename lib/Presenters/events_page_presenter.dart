@@ -4,6 +4,7 @@ import '../Models/event_model.dart';
 import '../events_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+
 class EventsPresenter {
   final FirebaseEventsRepository _repository = FirebaseEventsRepository();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -52,6 +53,23 @@ class EventsPresenter {
     }
   }
 
+  Future<List<Event>> getEventsCreatedByUser(String userId) async {
+  try {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('events')
+        .where('creatorId', isEqualTo: userId)
+        .get();
+
+    return snapshot.docs
+        .map((doc) => Event.fromFirestore(doc.id, doc.data()))
+        .toList();
+  } catch (e) {
+    print("Error fetching user's events: $e");
+    return [];
+    }
+  }
+
+
   //RSVP toggle logic
   Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,
   ) async {
@@ -68,7 +86,7 @@ class EventsPresenter {
     List<dynamic> rsvpsDynamic = data['rsvps'] ?? [];
     List<String> rsvps = rsvpsDynamic.map((e) => e.toString()).toList();
 
-    //ALWAYS ensure creator is FIRST RSVP
+    //Ensure creator is first RSVP
     rsvps.remove(creatorId);   //remove duplicates or misplaced entries
     rsvps.insert(0, creatorId);
 
