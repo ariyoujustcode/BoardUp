@@ -140,7 +140,6 @@ class _EventsPageViewState extends State<EventsPageView> {
                       final profile = await _presenter.loadUserProfileById(user.userId);
                       if (profile == null) return;
                       if (!mounted) return;
-
                       Navigator.push(context, MaterialPageRoute(
                         builder: (_) => ReadOnlyProfilePageView(user: profile),
                       ),
@@ -276,21 +275,34 @@ class _EventsPageViewState extends State<EventsPageView> {
                           ),
                           const SizedBox(height: 12),
                           //Game Info
-                          Row(children: [Icon(Icons.casino, size: 18, color: colorScheme.primary)
-                          , const SizedBox(width: 8),
-                              Text(
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.casino, size: 18, color: colorScheme.primary),
+                              const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
                                 "Game: ${event.game} • ${event.gameGenre} • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
-                                style: theme.textTheme.bodyMedium?.copyWith()),
+                                style: theme.textTheme.bodyMedium?.copyWith(),
+                                softWrap: true,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 14),
                           //Date and Time
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.calendar_month,
-                                  size: 18, color: colorScheme.primary),
+                              Icon(Icons.calendar_month, size: 18, color: colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text("${event.date} • ${event.time}"),
+                              Expanded(
+                                child: Text (
+                                  ("${event.date} • ${event.time}"),
+                                  style: theme.textTheme.bodyMedium,
+                                  softWrap: true,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 12),
@@ -305,6 +317,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                                 child: Text(
                                   "${event.locationName} • ${event.location}",
                                   style: theme.textTheme.bodyMedium,
+                                  softWrap: true,
                                 ),
                               ),
                             ],

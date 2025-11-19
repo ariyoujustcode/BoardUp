@@ -245,8 +245,9 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     );
   }
 
-  Widget _buildCreatedEventsSection() {
+  Widget _buildCreatedEventsSection() { //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
     final events = _presenter.myEvents;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,6 +267,23 @@ class _ProfilePageViewState extends State<ProfilePageView> {
             children: events.map((event) {
               return Card(
                 child: ListTile(
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      event.imageUrl,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 60,
+                          height: 60,
+                          color: Colors.grey.shade300,
+                          child: const Icon(Icons.image_not_supported),
+                        );
+                      },
+                    ),
+                  ),
                   title: Text(event.title),
                   subtitle: Text(
                     "${event.location}\n${event.date} at ${event.time}",
@@ -281,9 +299,11 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                   },
                 ),
               );
-            }).toList(),
-          ),
-      ],
-    );
-  }
+            }
+          ).toList(),
+        ),
+    ],
+  );
+}
+
 }
