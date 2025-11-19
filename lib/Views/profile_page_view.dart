@@ -293,7 +293,10 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => EventsPageView(title: event.title),
+                        builder: (_) => EventsPageView(
+                          title: event.title,
+                          focusEventId: event.id,
+                          ),
                       ),
                     );
                   },

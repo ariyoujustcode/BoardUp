@@ -6,8 +6,14 @@ import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
 class EventsPageView extends StatefulWidget {
-  const EventsPageView({super.key, required this.title});
+  const EventsPageView({
+    super.key,
+    required this.title,
+    this.focusEventId,
+  });
+
   final String title;
+  final String? focusEventId;
 
   @override
   State<EventsPageView> createState() => _EventsPageViewState();
@@ -19,6 +25,9 @@ class _EventsPageViewState extends State<EventsPageView> {
 
   late Future<List<Event>> _eventsFuture;
   String? _currentUserId;
+
+  final ScrollController _scrollController = ScrollController();
+  int? _focusIndex; //Which event should be highlighted
 
   @override
   void initState() {
@@ -33,17 +42,22 @@ class _EventsPageViewState extends State<EventsPageView> {
     });
   }
 
-  void _navigateToEditPage({Event? event}) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EditEventView(
-          presenter: _presenter,
-          existingEvent: event,
-        ),
-      ),
-    );
-    _loadEvents();
+  //Find event index and scroll to it
+  void _scrollToFocusedEvent(List<Event> events) {
+    if (widget.focusEventId == null) return;
+
+    final index = events.indexWhere((e) => e.id == widget.focusEventId);
+    if (index == -1) return;
+
+    _focusIndex = index;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollController.animateTo(
+        index * 565, //Approximate height per card
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   Future<void> _deleteEvent(Event event) async {
@@ -76,6 +90,19 @@ class _EventsPageViewState extends State<EventsPageView> {
     }
   }
 
+  void _navigateToEditPage({Event? event}) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditEventView(
+          presenter: _presenter,
+          existingEvent: event,
+        ),
+      ),
+    );
+    _loadEvents();
+  }
+
   void _showAttendees(Event event) async {
     final attendees = await _presenter.getUsersByIds(event.rsvps);
 
@@ -98,7 +125,6 @@ class _EventsPageViewState extends State<EventsPageView> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
-
               if (attendees.isEmpty)
                 const Text("No attendees yet.")
               else
@@ -140,24 +166,27 @@ class _EventsPageViewState extends State<EventsPageView> {
                       final profile = await _presenter.loadUserProfileById(user.userId);
                       if (profile == null) return;
                       if (!mounted) return;
-                      Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => ReadOnlyProfilePageView(user: profile),
-                      ),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ReadOnlyProfilePageView(user: profile),
+                        ),
                       );
                     },
                   );
                 }),
-              const SizedBox(height: 12),
             ],
           ),
         );
       },
     );
   }
+
   @override
   Widget build(BuildContext context) { 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: FutureBuilder<List<Event>>(
@@ -166,14 +195,17 @@ class _EventsPageViewState extends State<EventsPageView> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-          final events = snapshot.data ?? [];
-          if (events.isEmpty) {
+          if (!snapshot.hasData) {
             return const Center(child: Text('No events available.'));
           }
+
+          final events = snapshot.data!;
+
+          //scroll to event after list loads
+          _scrollToFocusedEvent(events);
+
           return ListView.builder(
+            controller: _scrollController, 
             padding: const EdgeInsets.all(12),
             itemCount: events.length,
             itemBuilder: (context, index) {
@@ -181,221 +213,33 @@ class _EventsPageViewState extends State<EventsPageView> {
               final isOwner = event.creatorId == _currentUserId;
               final isFull = event.rsvps.length >= event.maxAttendees;
               final hasRSVPd = event.rsvps.contains(_currentUserId);
-              return Card(
+
+              final highlight = index == _focusIndex; 
+
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
                 margin: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
+                decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
+                  border: highlight
+                      ? Border.all(color: Colors.amber, width: 3)
+                      : null,
                 ),
-                elevation: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    //Image
-                    ClipRRect(
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(18)),
-                      child: Image.network(
-                        event.imageUrl,
-                        height: 220,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox(
-                          height: 220,
-                          child: Center(child: Icon(Icons.broken_image)),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          //Title, Edit and Delete
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  event.title,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              if (isOwner)
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit, size: 20),
-                                      onPressed: () =>
-                                          _navigateToEditPage(event: event),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete,
-                                          color: Colors.red, size: 20),
-                                      onPressed: () => _deleteEvent(event),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                          SizedBox(height: 8),
-                          //Instructional badge inline with description (better alignment)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              if (event.instructional)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 0), 
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: Colors.green.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: const Text(
-                                      "Instructional",
-                                      style: TextStyle(
-                                        color: Colors.green,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              const SizedBox(width: 8),
-                              //Description
-                              Expanded(
-                                child: Text(
-                                  event.description,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          //Game Info
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.casino, size: 18, color: colorScheme.primary),
-                              const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                "Game: ${event.game} • ${event.gameGenre} • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
-                                style: theme.textTheme.bodyMedium?.copyWith(),
-                                softWrap: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          //Date and Time
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.calendar_month, size: 18, color: colorScheme.primary),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text (
-                                  ("${event.date} • ${event.time}"),
-                                  style: theme.textTheme.bodyMedium,
-                                  softWrap: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          //Loation Name and Coordinates
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.location_on,
-                                  size: 18, color: colorScheme.primary),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  "${event.locationName} • ${event.location}",
-                                  style: theme.textTheme.bodyMedium,
-                                  softWrap: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          InkWell(
-                            onTap: () => _showAttendees(event),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surface.withValues(alpha: 0.5),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: colorScheme.outlineVariant,
-                                  width: 1,
-                                ),
-                              ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.people,
-                                    size: 20, color: colorScheme.primary),
-                                const SizedBox(width: 8),
-                                //Count
-                                Expanded(
-                                  child: Text(
-                                    "${event.rsvps.length} / ${event.maxAttendees}",
-                                    style: theme.textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    
-                                  ),
-                                ),
-                                //RSVP Button
-                                ElevatedButton(
-                                  onPressed: (isOwner)
-                                    ? null
-                                    : (!hasRSVPd && isFull)
-                                      ? null
-                                      : () async {
-                                          await _presenter.toggleRSVP(event.id!, _currentUserId!,
-                                          event.rsvps, event.creatorId, );
-                                          _loadEvents();
-                                        },
-                                  style: ElevatedButton.styleFrom(
-                                    minimumSize: const Size(75, 34),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    isOwner 
-                                      ? "HOST" 
-                                      : !hasRSVPd && isFull
-                                        ? "FULL"
-                                        : hasRSVPd 
-                                          ? "CANCEL" 
-                                          : "RSVP",
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: _buildEventCard(
+                  context,
+                  theme,
+                  colorScheme,
+                  event,
+                  isOwner,
+                  isFull,
+                  hasRSVPd,
                 ),
               );
             },
           );
         },
       ),
+
       floatingActionButton: _currentUserId != null
           ? FloatingActionButton.extended(
               onPressed: () => _navigateToEditPage(),
@@ -403,6 +247,221 @@ class _EventsPageViewState extends State<EventsPageView> {
               icon: const Icon(Icons.add),
             )
           : null,
+    );
+  }
+
+  Widget _buildEventCard(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    Event event,
+    bool isOwner,
+    bool isFull,
+    bool hasRSVPd,
+  ) {
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+      ),
+      elevation: 3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          //Image
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            child: Image.network(
+              event.imageUrl,
+              height: 220,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox(
+                height: 220,
+                child: Center(child: Icon(Icons.broken_image)),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                //Title + edit/delete
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        event.title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    if (isOwner)
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit, size: 20),
+                            onPressed: () => _navigateToEditPage(event: event),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete,
+                                color: Colors.red, size: 20),
+                            onPressed: () => _deleteEvent(event),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                //Description row w/ instructional badge
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (event.instructional)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          "Instructional",
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        event.description,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                //Game Info
+                Row(
+                  children: [
+                    Icon(Icons.casino, size: 18, color: colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "Game: ${event.game} • ${event.gameGenre} • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                //Date Time
+                Row(
+                  children: [
+                    Icon(Icons.calendar_month,
+                        size: 18, color: colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "${event.date} • ${event.time}",
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                //Location
+                Row(
+                  children: [
+                    Icon(Icons.location_on,
+                        size: 18, color: colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "${event.locationName} • ${event.location}",
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                //Attendee Row
+                InkWell(
+                  onTap: () => _showAttendees(event),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colorScheme.outlineVariant,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.people,
+                            size: 20, color: colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "${event.rsvps.length} / ${event.maxAttendees}",
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        //RSVP button
+                        ElevatedButton(
+                          onPressed: isOwner
+                              ? null
+                              : (!hasRSVPd && isFull)
+                                  ? null
+                                  : () async {
+                                      await _presenter.toggleRSVP(
+                                        event.id!,
+                                        _currentUserId!,
+                                        event.rsvps,
+                                        event.creatorId,
+                                      );
+                                      _loadEvents();
+                                    },
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(75, 34),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            isOwner
+                                ? "HOST"
+                                : !hasRSVPd && isFull
+                                    ? "FULL"
+                                    : hasRSVPd
+                                        ? "CANCEL"
+                                        : "RSVP",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
