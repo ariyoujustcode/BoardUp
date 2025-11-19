@@ -415,6 +415,7 @@ class SearchBarViewModel {
   }
   //sorts the Events data
   void sortEventsData(SearchName) {
+    int counter = 0; 
     bool rating1Changed = false;
     bool rating2Changed = false;
     bool rating3Changed = false;
@@ -455,6 +456,159 @@ class SearchBarViewModel {
     rating3.findRatingOfReletivity(SearchName, true, true);
     //sorts through the firebase data and finds the best rated data to display to the user
     for (EventsDataHolder dataHolder in eventList) {
+      if(     (gamesCheck == false &&
+              eventsDateCheck == false &&
+              eventsTitleCheck == false &&
+              userNameCheck == false ||
+              gamesCheck == true &&
+              eventsDateCheck == true &&
+              eventsTitleCheck == true &&
+              userNameCheck == true || eventsDateCheck == true && eventsTitleCheck == true) && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty) {
+        dataHolder.findRatingOfReletivity(SearchName, true, true); 
+        switch(counter) {
+          case 0: 
+
+          rating1 = dataHolder; 
+          counter++; 
+          rating1Changed = true; 
+          break; 
+
+          case 1: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating2 = rating1; 
+            rating1 = dataHolder; 
+          }
+          else {
+            rating2 = dataHolder; 
+          }
+          rating2Changed = true; 
+          counter++; 
+          break; 
+
+          case 2: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1; 
+            rating1 = dataHolder;
+          }
+          else if(dataHolder.getRating() > rating2.getRating()) {
+            rating3 = rating2; 
+            rating2 = dataHolder; 
+
+          }
+          else{
+            rating3 = dataHolder; 
+          }
+          rating3Changed = true; 
+          counter++; 
+          break; 
+
+          default: 
+          //do nothing here
+          break; 
+
+        }
+        continue;  
+      }
+      else if(eventsDateCheck == true && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty) {
+        dataHolder.findRatingOfReletivity(SearchName, true, false);
+        switch(counter) {
+          case 0: 
+
+          rating1 = dataHolder; 
+          rating1Changed = true;
+          counter++; 
+          break; 
+
+          case 1: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating2 = rating1; 
+            rating1 = dataHolder; 
+            
+          }
+          else {
+            rating2 = dataHolder; 
+          }
+          counter++; 
+          rating2Changed = true; 
+          break; 
+
+          case 2: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1; 
+            rating1 = dataHolder;
+          }
+          else if(dataHolder.getRating() > rating2.getRating()) {
+            rating3 = rating2; 
+            rating2 = dataHolder; 
+
+          }
+          else{
+            rating3 = dataHolder; 
+          }
+          counter++; 
+          rating3Changed = true; 
+          break; 
+
+          default: 
+          break;
+
+        }
+        continue;  
+      }
+      else if(eventsTitleCheck == true && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty){ 
+        dataHolder.findRatingOfReletivity(SearchName, false, true);
+        switch(counter) {
+          case 0: 
+
+          rating1 = dataHolder; 
+          rating1Changed = true; 
+          counter++; 
+          break; 
+
+          case 1: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating2 = rating1; 
+            rating1 = dataHolder; 
+          }
+          else {
+            rating2 = dataHolder; 
+          }
+          counter++; 
+          rating2Changed = true; 
+          break; 
+
+          case 2: 
+
+          if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1; 
+            rating1 = dataHolder;
+          }
+          else if(dataHolder.getRating() > rating2.getRating()) {
+            rating3 = rating2; 
+            rating2 = dataHolder; 
+
+          }
+          else{
+            rating3 = dataHolder; 
+          }
+          counter++; 
+          rating3Changed = true; 
+          break;
+
+          default: 
+          break;  
+
+        }
+        continue;  
+      }
       if (gamesCheck == false &&
               eventsDateCheck == false &&
               eventsTitleCheck == false &&
@@ -470,14 +624,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
@@ -489,14 +640,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
@@ -508,14 +656,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
@@ -529,14 +674,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
