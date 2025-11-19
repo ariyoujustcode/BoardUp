@@ -30,22 +30,29 @@ class EventsDataHolder {
     void findRatingOfReletivity(String searchedName) {
       int numOfLettersCorrelatingTitle = 0; 
       int numOfLettersCorrelatingDate = 0; 
-
-      for(int i = 0; i< searchedName.length; i++){ 
-        if(i < title.length) {
-          if(title[i] == searchedName[i]) {
-            numOfLettersCorrelatingTitle++;
-          }
+      if(searchedName == '') {
+        rating = 0; 
+      }
+      else{
+        for(int i = 0; i< searchedName.length; i++){ 
+          if(i < title.length) {
+            if(title[i] == searchedName[i]) {
+              numOfLettersCorrelatingTitle++;
+            }
           
+          }
+        }
+        if(numOfLettersCorrelatingDate >= numOfLettersCorrelatingTitle) {
+          rating = numOfLettersCorrelatingDate / title.length; 
+        }
+        else {
+        rating = numOfLettersCorrelatingTitle / title.length; 
         }
       }
-      if(numOfLettersCorrelatingDate >= numOfLettersCorrelatingTitle) {
-        rating = numOfLettersCorrelatingDate / title.length; 
-      }
-      else {
-      rating = numOfLettersCorrelatingTitle / title.length; 
-      }
     }
+
+    //setters
+
 
 
     //getters 
@@ -142,6 +149,10 @@ class userDataHolder {
 
     void findRatingOfReletivity(String searchedName) {
       int numOfLettersCorrelating = 0; 
+      if(searchedName == '' || name.isEmpty) {
+        rating = 0; 
+      }
+      else{
       for(int i = 0; i< searchedName.length; i++){ 
         if(i < name.length) {
           if(name[i] == searchedName[i]) {
@@ -150,6 +161,9 @@ class userDataHolder {
         }
       }
       rating = numOfLettersCorrelating / name.length; 
+      print('$rating'); 
+      }
+      
     }
 
   // getters
@@ -340,9 +354,17 @@ class SearchBarViewModel {
   }
 
   void sortUserData(SearchName) {
-    userDataHolder rating1 = new userDataHolder(name: '', profileImagePath: '');
-    userDataHolder rating2 = new userDataHolder(name: '', profileImagePath: '');
-    userDataHolder rating3 = new userDataHolder(name: '', profileImagePath: '');
+    bool rating1Changed = false; 
+    bool rating2Changed = false;
+    bool rating3Changed = false; 
+
+    late userDataHolder rating1 = new userDataHolder(name: '', profileImagePath: '');
+    late userDataHolder rating2 = new userDataHolder(name: '', profileImagePath: '');
+    late userDataHolder rating3 = new userDataHolder(name: '', profileImagePath: '');
+    rating1.findRatingOfReletivity(SearchName); 
+    rating2.findRatingOfReletivity(SearchName);
+    rating3.findRatingOfReletivity(SearchName);
+    print('${rating1.rating} ${rating2.rating} ${rating3.rating}'); 
     for(userDataHolder dataHolder in userList) {
       dataHolder.findRatingOfReletivity(SearchName); 
         if(userNameCheck == true) {
@@ -354,13 +376,18 @@ class SearchBarViewModel {
             rating3 = rating2; 
             rating2 = rating1;
             rating1 = dataHolder; 
+            rating1Changed = true; 
+          
           }
           else if(dataHolder.getRating() > rating2.getRating() ) {
             rating3 = rating2; 
-            rating2 = dataHolder;  
+            rating2 = dataHolder; 
+            rating2Changed = true; 
+
           }
           else if(dataHolder.getRating() > rating3.getRating()) {
             rating3 = dataHolder; 
+            rating3Changed = true; 
           }
           else {
             continue;
@@ -376,13 +403,16 @@ class SearchBarViewModel {
             rating3 = rating2; 
             rating2 = rating1;
             rating1 = dataHolder; 
+            rating1Changed = true; 
           }
           else if(dataHolder.getRating() > rating2.getRating() ) {
             rating3 = rating2; 
             rating2 = dataHolder;  
+            rating2Changed = true; 
           }
           else if(dataHolder.getRating() > rating3.getRating()) {
-            rating3 = dataHolder; 
+            rating3 = dataHolder;
+            rating3Changed = true;  
           }
           else {
             continue;
@@ -393,9 +423,15 @@ class SearchBarViewModel {
         }
       }
       if(SearchName != ''){
-        sortedUserList.add(rating1); 
-        sortedUserList.add(rating2);
-        sortedUserList.add(rating3);
+        if(rating1Changed) {
+          sortedUserList.add(rating1); 
+        }
+        if(rating2Changed){
+          sortedUserList.add(rating2);
+        }
+        if(rating3Changed) {
+          sortedUserList.add(rating3);
+        }
       }
 
   }
