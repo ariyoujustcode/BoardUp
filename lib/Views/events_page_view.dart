@@ -1,3 +1,4 @@
+import 'package:commit_crew_project/Views/readonly_profile_page_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../Models/event_model.dart';
@@ -135,9 +136,15 @@ class _EventsPageViewState extends State<EventsPageView> {
                           ),
                       ],
                     ),
-                    onTap: () {
-                      // TODO: Navigate to profile page (read-only)
-                      // Navigator.push(...)
+                    onTap: () async {
+                      final profile = await _presenter.loadUserProfileById(user.userId);
+                      if (profile == null) return;
+                      if (!mounted) return;
+
+                      Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => ReadOnlyProfilePageView(user: profile),
+                      ),
+                      );
                     },
                   );
                 }),

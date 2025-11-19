@@ -37,7 +37,20 @@ class EventsPresenter {
         (doc) => UserProfileModel.fromFirestore(doc.data(), doc.id),
       )
       .toList();
-}
+  }
+
+  Future<UserProfileModel?> loadUserProfileById(String userId) async {
+    try {
+      final doc = await _firestore.collection('users').doc(userId).get();
+
+      if (!doc.exists || doc.data() == null) return null;
+
+      return UserProfileModel.fromFirestore(doc.data()!, userId);
+    } catch (e) {
+      print("Error loading user profile: $e");
+      return null;
+    }
+  }
 
   //RSVP toggle logic
   Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,
