@@ -27,17 +27,42 @@ class EventsDataHolder {
       required this.imageURL, required this.location, required this.subtitle, required this.time, required this.title});
 
     //methods
-    void findRatingOfReletivity(String searchedName) {
+    void findRatingOfReletivity(String searchedName, bool dateCheck, bool titleCheck) {
       int numOfLettersCorrelatingTitle = 0; 
       int numOfLettersCorrelatingDate = 0; 
-      if(searchedName == '') {
+      if(searchedName == '' || title.isEmpty && date.isEmpty) {
         rating = 0; 
+      }
+      else if(title.isEmpty) {
+        for(int i = 0; i< searchedName.length; i++){ 
+          if(i < date.length && (dateCheck)) {
+            if(date[i] == searchedName[i]) {
+              numOfLettersCorrelatingDate++;
+            }
+          
+          }
+        }
+        rating = numOfLettersCorrelatingDate / title.length;
+      }
+      else if(date.isEmpty) {
+        for(int i = 0; i< searchedName.length; i++){ 
+          if(i < title.length && (titleCheck)) {
+            if(title[i] == searchedName[i]) {
+              numOfLettersCorrelatingDate++;
+            }
+          
+          }
+        }
+        rating = numOfLettersCorrelatingTitle/ title.length;
       }
       else{
         for(int i = 0; i< searchedName.length; i++){ 
-          if(i < title.length) {
-            if(title[i] == searchedName[i]) {
+          if(i < title.length && (titleCheck || dateCheck)) {
+            if(title[i] == searchedName[i] && titleCheck) {
               numOfLettersCorrelatingTitle++;
+            }
+            if(date[i] == searchedName[i] && dateCheck) {
+              numOfLettersCorrelatingDate++;
             }
           
           }
@@ -46,7 +71,7 @@ class EventsDataHolder {
           rating = numOfLettersCorrelatingDate / title.length; 
         }
         else {
-        rating = numOfLettersCorrelatingTitle / title.length; 
+          rating = numOfLettersCorrelatingTitle / title.length; 
         }
       }
     }
@@ -439,70 +464,91 @@ class SearchBarViewModel {
 
 
 void sortEventsData(SearchName) {
-    for(EventsDataHolder dataHolder in eventList) {
-      if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
-        gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
-          if(SearchName == '') {
+  bool rating1Changed = false; 
+  bool rating2Changed = false;
+  bool rating3Changed = false; 
 
-            SortedEventList.add(dataHolder);
+  late EventsDataHolder rating1 = new EventsDataHolder(creatorID: '', date: '', description: '', imageURL: '', location: '', subtitle: '', time: '', title: '');
+  late EventsDataHolder rating2 = new EventsDataHolder(creatorID: '', date: '', description: '', imageURL: '', location: '', subtitle: '', time: '', title: '');
+  late EventsDataHolder rating3 = new EventsDataHolder(creatorID: '', date: '', description: '', imageURL: '', location: '', subtitle: '', time: '', title: '');
+  rating1.findRatingOfReletivity(SearchName, true, true); 
+  rating2.findRatingOfReletivity(SearchName, true, true);
+  rating3.findRatingOfReletivity(SearchName, true, true);
+  for(EventsDataHolder dataHolder in eventList) {
+    if(gamesCheck == false && eventsDateCheck == false && eventsTitleCheck == false && userNameCheck == false || 
+      gamesCheck == true && eventsDateCheck == true && eventsTitleCheck == true && userNameCheck == true) {
+        if(SearchName == '') {
+          SortedEventList.add(dataHolder);
+        }
+        else if(dataHolder.getRating() > rating1.getRating()) {
+            rating3 = rating2; 
+            rating2 = rating1;
+            rating1 = dataHolder; 
+            rating1Changed = true; 
+          }
+          else if(dataHolder.getRating() > rating2.getRating() ) {
+            rating3 = rating2; 
+            rating2 = dataHolder;  
+            rating2Changed = true; 
+          }
+          else if(dataHolder.getRating() > rating3.getRating()) {
+            rating3 = dataHolder;
+            rating3Changed = true;  
+          }
+        else if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
+          SortedEventList.add(dataHolder);
+        }
+          
+        else {
+          continue; 
+        }
+      }
+    else {
+      if(eventsDateCheck == true && eventsTitleCheck == true) {
+        if(SearchName == '') {
+
+          SortedEventList.add(dataHolder); 
+        }
+        if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase() || dataHolder.getDate().toLowerCase() == SearchName.toLowerCase()) {
+          SortedEventList.add(dataHolder);
+        }
+        else{
+          continue; 
+        }
+      }
+      else{
+        if(eventsDateCheck == true) {
+          if(SearchName == '' ) {
+
+            SortedEventList.add(dataHolder); 
           }
           else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
             SortedEventList.add(dataHolder); 
           }
-          else if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
-            SortedEventList.add(dataHolder);
-          }
-          
           else {
             continue; 
           }
         }
-      else {
-        if(eventsDateCheck == true && eventsTitleCheck == true) {
+        if(eventsTitleCheck == true) {
           if(SearchName == '') {
 
             SortedEventList.add(dataHolder); 
           }
-          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase() || dataHolder.getDate().toLowerCase() == SearchName.toLowerCase()) {
+          if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
             SortedEventList.add(dataHolder);
           }
           else{
             continue; 
           }
         }
-        else{
-          if(eventsDateCheck == true) {
-            if(SearchName == '' ) {
-
-              SortedEventList.add(dataHolder); 
-            }
-            else if(dataHolder.getDate().toLowerCase() == SearchName.toLowerCase() ) {
-              SortedEventList.add(dataHolder); 
-            }
-            else {
-              continue; 
-            }
-          }
-          if(eventsTitleCheck == true) {
-            if(SearchName == '') {
-
-              SortedEventList.add(dataHolder); 
-            }
-            if(dataHolder.getTitle().toLowerCase() == SearchName.toLowerCase()) {
-              SortedEventList.add(dataHolder);
-            }
-            else{
-              continue; 
-            }
-          }
         
-          else if(eventsTitleCheck == false && eventsDateCheck == false) {
-            continue;
-          }
+        else if(eventsTitleCheck == false && eventsDateCheck == false) {
+          continue;
         }
       }
     }
   }
+}
 
   // getters for the data found from firebase
 
