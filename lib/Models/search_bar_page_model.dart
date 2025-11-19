@@ -183,7 +183,7 @@ class userDataHolder {
         }
       }
       rating = numOfLettersCorrelating / name.length;
-      print('$rating');
+      
     }
   }
 
@@ -449,7 +449,7 @@ class SearchBarViewModel {
       time: '',
       title: '',
     );
-
+    //change this stuff to start with an i++ type of thing so it can add the first three items to the ratings; 
     rating1.findRatingOfReletivity(SearchName, true, true);
     rating2.findRatingOfReletivity(SearchName, true, true);
     rating3.findRatingOfReletivity(SearchName, true, true);
