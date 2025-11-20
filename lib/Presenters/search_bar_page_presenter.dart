@@ -13,10 +13,10 @@ import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
 
   // methods to communicate for search data from firebase to the view
 
-  void initLists() {
-    _Model.searchFirebaseForEvents(); 
-    _Model.searchFirebaseForUsers(); 
-    _Model.getFirebaseDataGames();
+  void initLists() async{
+    await _Model.searchFirebaseForEvents(); 
+    await _Model.searchFirebaseForUsers(); 
+    await _Model.getFirebaseDataGames();
   }
 
   void ClearData() {

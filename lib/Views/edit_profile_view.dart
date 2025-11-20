@@ -4,7 +4,7 @@ import '../Presenters/edit_profile_presenter.dart';
 class EditProfileView extends StatefulWidget {
   final EditProfilePresenter presenter;
 
-  const EditProfileView({super.key, required this.presenter});
+  const EditProfileView({super.key, required this.presenter, required String title});
 
   @override
   State<EditProfileView> createState() => _EditProfileViewState();
