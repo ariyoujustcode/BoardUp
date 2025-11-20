@@ -481,25 +481,6 @@ Future<void> _loadProfileImage() async {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (event.subtitle.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF9D6FDD),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              event.subtitle,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
                         const SizedBox(height: 10),
                         Text(
                           event.title,
