@@ -1,0 +1,12 @@
+
+
+
+
+import 'package:commit_crew_project/Models/clubs_page_model.dart';
+
+class ClubsPagePresenter {
+
+late final ClubsPageModel _clubsPageModel = new ClubsPageModel(); 
+
+
+}

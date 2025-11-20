@@ -1,0 +1,15 @@
+
+
+
+
+
+class ClubsPageModel {
+
+  //constructor
+  ClubsPageModel() {
+
+    
+  }
+
+
+}
