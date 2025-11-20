@@ -1,5 +1,4 @@
 import 'dart:core';
-import 'dart:ffi';
 import 'package:commit_crew_project/Models/event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
