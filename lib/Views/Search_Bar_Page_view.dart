@@ -1,6 +1,9 @@
+import 'package:commit_crew_project/Views/profile_page_view.dart';
 import 'package:flutter/material.dart';
 import '../Presenters/search_bar_page_presenter.dart';
 import '../Models/search_bar_page_model.dart';
+import '../Views/profile_page_view.dart';
+import '/profile_page_repository.dart';
 
 class SearchBarPageView extends StatefulWidget {
 
@@ -145,8 +148,19 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                     subtitle: Text(games.description), 
                     )
                   ),
-                  if(userSearched != []) ...userSearched.map((user) => ListTile( 
-                    title: Text (user.name),
+                  if(userSearched != []) ...userSearched.map((user) => ListTile(
+                    leading: CircleAvatar(
+                        backgroundImage: NetworkImage(user.profileImagePath),
+                      ),
+                      title: Text(user.name),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProfilePageView(userId: user.userId),
+                          ),
+                        );
+                      },
                     )
                   ),
 

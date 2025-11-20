@@ -5,7 +5,9 @@ import '../profile_page_repository.dart';
 
 //Profile Page View (works with or without Firebase)
 class ProfilePageView extends StatefulWidget {
-  const ProfilePageView({super.key, required String title});
+  final String? title;
+  final String? userId;
+  const ProfilePageView({super.key, this.title, this.userId});
 
   @override
   State<ProfilePageView> createState() => _ProfilePageViewState();
@@ -21,6 +23,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     _presenter = ProfilePagePresenter(
       onProfileUpdated: () => setState(() {}),
       repository: FirebaseProfilePageRepository(),
+      overrideUserId: widget.userId, 
     );
     _initializeProfile();
   }

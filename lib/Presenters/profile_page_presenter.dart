@@ -10,6 +10,7 @@ class ProfilePagePresenter {
 
   UserProfileModel _profile = UserProfileModel(
     userId: "test_user",
+    email: "guest@example.com",
     username: "TestGamer1",
     description: "Fetching profile data...",
     profileImagePath: "",
@@ -19,18 +20,29 @@ class ProfilePagePresenter {
 
   bool _usingTestProfile = false;
 
+  final String? overrideUserId; 
+
   ProfilePagePresenter({
     required this.onProfileUpdated,
     required this.repository,
+     this.overrideUserId,
   });
 
   String get name => _profile.username;
 
   String get email {
-    if (_usingTestProfile) return "guest@example.com";
-    final user = FirebaseAuth.instance.currentUser;
-    return user?.email ?? "Unknown";
+  
+  final authUser = FirebaseAuth.instance.currentUser;
+
+  bool isOwnProfile =
+      authUser != null && authUser.uid == _profile.userId;
+
+  if (isOwnProfile) {
+    return authUser.email ?? "Unknown";
+  } else {
+    return _profile.email.isNotEmpty ? _profile.email : "";
   }
+}
 
   String get description => _profile.description;
   List<String> get favoriteGames => _profile.favoriteGames;
@@ -39,12 +51,17 @@ class ProfilePagePresenter {
 
   //Ensures FirebaseAuth is ready before loading Firestore profile.
   Future<void> loadUserProfile() async {
-    try {
-      //Wait until FirebaseAuth has a valid currentUser
-      User? user = FirebaseAuth.instance.currentUser;
-      int retries = 0;
+  try {
+    print("overrideUserId = $overrideUserId");
+    String? targetUserId = overrideUserId;
+    final authUser = FirebaseAuth.instance.currentUser;
 
-      //Sometimes currentUser isn't ready immediately after app start/login
+    // If viewing your own profile (no override)
+    if (targetUserId == null) {
+      User? user = authUser;
+
+      // retry loop to wait for authentication
+      int retries = 0;
       while (user == null && retries < 10) {
         await Future.delayed(const Duration(milliseconds: 200));
         user = FirebaseAuth.instance.currentUser;
@@ -52,9 +69,11 @@ class ProfilePagePresenter {
       }
 
       if (user == null) {
+        // No logged-in user → show test profile
         _usingTestProfile = true;
         _profile = UserProfileModel(
           userId: "",
+          email: "",
           username: "",
           description:
               "This is a local test profile. Log in to load your actual data.",
@@ -66,37 +85,56 @@ class ProfilePagePresenter {
         return;
       }
 
-      final loadedProfile = await repository.getUserProfile();
-
-      if (loadedProfile != null) {
-        _profile = loadedProfile;
-        _usingTestProfile = false;
-      } else {
-        _usingTestProfile = false;
-        _profile = UserProfileModel(
-          userId: user.uid,
-          username: user.displayName ?? "New User",
-          description: "Welcome! Tap edit to complete your profile.",
-          profileImagePath: user.photoURL ?? "",
-          favoriteGames: [],
-          favoriteGameGenres: [],
-        );
-        await repository.setUserProfile(_profile);
-      }
-    } catch (_) {
-      _usingTestProfile = true;
-      _profile = UserProfileModel(
-        userId: "error_user",
-        username: "Guest User",
-        description: "Profile unavailable.",
-        profileImagePath: "",
-        favoriteGames: [],
-        favoriteGameGenres: [],
-      );
+      // If logged in, display your own UID
+      targetUserId = user.uid;
     }
 
-    onProfileUpdated();
+    // Load the Firestore profile for whoever the profile belongs to
+    final loadedProfile =
+        await repository.getUserProfileById(targetUserId);
+
+    if (loadedProfile != null) {
+     
+      if (authUser != null && authUser.uid == targetUserId) {
+        _profile = UserProfileModel(
+          userId: loadedProfile.userId,
+          email: authUser.email ?? "",
+          username: loadedProfile.username,
+          description: loadedProfile.description,
+          profileImagePath: loadedProfile.profileImagePath,
+          favoriteGames: loadedProfile.favoriteGames,
+          favoriteGameGenres: loadedProfile.favoriteGameGenres,
+        );
+      } else {
+        
+        _profile = UserProfileModel(
+          userId: loadedProfile.userId,
+          email: "",
+          username: loadedProfile.username,
+          description: loadedProfile.description,
+          profileImagePath: loadedProfile.profileImagePath,
+          favoriteGames: loadedProfile.favoriteGames,
+          favoriteGameGenres: loadedProfile.favoriteGameGenres,
+        );
+      }
+
+      _usingTestProfile = false;
+    }
+  } catch (e) {
+    _usingTestProfile = true;
+    _profile = UserProfileModel(
+      userId: "error_user",
+      email: "guest@example.com",
+      username: "Guest User",
+      description: "Profile unavailable.",
+      profileImagePath: "",
+      favoriteGames: [],
+      favoriteGameGenres: [],
+    );
   }
+
+  onProfileUpdated();
+}
 
   Future<void> updateProfile({
     String? description,

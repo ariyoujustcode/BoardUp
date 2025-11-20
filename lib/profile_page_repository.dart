@@ -40,6 +40,17 @@ class FirebaseProfilePageRepository implements ProfilePageRepository {
     }
   }
 
+  Future<UserProfileModel?> getUserProfileById(String userId) async {
+  final doc = await FirebaseFirestore.instance
+      .collection('users')
+      .doc(userId)
+      .get();
+
+  if (!doc.exists) return null;
+
+  return UserProfileModel.fromFirestore(doc.data()!, doc.id);
+}
+
   @override
   Future<void> setUserProfile(UserProfileModel profile) async {
     try {

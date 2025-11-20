@@ -77,11 +77,12 @@ class GamesDataHolder {
 
 class userDataHolder {
   // variables
+  final String userId;
   late String name; 
   late String profileImagePath; 
 
   //constructors
-  userDataHolder({required this.name, required this.profileImagePath});
+  userDataHolder({required this.name, required this.profileImagePath, required this.userId});
   // getters
   String getName() {
     return name;
@@ -181,7 +182,7 @@ class SearchBarViewModel {
           profileImagePath: data['profileImagePath']?.toString() ?? '', 
         
           name: data['username']?.toString() ?? '', 
-           
+            userId: doc.id,
         ); 
         
 
