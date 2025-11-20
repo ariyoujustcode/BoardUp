@@ -80,7 +80,16 @@ class Game {
 
       // Firestore field names
       genre: data['genre'] ?? '',
-      imageUrl: data['imageUrl'] ?? '',
+      // Accept multiple possible image field names and coerce to String
+      imageUrl: (() {
+        final raw =
+            data['imageUrl'] ??
+            data['image'] ??
+            data['image_url'] ??
+            data['photo'];
+        if (raw == null) return null;
+        return raw is String ? raw : raw.toString();
+      })(),
 
       // "complexity" instead of "difficulty"
       difficulty: data['difficulty'] ?? data['complexity'] ?? '',
