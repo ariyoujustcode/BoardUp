@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../Views/home_page_view.dart';
-import '../Views/profile_page_view.dart';
-import '../Views/events_page_view.dart';
-import '../Views/reviews_page_view.dart';
-import '../Views/games_page_view.dart';
-import '../Presenters/home_page_presenter.dart';
+import '../../Views/home_page_view.dart';
+import '../../Views/profile_page_view.dart';
+import '../../Views/events_page_view.dart';
+import '../../Views/reviews_page_view.dart';
+import '../../Views/games_page_view.dart';
+import '../../Presenters/home_page_presenter.dart';
 
 class AppNavigationBar extends StatefulWidget {
   const AppNavigationBar({super.key});

@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Models/user_profile_model.dart';
 import '../profile_page_repository.dart';
+import '../Presenters/events_page_presenter.dart';
+import '../Models/event_model.dart';
 
 class ProfilePagePresenter {
   final void Function() onProfileUpdated;
   final FirebaseProfilePageRepository repository;
+  final EventsPresenter eventsPresenter;
+
+  List<Event> _myEvents = [];
+  List <Event> get myEvents => _myEvents;
 
   UserProfileModel _profile = UserProfileModel(
     userId: "test_user",
@@ -22,6 +28,7 @@ class ProfilePagePresenter {
   ProfilePagePresenter({
     required this.onProfileUpdated,
     required this.repository,
+    required this.eventsPresenter,
   });
 
   String get name => _profile.username;
@@ -95,6 +102,14 @@ class ProfilePagePresenter {
       );
     }
 
+    onProfileUpdated();
+  }
+
+  Future<void> loadMyEvents() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    _myEvents = await eventsPresenter.getEventsCreatedByUser(user.uid);
     onProfileUpdated();
   }
 
