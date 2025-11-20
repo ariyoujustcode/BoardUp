@@ -4,9 +4,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../Presenters/home_page_presenter.dart';
 import '../Models/event_model.dart';
 import '../events_repository.dart';
+import '../board_games_repository.dart';
+import '../Models/game_model.dart';
 
 import '../profile_page_repository.dart';
-
 
 class HomePageView extends StatefulWidget {
   final HomePagePresenter presenter;
@@ -22,39 +23,42 @@ class _HomePageViewState extends State<HomePageView> {
   List<Event> _events = [];
   bool _isLoadingEvents = true;
   User? _currentUser;
-String? _profileImageUrl;
+  String? _profileImageUrl;
+  final FirebaseBoardGamesRepository _boardRepo =
+      FirebaseBoardGamesRepository();
+  List<Game> _boardGames = [];
+  bool _isLoadingBoardGames = true;
 
+  Future<void> _loadProfileImage() async {
+    try {
+      final repo = FirebaseProfilePageRepository();
+      final UserProfileModel? userProfile = await repo.getUserProfile();
 
-Future<void> _loadProfileImage() async {
-  try {
-    final repo = FirebaseProfilePageRepository();
-    final UserProfileModel? userProfile = await repo.getUserProfile();
-
-    if (mounted) {
-      setState(() {
-        if (userProfile != null && userProfile.profileImagePath.isNotEmpty) {
-          _profileImageUrl = userProfile.profileImagePath;
-        } else {
+      if (mounted) {
+        setState(() {
+          if (userProfile != null && userProfile.profileImagePath.isNotEmpty) {
+            _profileImageUrl = userProfile.profileImagePath;
+          } else {
+            _profileImageUrl = 'assets/images/default_avatar.png';
+          }
+        });
+      }
+    } catch (e) {
+      print("Error loading profile image: $e");
+      if (mounted) {
+        setState(() {
           _profileImageUrl = 'assets/images/default_avatar.png';
-        }
-      });
-    }
-  } catch (e) {
-    print("Error loading profile image: $e");
-    if (mounted) {
-      setState(() {
-        _profileImageUrl = 'assets/images/default_avatar.png';
-      });
+        });
+      }
     }
   }
-}
-
 
   @override
   void initState() {
     super.initState();
     _currentUser = FirebaseAuth.instance.currentUser;
     _loadEvents();
+    _loadBoardGames();
     _loadProfileImage();
 
     // Listen to auth state changes
@@ -65,6 +69,23 @@ Future<void> _loadProfileImage() async {
         });
       }
     });
+  }
+
+  Future<void> _loadBoardGames() async {
+    try {
+      final games = await _boardRepo.fetchBoardGames();
+      if (mounted) {
+        setState(() {
+          _boardGames = games.take(10).toList();
+          _isLoadingBoardGames = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading board games: $e');
+      if (mounted) {
+        setState(() => _isLoadingBoardGames = false);
+      }
+    }
   }
 
   Future<void> _loadEvents() async {
@@ -100,6 +121,11 @@ Future<void> _loadProfileImage() async {
               children: [
                 _buildHeroSection(context, isDark),
                 const SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: _buildBoardGamesCarousel(context, isDark),
+                ),
+                const SizedBox(height: 16),
                 _buildUpcomingEvents(context, isDark),
                 const SizedBox(height: 32),
                 _buildQuickActions(context, isDark),
@@ -177,16 +203,7 @@ Future<void> _loadProfileImage() async {
               _buildAuthButton(context),
             ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            'Connect with players and organize\nepic game nights near you',
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.9),
-              fontSize: 16,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -227,76 +244,197 @@ Future<void> _loadProfileImage() async {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          // Shortened subtitle for a cleaner header
+          Text(
+            'Organize game nights near you',
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.9),
+              fontSize: 16,
+              height: 1.3,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildAuthButton(BuildContext context) {
-  if (_currentUser != null) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => widget.presenter.goToProfile(context),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.3),
-              width: 1,
+  Widget _buildBoardGamesCarousel(BuildContext context, bool isDark) {
+    if (_isLoadingBoardGames) {
+      return SizedBox(
+        height: 120,
+        child: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Theme.of(context).colorScheme.primary,
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: _profileImageUrl != null
-                    ? (_profileImageUrl!.startsWith('http')
-                        ? NetworkImage(_profileImageUrl!)
-                        : AssetImage(_profileImageUrl!) as ImageProvider)
-                    : const AssetImage('assets/images/default_avatar.png'),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_drop_down,
-                color: Colors.white,
-                size: 20,
-              ),
-            ],
+        ),
+      );
+    }
+
+    if (_boardGames.isEmpty) {
+      return SizedBox(
+        height: 120,
+        child: Center(
+          child: Text(
+            'No featured games',
+            style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
           ),
         ),
-      ),
-    );
-  } else {
-    return ElevatedButton(
-      onPressed: () => widget.presenter.goToAuthentication(context),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF9D6FDD),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.login, size: 18),
-          SizedBox(width: 6),
-          Text(
-            'Sign In',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-        ],
+      );
+    }
+
+    return SizedBox(
+      height: 120,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: _boardGames.length,
+        itemBuilder: (context, index) {
+          final game = _boardGames[index];
+          return Padding(
+            padding: EdgeInsets.only(
+              right: index < _boardGames.length - 1 ? 12 : 0,
+            ),
+            child: Container(
+              width: 220,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (game.imageUrl != null && game.imageUrl!.isNotEmpty)
+                      Image.network(
+                        game.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (c, e, s) => Container(
+                          color: Theme.of(context).colorScheme.primary,
+                          child: const Icon(
+                            Icons.casino,
+                            size: 40,
+                            color: Colors.white,
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        color: Theme.of(context).colorScheme.primary,
+                        child: const Icon(
+                          Icons.casino,
+                          size: 40,
+                          color: Colors.white,
+                        ),
+                      ),
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          game.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
-}
+
+  Widget _buildAuthButton(BuildContext context) {
+    if (_currentUser != null) {
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => widget.presenter.goToProfile(context),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundImage: _profileImageUrl != null
+                      ? (_profileImageUrl!.startsWith('http')
+                            ? NetworkImage(_profileImageUrl!)
+                            : AssetImage(_profileImageUrl!) as ImageProvider)
+                      : const AssetImage('assets/images/default_avatar.png'),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.arrow_drop_down,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else {
+      return ElevatedButton(
+        onPressed: () => widget.presenter.goToAuthentication(context),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF9D6FDD),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.login, size: 18),
+            SizedBox(width: 6),
+            Text(
+              'Sign In',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      );
+    }
+  }
 
   Widget _buildUpcomingEvents(BuildContext context, bool isDark) {
     return Column(

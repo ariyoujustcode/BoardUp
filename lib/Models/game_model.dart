@@ -65,24 +65,57 @@ class Game {
     genre: json['genre'] ?? '',
     imageUrl: json['imageUrl'] ?? '',
     difficulty: json['difficulty'] ?? '',
-    minPlayers: json['minPlayers'] ?? 1,
-    maxPlayers: json['maxPlayers'] ?? 4,
-    playTime: json['playTime'] ?? 30,
-    rating: (json['rating'] ?? 0).toDouble(),
+    minPlayers: _parseInt(json['minPlayers'], 1),
+    maxPlayers: _parseInt(json['maxPlayers'], 4),
+    playTime: _parseInt(json['playTime'], 30),
+    rating: _parseDouble(json['rating']),
   );
 
   factory Game.fromFirestore(Map<String, dynamic> data, String id) {
     return Game(
       id: id,
-      title: data['title'] ?? '',
+
+      // Firestore uses "name" instead of "title"
+      title: data['title'] ?? data['name'] ?? '',
+
+      // Firestore field names
       genre: data['genre'] ?? '',
       imageUrl: data['imageUrl'] ?? '',
-      difficulty: data['difficulty'] ?? '',
-      minPlayers: data['minPlayers'] ?? 0,
-      maxPlayers: data['maxPlayers'] ?? 0,
-      playTime: data['playTime'] ?? 0,
-      rating: (data['rating'] ?? 0.0).toDouble(),
+
+      // "complexity" instead of "difficulty"
+      difficulty: data['difficulty'] ?? data['complexity'] ?? '',
+
+      // Firestore stores only "playerCount"
+      minPlayers: Game._parseInt(data['minPlayers'] ?? data['playerCount'], 1),
+      maxPlayers: Game._parseInt(data['maxPlayers'] ?? data['playerCount'], 1),
+
+      // Firestore uses lowercase "playtime"
+      playTime: Game._parseInt(data['playTime'] ?? data['playtime'], 0),
+
+      rating: Game._parseDouble(data['rating']),
     );
+  }
+
+  static double _parseDouble(dynamic v) {
+    if (v == null) return 0.0;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v) ?? 0.0;
+    return 0.0;
+  }
+
+  static int _parseInt(dynamic v, [int fallback = 0]) {
+    if (v == null) return fallback;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) {
+      final i = int.tryParse(v);
+      if (i != null) return i;
+      final d = double.tryParse(v);
+      if (d != null) return d.toInt();
+      return fallback;
+    }
+    return fallback;
   }
 }
 
