@@ -770,7 +770,7 @@ class SearchBarViewModel {
           continue;
         }
       }
-      if (eventsTitleCheck == true) {
+      else if (eventsTitleCheck == true) {
         dataHolder.findRatingOfReletivity(SearchName, false, true);
         if (SearchName == '') {
           SortedEventList.add(dataHolder);
