@@ -38,6 +38,7 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _experienceLevelController;
   late TextEditingController _maxAttendeesController;
   late TextEditingController _genreController;
+  late TextEditingController _playtimeController;
 
   DateTime? _selectedDateTime;
   bool _instructional = false;
@@ -62,6 +63,7 @@ class _EditEventViewState extends State<EditEventView> {
     _experienceLevelController = TextEditingController();
     _maxAttendeesController = TextEditingController();
     _genreController = TextEditingController();
+    _playtimeController = TextEditingController();
 
     _loadGamesFromFirestore();
 
@@ -85,6 +87,7 @@ class _EditEventViewState extends State<EditEventView> {
         _genreController.text = _selectedGame!.genre; 
         final difficulty = _convertComplexityToDifficulty(_selectedGame!.complexity);
         _skillLevelController.text = difficulty.toString();
+        _playtimeController.text = _selectedGame!.playtime;
       }
     });
   }
@@ -130,6 +133,7 @@ class _EditEventViewState extends State<EditEventView> {
     _locationNameController.text = event.locationName;
     _skillLevelController.text = event.skillLevel;
     _experienceLevelController.text = event.experienceLevel;
+    _playtimeController.text = event.playtime;
     _maxAttendeesController.text = event.maxAttendees.toString();
 
     _dateTimeController.text =
@@ -148,6 +152,7 @@ class _EditEventViewState extends State<EditEventView> {
     _experienceLevelController.dispose();
     _maxAttendeesController.dispose();
     _genreController.dispose();
+    _playtimeController.dispose();
     super.dispose();
   }
 
@@ -244,6 +249,7 @@ class _EditEventViewState extends State<EditEventView> {
         experienceLevel: _experienceLevelController.text,
         game: _selectedGame?.name ?? "",
         gameGenre: _genreController.text,
+        playtime: _playtimeController.text,
         rsvps: widget.existingEvent?.rsvps ?? [userId],
         maxAttendees: int.parse(_maxAttendeesController.text),
       );
@@ -335,6 +341,7 @@ class _EditEventViewState extends State<EditEventView> {
                           if (game != null) {
                             final difficulty = _convertComplexityToDifficulty(game.complexity);
                             _skillLevelController.text = difficulty.toString();
+                            _playtimeController.text = game.playtime;
                           }
                         });
                       },
@@ -354,6 +361,13 @@ class _EditEventViewState extends State<EditEventView> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(
                     labelText: 'Game Difficulty (1-10)'),
+              ),
+              TextFormField(
+                controller: _playtimeController,
+                decoration: const InputDecoration(
+                  labelText: 'Playtime (Auto-filled)',
+                ),
+                readOnly: true,
               ),
               TextFormField(
                 controller: _experienceLevelController,
