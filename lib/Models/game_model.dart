@@ -6,10 +6,19 @@ class Game {
   final String? genre;
   final String? imageUrl;
   final String? difficulty;
-  final int minPlayers;
-  final int maxPlayers;
+  final int? minPlayers;
+  final int? maxPlayers;
   final int playTime;
-  final double? rating;
+  final String? rating;
+
+  // General 'boardGames' collection
+  final String? age;
+  final String? complexity;
+  final String?
+  playtime; // different from playTime above for 'favoriteGames' collection
+  final String? description;
+  final String? name;
+  final String? playerCount;
 
   Game({
     required this.id,
@@ -21,6 +30,12 @@ class Game {
     required this.maxPlayers,
     required this.playTime,
     required this.rating,
+    required this.age,
+    required this.complexity,
+    required this.playtime,
+    required this.description,
+    required this.name,
+    required this.playerCount,
   });
 
   Game copyWith({
@@ -32,7 +47,16 @@ class Game {
     int? minPlayers,
     int? maxPlayers,
     int? playTime,
-    double? rating,
+    String? rating,
+
+    // General 'boardGames' collection
+    final String? age,
+    final String? complexity,
+    final String?
+    playtime, // different from playTime above for 'favoriteGames' collection
+    final String? description,
+    final String? name,
+    final String? playerCount,
   }) {
     return Game(
       id: id ?? this.id,
@@ -44,6 +68,12 @@ class Game {
       maxPlayers: maxPlayers ?? this.maxPlayers,
       playTime: playTime ?? this.playTime,
       rating: rating ?? this.rating,
+      age: age ?? this.age,
+      complexity: complexity ?? this.complexity,
+      playtime: playtime ?? this.playtime,
+      description: description ?? this.description,
+      name: name ?? this.name,
+      playerCount: playerCount ?? this.playerCount,
     );
   }
 
@@ -57,6 +87,12 @@ class Game {
     'maxPlayers': maxPlayers,
     'playTime': playTime,
     'rating': rating,
+    'age': age,
+    'complexity': complexity,
+    'playtime': playtime,
+    'description': description,
+    'name': name,
+    'playerCount': playerCount,
   };
 
   factory Game.fromJson(Map<String, dynamic> json) => Game(
@@ -68,49 +104,33 @@ class Game {
     minPlayers: _parseInt(json['minPlayers'], 1),
     maxPlayers: _parseInt(json['maxPlayers'], 4),
     playTime: _parseInt(json['playTime'], 30),
-    rating: _parseDouble(json['rating']),
+    rating: json['rating'] ?? '',
+    age: json['age'] ?? '',
+    complexity: json['complexity'] ?? '',
+    playtime: json['playtime'] ?? '',
+    description: json['description'] ?? '',
+    name: json['name'] ?? '',
+    playerCount: json['playerCount'] ?? '',
   );
 
   factory Game.fromFirestore(Map<String, dynamic> data, String id) {
     return Game(
       id: id,
-
-      // Firestore uses "name" instead of "title"
-      title: data['title'] ?? data['name'] ?? '',
-
-      // Firestore field names
+      title: data['title'] ?? '',
       genre: data['genre'] ?? '',
-      // Accept multiple possible image field names and coerce to String
-      imageUrl: (() {
-        final raw =
-            data['imageUrl'] ??
-            data['image'] ??
-            data['image_url'] ??
-            data['photo'];
-        if (raw == null) return null;
-        return raw is String ? raw : raw.toString();
-      })(),
-
-      // "complexity" instead of "difficulty"
-      difficulty: data['difficulty'] ?? data['complexity'] ?? '',
-
-      // Firestore stores only "playerCount"
-      minPlayers: Game._parseInt(data['minPlayers'] ?? data['playerCount'], 1),
-      maxPlayers: Game._parseInt(data['maxPlayers'] ?? data['playerCount'], 1),
-
-      // Firestore uses lowercase "playtime"
-      playTime: Game._parseInt(data['playTime'] ?? data['playtime'], 0),
-
-      rating: Game._parseDouble(data['rating']),
+      imageUrl: data['imageUrl'] ?? '',
+      difficulty: data['difficulty'] ?? '',
+      minPlayers: data['minPlayers'] ?? '',
+      maxPlayers: data['maxPlayers'] ?? '',
+      playTime: data['playTime'] ?? '',
+      rating: data['rating'] ?? '',
+      age: data['age'] ?? '',
+      complexity: data['complexity'] ?? '',
+      playtime: data['playtime'] ?? '',
+      description: data['description'] ?? '',
+      name: data['name'] ?? '',
+      playerCount: data['playerCount'] ?? '',
     );
-  }
-
-  static double _parseDouble(dynamic v) {
-    if (v == null) return 0.0;
-    if (v is double) return v;
-    if (v is int) return v.toDouble();
-    if (v is String) return double.tryParse(v) ?? 0.0;
-    return 0.0;
   }
 
   static int _parseInt(dynamic v, [int fallback = 0]) {
@@ -131,16 +151,22 @@ class Game {
 extension GameFirestore on Game {
   // Convert Game to Firestore map
   Map<String, dynamic> toFirestore() {
-    return {
+    final map = <String, dynamic>{
       'title': title,
       'genre': genre,
       'imageUrl': imageUrl,
       'minPlayers': minPlayers,
       'maxPlayers': maxPlayers,
-      'playTime': playTime,
+      'playtime': playTime,
       'rating': rating,
       'difficulty': difficulty,
       'addedAt': FieldValue.serverTimestamp(),
+      'age': age,
+      'complexity': complexity,
+      'description': description,
+      'name': name,
+      'playerCount': playerCount,
     };
+    return map;
   }
 }

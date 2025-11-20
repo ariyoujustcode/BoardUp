@@ -1,6 +1,7 @@
 import 'package:commit_crew_project/Models/user_profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../Presenters/home_page_presenter.dart';
 import '../Models/event_model.dart';
 import '../events_repository.dart';
@@ -69,6 +70,20 @@ class _HomePageViewState extends State<HomePageView> {
         });
       }
     });
+  }
+
+  Future<String?> _resolveImageUrlIfNeeded(String? raw) async {
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.startsWith('http')) return raw;
+    try {
+      final storage = FirebaseStorage.instance;
+      if (raw.startsWith('gs://'))
+        return await storage.refFromURL(raw).getDownloadURL();
+      return await storage.ref(raw).getDownloadURL();
+    } catch (e) {
+      debugPrint('Could not resolve storage image path: $e');
+      return null;
+    }
   }
 
   Future<void> _loadBoardGames() async {
@@ -422,47 +437,149 @@ class _HomePageViewState extends State<HomePageView> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      if (game.imageUrl != null && game.imageUrl!.isNotEmpty)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            game.imageUrl!,
-                            height: 180,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      else
-                        Container(
-                          height: 180,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Icons.casino,
-                              size: 48,
-                              color: Colors.white,
-                            ),
+                      // Image / hero (resolve Firebase Storage paths if needed)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: FutureBuilder<String?>(
+                            future: _resolveImageUrlIfNeeded(game.imageUrl),
+                            builder: (context, snap) {
+                              if (snap.connectionState ==
+                                  ConnectionState.waiting) {
+                                return Center(
+                                  child: CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation(
+                                      Theme.of(context).colorScheme.primary,
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              final resolved = snap.data ?? game.imageUrl;
+                              if (resolved != null &&
+                                  resolved.isNotEmpty &&
+                                  resolved.startsWith('http')) {
+                                return Image.network(
+                                  resolved,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) => Container(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    child: const Center(
+                                      child: Icon(
+                                        Icons.casino,
+                                        size: 48,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              return Container(
+                                color: Theme.of(context).colorScheme.primary,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.casino,
+                                    size: 48,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
+                      ),
                       const SizedBox(height: 12),
-                      Text('Genre: ${game.genre ?? 'Unknown'}'),
-                      const SizedBox(height: 8),
-                      Text('Difficulty: ${game.difficulty ?? 'Unknown'}'),
-                      const SizedBox(height: 8),
-                      Text('Players: ${game.minPlayers}-${game.maxPlayers}'),
-                      const SizedBox(height: 8),
-                      Text('Playtime: ${game.playTime} mins'),
-                      const SizedBox(height: 8),
-                      Row(
+
+                      // Info chips
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          const Icon(Icons.star, color: Colors.amber),
-                          const SizedBox(width: 6),
-                          Text('${(game.rating ?? 0.0).toStringAsFixed(1)}'),
+                          if ((game.genre ?? '').isNotEmpty)
+                            Chip(label: Text(game.genre!)),
+                          if ((game.difficulty ?? '').isNotEmpty)
+                            Chip(label: Text(game.difficulty!)),
+                          if (game.age != null)
+                            Chip(label: Text('Age ${game.age}')),
+                          Chip(
+                            label: Text(
+                              'Players ${game.minPlayers}-${game.maxPlayers}',
+                            ),
+                          ),
+                          Chip(label: Text('Playtime ${game.playTime} mins')),
+                          Chip(
+                            avatar: const Icon(
+                              Icons.star,
+                              size: 18,
+                              color: Colors.amber,
+                            ),
+                            label: Text(
+                              (game.rating ?? 0.0).toStringAsFixed(1),
+                            ),
+                          ),
                         ],
                       ),
+
+                      const SizedBox(height: 16),
+
+                      // More detailed list
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if ((game.genre ?? '').isNotEmpty) ...[
+                            const Text(
+                              'Genre',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(game.genre!),
+                            const SizedBox(height: 12),
+                          ],
+                          if ((game.difficulty ?? '').isNotEmpty) ...[
+                            const Text(
+                              'Difficulty',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(game.difficulty!),
+                            const SizedBox(height: 12),
+                          ],
+                          const Text(
+                            'Players',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('${game.minPlayers}-${game.maxPlayers}'),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Playtime',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('${game.playTime} mins'),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Rating',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.star,
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text((game.rating ?? 0.0).toStringAsFixed(1)),
+                            ],
+                          ),
+                        ],
+                      ),
+
                       const SizedBox(height: 24),
                     ],
                   ),
