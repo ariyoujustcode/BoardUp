@@ -40,15 +40,15 @@ class EventsDataHolder {
     int numOfLettersCorrelatingDate = 0;
     if (searchedName == '' || title.isEmpty && date.isEmpty) {
       rating = 0;
-    } else if (title.isNotEmpty && date.isNotEmpty){
+    } else if (title.isNotEmpty && date.isNotEmpty) {
       for (int i = 0; i < searchedName.length; i++) {
-        if (i < title.length ) {
-          if (title[i] == searchedName[i] && titleCheck) {
+        if (i < title.length) {
+          if (title[i].toLowerCase() == searchedName[i].toLowerCase() && titleCheck) {
             numOfLettersCorrelatingTitle++;
           }
         }
-        if(i < date.length){
-          if (date[i] == searchedName[i] && dateCheck) {
+        if (i < date.length) {
+          if (date[i].toLowerCase() == searchedName[i].toLowerCase() && dateCheck) {
             numOfLettersCorrelatingDate++;
           }
         }
@@ -58,11 +58,10 @@ class EventsDataHolder {
       } else {
         rating = numOfLettersCorrelatingTitle / title.length;
       }
-    } 
-    else if (title.isEmpty) {
+    } else if (title.isEmpty) {
       for (int i = 0; i < searchedName.length; i++) {
         if (i < date.length && (dateCheck)) {
-          if (date[i] == searchedName[i]) {
+          if (date[i].toLowerCase() == searchedName[i].toLowerCase()) {
             numOfLettersCorrelatingDate++;
           }
         }
@@ -71,13 +70,13 @@ class EventsDataHolder {
     } else if (date.isEmpty) {
       for (int i = 0; i < searchedName.length; i++) {
         if (i < title.length && (titleCheck)) {
-          if (title[i] == searchedName[i]) {
+          if (title[i].toLowerCase() == searchedName[i].toLowerCase()) {
             numOfLettersCorrelatingDate++;
           }
         }
       }
       rating = numOfLettersCorrelatingTitle / title.length;
-    } 
+    }
   }
 
   //getters
@@ -137,7 +136,7 @@ class GamesDataHolder {
     int numOfLettersCorrelating = 0;
     for (int i = 0; i < searchedName.length; i++) {
       if (i < name.length) {
-        if (name[i] == searchedName[i]) {
+        if (name[i].toLowerCase() == searchedName[i].toLowerCase()) {
           numOfLettersCorrelating++;
         }
       }
@@ -177,13 +176,12 @@ class userDataHolder {
     } else {
       for (int i = 0; i < searchedName.length; i++) {
         if (i < name.length) {
-          if (name[i] == searchedName[i]) {
+          if (name[i].toLowerCase() == searchedName[i].toLowerCase()) {
             numOfLettersCorrelating++;
           }
         }
       }
       rating = numOfLettersCorrelating / name.length;
-      
     }
   }
 
@@ -299,13 +297,80 @@ class SearchBarViewModel {
   // methods for sorting through based on the searched name.
 
   void sortGamesData(SearchName) {
+    bool rating1Changed = false;
+    bool rating2Changed = false;
+    bool rating3Changed = false;
+    int counter = 0;
+    late GamesDataHolder rating1 = new GamesDataHolder(description: '', name: '');
+    late GamesDataHolder rating2 = new GamesDataHolder(description: '', name: '');
+    late GamesDataHolder rating3 = new GamesDataHolder(description: '', name: '');
+
+    rating1.findRatingOfReletivity(SearchName);
+    rating2.findRatingOfReletivity(SearchName);
+    rating3.findRatingOfReletivity(SearchName);
     for (GamesDataHolder dataHolder in gamesList) {
+      dataHolder.findRatingOfReletivity(SearchName);
+      if (((gamesCheck == false &&
+                  eventsDateCheck == false &&
+                  eventsTitleCheck == false &&
+                  userNameCheck == false) ||
+              (gamesCheck == true &&
+                  eventsDateCheck == true &&
+                  eventsTitleCheck == true &&
+                  userNameCheck == true) || gamesCheck == true) &&
+          (counter == 0 || counter == 1 || counter == 2) &&
+          SearchName.isNotEmpty) {
+        switch (counter) {
+          case 0:
+            rating1 = dataHolder;
+            counter++;
+            rating1Changed = true;
+            break;
+
+          case 1:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else {
+              rating2 = dataHolder;
+            }
+            rating2Changed = true;
+            counter++;
+            break;
+
+          case 2:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating3 = rating2;
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else if (dataHolder.getRating() > rating2.getRating()) {
+              rating3 = rating2;
+              rating2 = dataHolder;
+            } else {
+              rating3 = dataHolder;
+            }
+            rating3Changed = true;
+            counter++;
+            break;
+
+          default:
+            //do nothing here
+            break;
+        }
+        continue;
+      }
       if (gamesCheck == true) {
         if (SearchName == '') {
           sortedGamesList.add(dataHolder);
-        } else if (dataHolder.getName().toLowerCase() ==
-            SearchName.toLowerCase()) {
-          sortedGamesList.add(dataHolder);
+        } else if (dataHolder.getRating() > rating1.getRating()) {
+          rating3 = rating2;
+          rating2 = rating1;
+          rating1 = dataHolder;
+        } else if (dataHolder.getRating() > rating2.getRating()) {
+          rating3 = rating2;
+          rating2 = dataHolder;
+        } else if (dataHolder.getRating() > rating3.getRating()) {
+          rating3 = dataHolder;
         } else {
           continue;
         }
@@ -319,14 +384,31 @@ class SearchBarViewModel {
               userNameCheck == true) {
         if (SearchName == '') {
           sortedGamesList.add(dataHolder);
-        } else if (dataHolder.getName().toLowerCase() ==
-            SearchName.toLowerCase()) {
-          sortedGamesList.add(dataHolder);
+        } else if (dataHolder.getRating() > rating1.getRating()) {
+          rating3 = rating2;
+          rating2 = rating1;
+          rating1 = dataHolder;
+        } else if (dataHolder.getRating() > rating2.getRating()) {
+          rating3 = rating2;
+          rating2 = dataHolder;
+        } else if (dataHolder.getRating() > rating3.getRating()) {
+          rating3 = dataHolder;
         } else {
           continue;
         }
       } else {
         continue;
+      }
+    }
+    if (SearchName != '') {
+      if (rating1Changed) {
+        sortedGamesList.add(rating1);
+      }
+      if (rating2Changed) {
+        sortedGamesList.add(rating2);
+      }
+      if (rating3Changed) {
+        sortedGamesList.add(rating3);
       }
     }
   }
@@ -335,7 +417,7 @@ class SearchBarViewModel {
     bool rating1Changed = false;
     bool rating2Changed = false;
     bool rating3Changed = false;
-
+    int counter = 0;
     late userDataHolder rating1 = new userDataHolder(
       name: '',
       profileImagePath: '',
@@ -351,9 +433,57 @@ class SearchBarViewModel {
     rating1.findRatingOfReletivity(SearchName);
     rating2.findRatingOfReletivity(SearchName);
     rating3.findRatingOfReletivity(SearchName);
-    print('${rating1.rating} ${rating2.rating} ${rating3.rating}');
     for (userDataHolder dataHolder in userList) {
       dataHolder.findRatingOfReletivity(SearchName);
+      if (((gamesCheck == false &&
+                  eventsDateCheck == false &&
+                  eventsTitleCheck == false &&
+                  userNameCheck == false) ||
+              (gamesCheck == true &&
+                  eventsDateCheck == true &&
+                  eventsTitleCheck == true &&
+                  userNameCheck == true)|| userNameCheck == true) &&
+          (counter == 0 || counter == 1 || counter == 2) &&
+          SearchName.isNotEmpty) {
+        switch (counter) {
+          case 0:
+            rating1 = dataHolder;
+            counter++;
+            rating1Changed = true;
+            break;
+
+          case 1:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else {
+              rating2 = dataHolder;
+            }
+            rating2Changed = true;
+            counter++;
+            break;
+
+          case 2:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating3 = rating2;
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else if (dataHolder.getRating() > rating2.getRating()) {
+              rating3 = rating2;
+              rating2 = dataHolder;
+            } else {
+              rating3 = dataHolder;
+            }
+            rating3Changed = true;
+            counter++;
+            break;
+
+          default:
+            //do nothing here
+            break;
+        }
+        continue;
+      }
       if (userNameCheck == true) {
         if (SearchName == '') {
           sortedUserList.add(dataHolder);
@@ -361,14 +491,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
@@ -386,14 +513,11 @@ class SearchBarViewModel {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
-          rating1Changed = true;
         } else if (dataHolder.getRating() > rating2.getRating()) {
           rating3 = rating2;
           rating2 = dataHolder;
-          rating2Changed = true;
         } else if (dataHolder.getRating() > rating3.getRating()) {
           rating3 = dataHolder;
-          rating3Changed = true;
         } else {
           continue;
         }
@@ -413,9 +537,10 @@ class SearchBarViewModel {
       }
     }
   }
+
   //sorts the Events data
   void sortEventsData(SearchName) {
-    int counter = 0; 
+    int counter = 0;
     bool rating1Changed = false;
     bool rating2Changed = false;
     bool rating3Changed = false;
@@ -450,164 +575,144 @@ class SearchBarViewModel {
       time: '',
       title: '',
     );
-    //change this stuff to start with an i++ type of thing so it can add the first three items to the ratings; 
+    //change this stuff to start with an i++ type of thing so it can add the first three items to the ratings;
     rating1.findRatingOfReletivity(SearchName, true, true);
     rating2.findRatingOfReletivity(SearchName, true, true);
     rating3.findRatingOfReletivity(SearchName, true, true);
     //sorts through the firebase data and finds the best rated data to display to the user
     for (EventsDataHolder dataHolder in eventList) {
-      if(     (gamesCheck == false &&
-              eventsDateCheck == false &&
-              eventsTitleCheck == false &&
-              userNameCheck == false ||
+      if ((gamesCheck == false &&
+                  eventsDateCheck == false &&
+                  eventsTitleCheck == false &&
+                  userNameCheck == false ||
               gamesCheck == true &&
-              eventsDateCheck == true &&
-              eventsTitleCheck == true &&
-              userNameCheck == true || eventsDateCheck == true && eventsTitleCheck == true) && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty) {
-        dataHolder.findRatingOfReletivity(SearchName, true, true); 
-        switch(counter) {
-          case 0: 
-
-          rating1 = dataHolder; 
-          counter++; 
-          rating1Changed = true; 
-          break; 
-
-          case 1: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating2 = rating1; 
-            rating1 = dataHolder; 
-          }
-          else {
-            rating2 = dataHolder; 
-          }
-          rating2Changed = true; 
-          counter++; 
-          break; 
-
-          case 2: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating3 = rating2; 
-            rating2 = rating1; 
+                  eventsDateCheck == true &&
+                  eventsTitleCheck == true &&
+                  userNameCheck == true ||
+              eventsDateCheck == true && eventsTitleCheck == true) &&
+          (counter == 1 || counter == 2 || counter == 0) &&
+          SearchName.isNotEmpty) {
+        dataHolder.findRatingOfReletivity(SearchName, true, true);
+        switch (counter) {
+          case 0:
             rating1 = dataHolder;
-          }
-          else if(dataHolder.getRating() > rating2.getRating()) {
-            rating3 = rating2; 
-            rating2 = dataHolder; 
+            counter++;
+            rating1Changed = true;
+            break;
 
-          }
-          else{
-            rating3 = dataHolder; 
-          }
-          rating3Changed = true; 
-          counter++; 
-          break; 
+          case 1:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else {
+              rating2 = dataHolder;
+            }
+            rating2Changed = true;
+            counter++;
+            break;
 
-          default: 
-          //do nothing here
-          break; 
+          case 2:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating3 = rating2;
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else if (dataHolder.getRating() > rating2.getRating()) {
+              rating3 = rating2;
+              rating2 = dataHolder;
+            } else {
+              rating3 = dataHolder;
+            }
+            rating3Changed = true;
+            counter++;
+            break;
 
+          default:
+            //do nothing here
+            break;
         }
-        continue;  
-      }
-      else if(eventsDateCheck == true && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty) {
+        continue;
+      } else if (eventsDateCheck == true &&
+          (counter == 1 || counter == 2 || counter == 0) &&
+          SearchName.isNotEmpty) {
         dataHolder.findRatingOfReletivity(SearchName, true, false);
-        switch(counter) {
-          case 0: 
-
-          rating1 = dataHolder; 
-          rating1Changed = true;
-          counter++; 
-          break; 
-
-          case 1: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating2 = rating1; 
-            rating1 = dataHolder; 
-            
-          }
-          else {
-            rating2 = dataHolder; 
-          }
-          counter++; 
-          rating2Changed = true; 
-          break; 
-
-          case 2: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating3 = rating2; 
-            rating2 = rating1; 
+        switch (counter) {
+          case 0:
             rating1 = dataHolder;
-          }
-          else if(dataHolder.getRating() > rating2.getRating()) {
-            rating3 = rating2; 
-            rating2 = dataHolder; 
+            rating1Changed = true;
+            counter++;
+            break;
 
-          }
-          else{
-            rating3 = dataHolder; 
-          }
-          counter++; 
-          rating3Changed = true; 
-          break; 
+          case 1:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else {
+              rating2 = dataHolder;
+            }
+            counter++;
+            rating2Changed = true;
+            break;
 
-          default: 
-          break;
+          case 2:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating3 = rating2;
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else if (dataHolder.getRating() > rating2.getRating()) {
+              rating3 = rating2;
+              rating2 = dataHolder;
+            } else {
+              rating3 = dataHolder;
+            }
+            counter++;
+            rating3Changed = true;
+            break;
 
+          default:
+            break;
         }
-        continue;  
-      }
-      else if(eventsTitleCheck == true && (counter == 1 || counter == 2 || counter == 0) && SearchName.isNotEmpty){ 
+        continue;
+      } else if (eventsTitleCheck == true &&
+          (counter == 1 || counter == 2 || counter == 0) &&
+          SearchName.isNotEmpty) {
         dataHolder.findRatingOfReletivity(SearchName, false, true);
-        switch(counter) {
-          case 0: 
-
-          rating1 = dataHolder; 
-          rating1Changed = true; 
-          counter++; 
-          break; 
-
-          case 1: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating2 = rating1; 
-            rating1 = dataHolder; 
-          }
-          else {
-            rating2 = dataHolder; 
-          }
-          counter++; 
-          rating2Changed = true; 
-          break; 
-
-          case 2: 
-
-          if(dataHolder.getRating() > rating1.getRating()) {
-            rating3 = rating2; 
-            rating2 = rating1; 
+        switch (counter) {
+          case 0:
             rating1 = dataHolder;
-          }
-          else if(dataHolder.getRating() > rating2.getRating()) {
-            rating3 = rating2; 
-            rating2 = dataHolder; 
+            rating1Changed = true;
+            counter++;
+            break;
 
-          }
-          else{
-            rating3 = dataHolder; 
-          }
-          counter++; 
-          rating3Changed = true; 
-          break;
+          case 1:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else {
+              rating2 = dataHolder;
+            }
+            counter++;
+            rating2Changed = true;
+            break;
 
-          default: 
-          break;  
+          case 2:
+            if (dataHolder.getRating() > rating1.getRating()) {
+              rating3 = rating2;
+              rating2 = rating1;
+              rating1 = dataHolder;
+            } else if (dataHolder.getRating() > rating2.getRating()) {
+              rating3 = rating2;
+              rating2 = dataHolder;
+            } else {
+              rating3 = dataHolder;
+            }
+            counter++;
+            rating3Changed = true;
+            break;
 
+          default:
+            break;
         }
-        continue;  
+        continue;
       }
       if (gamesCheck == false &&
               eventsDateCheck == false &&
@@ -666,11 +771,10 @@ class SearchBarViewModel {
         }
       }
       if (eventsTitleCheck == true) {
-        dataHolder.findRatingOfReletivity(SearchName, false, true); 
+        dataHolder.findRatingOfReletivity(SearchName, false, true);
         if (SearchName == '') {
           SortedEventList.add(dataHolder);
-        }
-        else if (dataHolder.getRating() > rating1.getRating()) {
+        } else if (dataHolder.getRating() > rating1.getRating()) {
           rating3 = rating2;
           rating2 = rating1;
           rating1 = dataHolder;
