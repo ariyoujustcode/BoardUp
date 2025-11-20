@@ -96,7 +96,7 @@ class _MyAppState extends State<MyApp> {
               userProfile: profile,
               onUpdate: () {},
               repository: FirebaseProfilePageRepository(),
-            ),
+            ), title: '',
           );
         },
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
