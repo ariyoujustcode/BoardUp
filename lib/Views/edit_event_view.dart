@@ -1,3 +1,4 @@
+import 'package:commit_crew_project/board_games_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -6,10 +7,13 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import '../Views/map_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../Models/board_game_model.dart';
 
-class EditEventView extends StatefulWidget { 
+//TODO: Bernie Sanders button + 4 random sound bytes
+
+class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
-  final Event? existingEvent;  
+  final Event? existingEvent;
 
   const EditEventView({
     super.key,
@@ -33,26 +37,16 @@ class _EditEventViewState extends State<EditEventView> {
   late TextEditingController _skillLevelController;
   late TextEditingController _experienceLevelController;
   late TextEditingController _maxAttendeesController;
+  late TextEditingController _genreController;
 
   DateTime? _selectedDateTime;
-  String? _selectedGame;
-  String? _selectedGenre;
   bool _instructional = false;
   List<String> _rsvps = [];
 
-  //Replace from Firebase or API if added
-  final List<String> _games = [
-    "7 Wonders", "Axis and Allies 1942", "Carcassonne", "Catan",
-    "Dominion", "King of Tokyo", "Monopoly", "Splendor",
-    "Ticket to Ride", "Twilight Imperium",
-  ];
-
-  final List<String> _genres = [
-    "Abstract", "Adventure", "Area Control", "Card Game", "Cooperative",
-    "Deck-Building", "Dice Game", "Economic", "Engine-Building", "Family",
-    "Legacy", "Party", "Puzzle", "Social Deduction", "Strategy", "Thematic",
-    "Tile Placement", "Trivia", "War", "Worker Placement",
-  ];
+  final FirebaseBoardGamesRepository _gamesRepo = FirebaseBoardGamesRepository();
+  List<BoardGame> _availableGames = [];
+  BoardGame? _selectedGame;
+  bool _loadingGames = true;
 
   @override
   void initState() {
@@ -67,47 +61,79 @@ class _EditEventViewState extends State<EditEventView> {
     _skillLevelController = TextEditingController();
     _experienceLevelController = TextEditingController();
     _maxAttendeesController = TextEditingController();
+    _genreController = TextEditingController();
 
-    if (widget.existingEvent != null) {
-      final event = widget.existingEvent!;
+    _loadGamesFromFirestore();
 
-      _selectedGame = event.game;
-      _selectedGenre = event.gameGenre;
-      _instructional = event.instructional;
-      _rsvps = List<String>.from(event.rsvps);
+    if (widget.existingEvent != null) _loadExistingEventData();
+  }
 
-      try {
-        DateTime datePart;
-        if (event.date.contains('-')) {
-          datePart = DateFormat('yyyy-MM-dd').parse(event.date);
-        } else {
-          datePart = DateFormat('MMM d, yyyy').parse(event.date);
-        }
+  Future<void> _loadGamesFromFirestore() async {
+    final games = await _gamesRepo.fetchBoardGames();
 
-        final parsedTime = _parseTimeOfDay(event.time);
-        _selectedDateTime = DateTime(
-          datePart.year,
-          datePart.month,
-          datePart.day,
-          parsedTime.hour,
-          parsedTime.minute,
+    setState(() {
+      _availableGames = games;
+      _loadingGames = false;
+
+      //Auto-select game when editing
+      if (widget.existingEvent != null) {
+        _selectedGame = _availableGames.firstWhere(
+          (g) => g.name == widget.existingEvent!.game,
+          orElse: () => _availableGames.first,
         );
-      } catch (_) {
-        _selectedDateTime = DateTime.now();
+
+        _genreController.text = _selectedGame!.genre; 
+        final difficulty = _convertComplexityToDifficulty(_selectedGame!.complexity);
+        _skillLevelController.text = difficulty.toString();
       }
+    });
+  }
 
-      _imageController.text = event.imageUrl;
-      _titleController.text = event.title;
-      _descriptionController.text = event.description;
-      _locationController.text = event.location;
-      _locationNameController.text = event.locationName;
-      _skillLevelController.text = event.skillLevel;
-      _experienceLevelController.text = event.experienceLevel;
-      _maxAttendeesController.text = widget.existingEvent!.maxAttendees.toString();
+  int _convertComplexityToDifficulty(String complexity) {
+    //Example input: "4.34 / 5"
+    final value = double.tryParse(
+        complexity.split('/').first.trim()) ?? 0.0;
 
-      _dateTimeController.text =
-          "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
+    //Convert 0–5 scale → 1–10 scale
+    final difficulty = (value * 2).clamp(1, 10);
+
+    return difficulty.round();
+  }
+
+  void _loadExistingEventData() {
+    final event = widget.existingEvent!;
+
+    _instructional = event.instructional;
+    _rsvps = List<String>.from(event.rsvps);
+
+    try {
+      DateTime datePart = event.date.contains('-')
+          ? DateFormat('yyyy-MM-dd').parse(event.date)
+          : DateFormat('MMM d, yyyy').parse(event.date);
+
+      final parsedTime = _parseTimeOfDay(event.time);
+      _selectedDateTime = DateTime(
+        datePart.year,
+        datePart.month,
+        datePart.day,
+        parsedTime.hour,
+        parsedTime.minute,
+      );
+    } catch (_) {
+      _selectedDateTime = DateTime.now();
     }
+
+    _imageController.text = event.imageUrl;
+    _titleController.text = event.title;
+    _descriptionController.text = event.description;
+    _locationController.text = event.location;
+    _locationNameController.text = event.locationName;
+    _skillLevelController.text = event.skillLevel;
+    _experienceLevelController.text = event.experienceLevel;
+    _maxAttendeesController.text = event.maxAttendees.toString();
+
+    _dateTimeController.text =
+        "${DateFormat('MMM d, yyyy').format(_selectedDateTime!)} • ${DateFormat('h:mm a').format(_selectedDateTime!)}";
   }
 
   @override
@@ -121,12 +147,13 @@ class _EditEventViewState extends State<EditEventView> {
     _skillLevelController.dispose();
     _experienceLevelController.dispose();
     _maxAttendeesController.dispose();
+    _genreController.dispose();
     super.dispose();
   }
 
   TimeOfDay _parseTimeOfDay(String timeString) {
     String cleaned = timeString.trim().toUpperCase();
-      cleaned = cleaned
+    cleaned = cleaned
         .replaceAll('.', '')
         .replaceAll('AM', ' AM')
         .replaceAll('PM', ' PM')
@@ -151,8 +178,7 @@ class _EditEventViewState extends State<EditEventView> {
 
   TimeOfDay? _tryParseTimeOfDay(String timeString) {
     try {
-      final format = DateFormat.jm();
-      final dt = format.parse(timeString);
+      final dt = DateFormat.jm().parse(timeString);
       return TimeOfDay.fromDateTime(dt);
     } catch (_) {
       return null;
@@ -195,7 +221,6 @@ class _EditEventViewState extends State<EditEventView> {
   }
 
   Future<void> _saveEvent() async {
-
     final userId = FirebaseAuth.instance.currentUser!.uid;
 
     if (_formKey.currentState!.validate()) {
@@ -206,7 +231,7 @@ class _EditEventViewState extends State<EditEventView> {
 
       final event = Event(
         id: widget.existingEvent?.id,
-        creatorId: widget.existingEvent?.creatorId ?? '',
+        creatorId: widget.existingEvent?.creatorId ?? userId,
         imageUrl: _imageController.text,
         title: _titleController.text,
         description: _descriptionController.text,
@@ -217,8 +242,8 @@ class _EditEventViewState extends State<EditEventView> {
         instructional: _instructional,
         skillLevel: _skillLevelController.text,
         experienceLevel: _experienceLevelController.text,
-        game: _selectedGame ?? "",
-        gameGenre: _selectedGenre ?? "",
+        game: _selectedGame?.name ?? "",
+        gameGenre: _genreController.text,
         rsvps: widget.existingEvent?.rsvps ?? [userId],
         maxAttendees: int.parse(_maxAttendeesController.text),
       );
@@ -235,15 +260,12 @@ class _EditEventViewState extends State<EditEventView> {
 
   DateTime _combineExistingDateTime(Event event) {
     try {
-      DateTime datePart;
-      if (event.date.contains('-')) {
-        datePart = DateFormat('yyyy-MM-dd').parse(event.date);
-      } else {
-        datePart = DateFormat('MMM d, yyyy').parse(event.date);
-      }
+      DateTime datePart = event.date.contains('-')
+          ? DateFormat('yyyy-MM-dd').parse(event.date)
+          : DateFormat('MMM d, yyyy').parse(event.date);
 
-      final timePart = _tryParseTimeOfDay(event.time) ??
-          TimeOfDay(hour: 12, minute: 0);
+      final timePart =
+          _tryParseTimeOfDay(event.time) ?? const TimeOfDay(hour: 12, minute: 0);
 
       return DateTime(
         datePart.year,
@@ -260,8 +282,7 @@ class _EditEventViewState extends State<EditEventView> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existingEvent != null;
-
-    return Scaffold( //TODO: Clean up UI
+    return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Event' : 'Create Event'),
       ),
@@ -285,47 +306,63 @@ class _EditEventViewState extends State<EditEventView> {
                 decoration: const InputDecoration(labelText: 'Description'),
                 maxLines: 2,
               ),
-              DropdownButtonFormField<String>( //TODO:Grab games from API and auto select Genre based on game
-                value: _selectedGame,
-                decoration: const InputDecoration(labelText: 'Select Game'),
-                items: _games.map((g) => DropdownMenuItem(value: g, child: Text(g),)).toList(),
-                onChanged: (value) => setState(() => _selectedGame = value),
-                validator: (value) =>
-                    value == null ? "Please select a game" : null,
-              ),
-              DropdownButtonFormField<String>(
-                value: _selectedGenre,
-                decoration: const InputDecoration(labelText: 'Select Game Genre'),
-                items: _genres.map((g) => DropdownMenuItem(value: g, child: Text(g),)).toList(),
-                onChanged: (value) => setState(() => _selectedGenre = value),
-                validator: (value) =>
-                    value == null ? "Please select a genre" : null,
-              ),
               SwitchListTile(
                 title: const Text("Is The Event Instructional?"),
                 value: _instructional,
                 onChanged: (value) {
-                  setState(() {
-                    _instructional = value;
-                  });
+                  setState(() => _instructional = value);
                 },
+              ),
+              //Board Game Dropdown
+              _loadingGames
+                  ? const Center(child: CircularProgressIndicator())
+                  : DropdownButtonFormField<BoardGame>(
+                      value: _selectedGame,
+                      decoration: const InputDecoration(labelText: 'Select Game'),
+                      items: _availableGames
+                          .map(
+                            (g) => DropdownMenuItem(
+                              value: g,
+                              child: Text(g.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (game) {
+                        setState(() {
+                          _selectedGame = game;
+                          _genreController.text = game?.genre ?? '';
+
+                          if (game != null) {
+                            final difficulty = _convertComplexityToDifficulty(game.complexity);
+                            _skillLevelController.text = difficulty.toString();
+                          }
+                        });
+                      },
+                      validator: (value) =>
+                          value == null ? "Please select a game" : null,
+                    ),
+              TextFormField(
+                controller: _genreController,
+                readOnly: true,
+                decoration: const InputDecoration(
+                  labelText: 'Game Genre (Auto-filled)',
+                ),
               ),
               TextFormField(
                 controller: _skillLevelController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration:
-                    const InputDecoration(labelText: 'Game Difficulty: (1-10)'),
+                decoration: const InputDecoration(
+                    labelText: 'Game Difficulty (1-10)'),
               ),
               TextFormField(
                 controller: _experienceLevelController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(
-                    labelText: 'Your Experience Level: (1-10)'),
+                    labelText: 'Your Experience Level (1-10)'),
               ),
-              //RSVP Counter (read-only)
-              if (widget.existingEvent != null)
+              if (isEditing)
                 Padding(
                   padding: const EdgeInsets.only(top: 12, bottom: 8),
                   child: Text(
@@ -336,7 +373,6 @@ class _EditEventViewState extends State<EditEventView> {
                     ),
                   ),
                 ),
-              //Max Attendees
               TextFormField(
                 controller: _maxAttendeesController,
                 keyboardType: TextInputType.number,
@@ -344,17 +380,17 @@ class _EditEventViewState extends State<EditEventView> {
                   labelText: 'Maximum Attendees',
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return "Enter a max attendee limit";
+                  if (value == null || value.isEmpty) {
+                    return "Enter a max attendee limit";
+                  }
                   final max = int.tryParse(value);
                   if (max == null) return "Enter a valid number";
-                  //ensure max is >= existing RSVP count
                   if (max < _rsvps.length) {
                     return "Cannot set max attendees below current RSVPs (${_rsvps.length})";
                   }
                   return null;
                 },
               ),
-              //Date Time Picker
               TextFormField(
                 controller: _dateTimeController,
                 decoration: const InputDecoration(
@@ -366,7 +402,6 @@ class _EditEventViewState extends State<EditEventView> {
                 validator: (value) =>
                     value!.isEmpty ? 'Select date & time' : null,
               ),
-              //Location Name
               TextFormField(
                 controller: _locationNameController,
                 decoration: const InputDecoration(
@@ -374,7 +409,6 @@ class _EditEventViewState extends State<EditEventView> {
                   suffixIcon: Icon(Icons.location_city),
                 ),
               ),
-              //Map Picker
               TextFormField(
                 controller: _locationController,
                 decoration: InputDecoration(
@@ -408,9 +442,9 @@ class _EditEventViewState extends State<EditEventView> {
                     },
                   ),
                 ),
-                validator: (value) => value!.isEmpty ? 'Select a location' : null,
+                validator: (value) =>
+                    value!.isEmpty ? 'Select a location' : null,
               ),
-
               const SizedBox(height: 80),
             ],
           ),
