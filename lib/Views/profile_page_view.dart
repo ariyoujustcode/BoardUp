@@ -5,6 +5,7 @@ import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
 import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
+import 'package:commit_crew_project/main.dart';
 
 class ProfilePageView extends StatefulWidget {
   const ProfilePageView({super.key, required String title});
@@ -49,14 +50,19 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         leading: IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
+            final appState = MyApp.of(context);
+            if (appState == null) return;
             Navigator.of(context).push(
               MaterialPageRoute(
                 fullscreenDialog: true,
-                builder: (_) => const SettingsPageView(
+                builder: (_) => SettingsPageView(
                   title: 'Settings',
+                  isDarkMode: appState.themeMode == ThemeMode.dark,
+                  onThemeChanged: appState.toggleDarkMode,
                 ),
               ),
             );
+            setState(() {});
           },
         ),
         actions: [

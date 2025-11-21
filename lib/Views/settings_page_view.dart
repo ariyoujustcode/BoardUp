@@ -83,7 +83,7 @@ class _SettingsPageViewState extends State<SettingsPageView> {
               onChanged: (_) async {
                 await _presenter.toggleSetting(index);
                 if (setting.name == "Dark Mode") {
-                  widget.onThemeChanged?.call(setting.value);
+                  widget.onThemeChanged?.call(_presenter.getDarkModeState());
                 }
               },
             ),
