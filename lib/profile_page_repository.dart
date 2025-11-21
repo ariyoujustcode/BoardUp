@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'Models/user_profile_model.dart';
+import 'Models/board_game_model.dart';
 
 abstract class ProfilePageRepository {
   Future<UserProfileModel?> getUserProfile();
@@ -61,4 +62,12 @@ class FirebaseProfilePageRepository implements ProfilePageRepository {
       rethrow;
     }
   }
+
+  Future<List<BoardGame>> getAllBoardGames() async {
+    final snapshot = await FirebaseFirestore.instance.collection('games').get();
+    return snapshot.docs
+        .map((doc) => BoardGame.fromFirestore(doc.data(), doc.id))
+        .toList();
+  }
+
 }
