@@ -17,7 +17,7 @@ void main() async {
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  static MyAppState? of (BuildContext context) =>
+  static MyAppState? of(BuildContext context) =>
       context.findAncestorStateOfType<MyAppState>();
 
   @override
