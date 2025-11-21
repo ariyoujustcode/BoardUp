@@ -13,6 +13,7 @@ class Event {
   String experienceLevel;
   String game;
   String gameGenre;
+  String playtime;
   List<String> rsvps;
   int maxAttendees;
 
@@ -31,6 +32,7 @@ class Event {
     required this.experienceLevel,
     required this.game,
     required this.gameGenre,
+    required this.playtime,
     required this.rsvps,
     required this.maxAttendees,
   });
@@ -50,6 +52,7 @@ class Event {
     String? experienceLevel,
     String? game,
     String? gameGenre,
+    String? playtime,
     List<String>? rsvps,
     int? maxAttendees,
   }) {
@@ -68,6 +71,7 @@ class Event {
       experienceLevel: experienceLevel ?? this.experienceLevel,
       game: game ?? this.game,
       gameGenre: gameGenre ?? this.gameGenre,
+      playtime: playtime ?? this.playtime,
       rsvps: rsvps ?? this.rsvps,
       maxAttendees: maxAttendees ?? this.maxAttendees,
     );
@@ -88,6 +92,7 @@ class Event {
       'experienceLevel': experienceLevel,
       'game': game,
       'gameGenre': gameGenre,
+      'playtime': playtime,
       'rsvps': rsvps,
       'maxAttendees': maxAttendees,
     };
@@ -120,6 +125,7 @@ class Event {
       experienceLevel: data['experienceLevel'] ?? '',
       game: data['game'] ?? '',
       gameGenre: data['gameGenre'] ?? '',
+      playtime: data['playtime'] ?? '',
       rsvps: List<String>.from(data['rsvps'] ?? []),
       maxAttendees: data['maxAttendees'] ?? 0,
     );
