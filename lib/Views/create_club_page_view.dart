@@ -1,0 +1,124 @@
+import 'package:commit_crew_project/Presenters/create_club_page_presenter.dart';
+import 'package:flutter/material.dart';
+
+
+
+
+class CreateClubPageView extends StatefulWidget {
+  final String title;
+
+  const CreateClubPageView({
+    super.key,
+    required this.title,
+  });
+
+  @override
+  State<CreateClubPageView> createState() => _create_club_page_view();
+}
+
+
+class _create_club_page_view extends State<CreateClubPageView> {
+  
+  late String clubName = ''; 
+  late String clubPicture = ''; 
+  late List<String> clubMembers = []; 
+  late int maxClubMembers = 0; 
+  late String weeklyMeetUpDate = ''; 
+  late String weeklyMeetUpTime = ''; 
+
+  final List<int> numbers = List.generate(100, (index) => index + 1); 
+
+  late final CreateClubPagePresenter _presenter = new CreateClubPagePresenter(); 
+  
+  @override
+  void initState() {
+
+  }
+  
+  
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Create A Club')
+        ,), 
+
+
+        body: Padding (
+      
+      
+        padding: const EdgeInsets.all(20.0),
+        
+
+        child: Center(
+          child: Column(
+            children: [
+
+              TextField(
+                onChanged:(nameChange) =>  {
+                  
+                  clubName = nameChange, 
+                },
+                decoration: InputDecoration(
+                  hintText: "Name of Club?", 
+                ),
+              ), 
+              TextField(
+                onChanged:(pictureChange) =>  {
+                  
+                  clubPicture = pictureChange, 
+                },
+                decoration: InputDecoration(
+                  hintText: "image URL", 
+                ),
+              ), DropdownButton(
+                value: maxClubMembers,
+                hint: Text('select Max Members'), 
+                items: numbers.map((num) {
+                  return DropdownMenuItem(
+                    value: num,
+                    child: Text(num.toString()), );
+                }).toList(),
+                onChanged: (numPlayers) {
+
+                },
+
+              ), TextField(
+                onChanged:(dateChange) =>  {
+                  
+                    weeklyMeetUpDate = dateChange,
+                  
+                  
+                   
+                },
+                decoration: InputDecoration(
+                  hintText: "Date of weekly meetup?", 
+                ),
+              ), 
+              
+              TextField(
+                onChanged:(timeChange) =>  {
+                  
+                    weeklyMeetUpTime = timeChange,
+                  
+                  
+                   
+                },
+                decoration: InputDecoration(
+                  hintText: "Time of weekly meetup?", 
+                ),
+              ), 
+
+            ],
+          )
+        )
+        ), 
+        );
+    
+    
+  }
+
+
+  
+}
