@@ -5,6 +5,7 @@ import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
 import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
+import 'package:commit_crew_project/main.dart';
 
 class ProfilePageView extends StatefulWidget {
   final String title; // Add this

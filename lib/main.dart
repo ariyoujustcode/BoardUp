@@ -17,6 +17,9 @@ void main() async {
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
+  static MyAppState? of (BuildContext context) =>
+      context.findAncestorStateOfType<MyAppState>();
+
   @override
   State<MyApp> createState() => MyAppState();
 }
@@ -25,6 +28,12 @@ class MyAppState extends State<MyApp> {
   ThemeMode _themeMode = ThemeMode.light;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final UserSettingsRepository _settingsRepo = UserSettingsRepository();
+
+  ThemeMode get themeMode => _themeMode;
+  void toggleDarkMode(bool enabled) async {
+    setState(() => _themeMode = enabled ? ThemeMode.dark : ThemeMode.light);
+    await _settingsRepo.setUserSetting("Dark Mode", enabled);
+  }
 
   @override
   void initState() {
