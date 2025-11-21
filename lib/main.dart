@@ -18,7 +18,7 @@ import 'Views/edit_profile_view.dart';
 import 'Views/events_page_view.dart';
 import 'settings_repository.dart';
 
-const clientId = 'YOUR_CLIENT_ID';  
+const clientId = 'YOUR_CLIENT_ID';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,10 +78,13 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: _themeMode,
-      home: const AppNavigationBar(), //Change to authpage for release
+      home: AppNavigationBar(
+        onThemeChanged: _toggleDarkMode,
+      ), //Change to authpage for release
       routes: {
         '/home': (context) => HomePageView(presenter: HomePagePresenter()),
-        '/authentication': (context) => const AuthPageView(clientId: clientId, title: '',),
+        '/authentication': (context) =>
+            const AuthPageView(clientId: clientId, title: ''),
         '/settings': (context) => SettingsPageView(
           title: 'Settings Page',
           onThemeChanged: _toggleDarkMode,
@@ -96,7 +99,8 @@ class _MyAppState extends State<MyApp> {
               userProfile: profile,
               onUpdate: () {},
               repository: FirebaseProfilePageRepository(),
-            ), title: '',
+            ),
+            title: '',
           );
         },
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
@@ -105,11 +109,11 @@ class _MyAppState extends State<MyApp> {
           final user = FirebaseAuth.instance.currentUser;
           if (user == null) {
             // Redirect to authentication if not logged in
-            return const AuthPageView(clientId: clientId, title: '',);
+            return const AuthPageView(clientId: clientId, title: '');
           }
           return MyGamesPage(userId: user.uid, title: 'My Games');
         },
-        '/search' : (context) => const SearchBarPageView(title: 'Search Page'), 
+        '/search': (context) => const SearchBarPageView(title: 'Search Page'),
       },
     );
   }

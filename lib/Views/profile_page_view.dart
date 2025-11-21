@@ -7,7 +7,14 @@ import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
 
 class ProfilePageView extends StatefulWidget {
-  const ProfilePageView({super.key, required String title});
+  final String title; // Add this
+  final Function(bool)? onThemeChanged; // Add this
+
+  const ProfilePageView({
+    super.key,
+    required this.title, // Change to this.title
+    this.onThemeChanged, // Change to this.onThemeChanged
+  });
 
   @override
   State<ProfilePageView> createState() => _ProfilePageViewState();
@@ -31,16 +38,14 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   Future<void> _initializeProfile() async {
     setState(() => _isLoading = true);
     await _presenter.loadUserProfile();
-    await _presenter.loadMyEvents(); 
+    await _presenter.loadMyEvents();
     setState(() => _isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -49,11 +54,12 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         leading: IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
-            Navigator.of(context).push(
+            Navigator.push(
+              context,
               MaterialPageRoute(
-                fullscreenDialog: true,
-                builder: (_) => const SettingsPageView(
-                  title: 'Settings',
+                builder: (_) => SettingsPageView(
+                  onThemeChanged: widget.onThemeChanged,
+                  title: '',
                 ),
               ),
             );
@@ -87,8 +93,9 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                         //Profile Image
                         CircleAvatar(
                           radius: 60,
-                          backgroundImage:
-                              _getProfileImage(_presenter.profileImagePath),
+                          backgroundImage: _getProfileImage(
+                            _presenter.profileImagePath,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         //Username
@@ -157,12 +164,16 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                     label: const Text("Sign Out"),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor:
-                          Theme.of(context).colorScheme.errorContainer,
-                      foregroundColor:
-                          Theme.of(context).colorScheme.onErrorContainer,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.errorContainer,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).colorScheme.onErrorContainer,
                       textStyle: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -235,8 +246,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                         side: BorderSide(
                           color: colorScheme.secondary.withValues(alpha: 0.6),
                         ),
-                        labelPadding:
-                            const EdgeInsets.symmetric(horizontal: 8),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                     )
                     .toList(),
@@ -245,7 +255,8 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     );
   }
 
-  Widget _buildCreatedEventsSection() { //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
+  Widget _buildCreatedEventsSection() {
+    //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
     final events = _presenter.myEvents;
 
     return Column(
@@ -296,17 +307,15 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                         builder: (_) => EventsPageView(
                           title: event.title,
                           focusEventId: event.id,
-                          ),
+                        ),
                       ),
                     );
                   },
                 ),
               );
-            }
-          ).toList(),
-        ),
-    ],
-  );
-}
-
+            }).toList(),
+          ),
+      ],
+    );
+  }
 }

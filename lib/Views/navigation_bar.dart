@@ -10,7 +10,9 @@ import '../../Presenters/home_page_presenter.dart';
 import '../main.dart';
 
 class AppNavigationBar extends StatefulWidget {
-  const AppNavigationBar({super.key});
+  final Function(bool)? onThemeChanged; // Add this
+
+  const AppNavigationBar({super.key, this.onThemeChanged});
 
   static void changeTab(BuildContext context, int index) {
     context.findAncestorStateOfType<_AppNavigationBarState>()?._changeTab(
@@ -49,7 +51,10 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
           const EventsPageView(title: 'Events Page'),
           const ReviewsPageView(title: 'Reviews Page'),
           if (user != null)
-            const ProfilePageView(title: 'Profile Page')
+            ProfilePageView(
+              title: 'Profile Page',
+              onThemeChanged: widget.onThemeChanged,
+            )
           else
             const AuthPageView(clientId: clientId, title: ''),
         ];
