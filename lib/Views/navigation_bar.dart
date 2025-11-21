@@ -12,12 +12,25 @@ import '../main.dart';
 class AppNavigationBar extends StatefulWidget {
   const AppNavigationBar({super.key});
 
+  static void changeTab(BuildContext context, int index) {
+    context.findAncestorStateOfType<_AppNavigationBarState>()?._changeTab(
+      index,
+    );
+  }
+
   @override
   State<AppNavigationBar> createState() => _AppNavigationBarState();
 }
 
 class _AppNavigationBarState extends State<AppNavigationBar> {
   int _selectedIndex = 0;
+
+  // Allow external widgets to change tabs
+  void _changeTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

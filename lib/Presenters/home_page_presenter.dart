@@ -1,18 +1,19 @@
 import 'package:commit_crew_project/Views/games_page_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../Views/navigation_bar.dart';
 
 class HomePagePresenter {
+  void goToProfile(BuildContext context) {
+    AppNavigationBar.changeTab(context, 4);
+  }
+
   void goToAuthentication(BuildContext context) {
-    Navigator.pushNamed(context, '/authentication');
+    AppNavigationBar.changeTab(context, 4);
   }
 
   void goToSettings(BuildContext context) {
     Navigator.pushNamed(context, '/settings');
-  }
-
-  void goToProfile(BuildContext context) {
-    Navigator.pushNamed(context, '/profile');
   }
 
   void goToMyGames(BuildContext context) {
@@ -40,7 +41,7 @@ class HomePagePresenter {
   }
 
   void goToSearchPage(BuildContext context) {
-    Navigator.pushNamed(context, '/search'); 
+    Navigator.pushNamed(context, '/search');
   }
 
   void goToReviews(BuildContext context) {
