@@ -72,7 +72,7 @@ class _EditEventViewState extends State<EditEventView> {
     final games = await _gamesRepo.fetchBoardGames();
 
     setState(() {
-      _availableGames = games;
+      _availableGames = games.cast<BoardGame>();
       _loadingGames = false;
 
       //Auto-select game when editing
