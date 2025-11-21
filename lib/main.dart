@@ -1,5 +1,5 @@
 import 'package:commit_crew_project/Views/games_page_view.dart';
-import 'package:commit_crew_project/navigation_bar.dart';
+import 'package:commit_crew_project/Views/navigation_bar.dart';
 import 'package:commit_crew_project/Views/Search_Bar_Page_view.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -29,14 +29,23 @@ void main() async {
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
+  static MyAppState? of (BuildContext context) =>
+      context.findAncestorStateOfType<MyAppState>();
+
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<MyApp> createState() => MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class MyAppState extends State<MyApp> {
   ThemeMode _themeMode = ThemeMode.light;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final UserSettingsRepository _settingsRepo = UserSettingsRepository();
+
+  ThemeMode get themeMode => _themeMode;
+  void toggleDarkMode(bool enabled) async {
+    setState(() => _themeMode = enabled ? ThemeMode.dark : ThemeMode.light);
+    await _settingsRepo.setUserSetting("Dark Mode", enabled);
+  }
 
   @override
   void initState() {
@@ -96,7 +105,7 @@ class _MyAppState extends State<MyApp> {
               userProfile: profile,
               onUpdate: () {},
               repository: FirebaseProfilePageRepository(),
-            ),
+            ), title: '',
           );
         },
         '/reviews': (context) => const ReviewsPageView(title: 'Reviews Page'),
