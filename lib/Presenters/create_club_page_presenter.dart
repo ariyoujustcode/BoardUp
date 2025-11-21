@@ -9,8 +9,10 @@ class CreateClubPagePresenter {
 CreateClubPageModel _model = new CreateClubPageModel(); 
 
 
-  bool checkIfInt(String number) {
-    return _model.findIfNumberIsInt(number);
+
+  void createClubInFirebase(String name, String picture, 
+List<String> clubMembers, int max, String date, String time) async{
+    _model.createClubInFirebase(name, picture, clubMembers, max, date, time);
   }
 
 }

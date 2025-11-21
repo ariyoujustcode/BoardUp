@@ -34,6 +34,11 @@ class _create_club_page_view extends State<CreateClubPageView> {
   void initState() {
 
   }
+
+  void CreateClub() {
+    _presenter.createClubInFirebase(clubName, clubPicture, 
+              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime); 
+  }
   
   
   @override
@@ -109,6 +114,9 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   hintText: "Time of weekly meetup?", 
                 ),
               ), 
+
+              ElevatedButton(onPressed: CreateClub, 
+              child: Text('create Event')), 
 
             ],
           )
