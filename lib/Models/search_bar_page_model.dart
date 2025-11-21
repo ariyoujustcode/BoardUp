@@ -159,12 +159,13 @@ class GamesDataHolder {
 
 class userDataHolder {
   // variables
+  late String userId;
   late String name;
   late String profileImagePath;
   late double rating = 0;
 
   //constructors
-  userDataHolder({required this.name, required this.profileImagePath});
+  userDataHolder({required this.name, required this.profileImagePath, required this.userId});
 
   //Methods
 
@@ -263,6 +264,7 @@ class SearchBarViewModel {
       userList = querySnapshotUsers.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return userDataHolder(
+            userId: doc.id,
           profileImagePath: data['profileImagePath']?.toString() ?? '',
 
           name: data['username']?.toString() ?? '',
@@ -418,14 +420,17 @@ class SearchBarViewModel {
     bool rating3Changed = false;
     int counter = 0;
     late userDataHolder rating1 = new userDataHolder(
+      userId: '',
       name: '',
       profileImagePath: '',
     );
     late userDataHolder rating2 = new userDataHolder(
+      userId: '',
       name: '',
       profileImagePath: '',
     );
     late userDataHolder rating3 = new userDataHolder(
+      userId: '',
       name: '',
       profileImagePath: '',
     );
