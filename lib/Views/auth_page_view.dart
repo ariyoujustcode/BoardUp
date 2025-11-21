@@ -1,13 +1,11 @@
-
-import 'package:commit_crew_project/Presenters/home_page_presenter.dart';
-import 'package:commit_crew_project/Views/home_page_view.dart';
+import 'package:commit_crew_project/Views/navigation_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart' ;                 
 import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 
 class AuthPageView extends StatelessWidget{
-  const AuthPageView({super.key, required this.clientId});
+  const AuthPageView({super.key, required this.clientId, required String title});
 
 
   final String clientId; 
@@ -52,7 +50,7 @@ class AuthPageView extends StatelessWidget{
             );
           
         }
-        return HomePageView( presenter: HomePagePresenter(),); 
+        return const AppNavigationBar();
       },
 
       

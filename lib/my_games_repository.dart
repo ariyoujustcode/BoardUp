@@ -30,8 +30,15 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
         minPlayers: data['minPlayers'] ?? 1,
         maxPlayers: data['maxPlayers'] ?? 4,
         playTime: data['playTime'] ?? 30,
-        rating: (data['rating'] ?? 0).toDouble(),
+        rating: data['rating'] ?? '',
         imageUrl: data['imageUrl'] ?? '',
+        difficulty: data['difficulty'] ?? '',
+        age: '',
+        complexity: '',
+        playtime: '',
+        description: '',
+        name: '',
+        playerCount: '',
       );
     }).toList();
   }
@@ -50,6 +57,7 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
           'playTime': game.playTime,
           'rating': game.rating,
           'imageUrl': game.imageUrl,
+          'difficulty': game.difficulty,
         });
   }
 
@@ -68,9 +76,7 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
     await _firestore
         .collection('users')
         .doc(userId)
-        .collection(
-          'favoriteGames',
-        ) // ✅ Changed from 'games' to 'favoriteGames'
+        .collection('favoriteGames')
         .doc(game.id)
         .update({
           'title': game.title,
@@ -80,26 +86,8 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
           'maxPlayers': game.maxPlayers,
           'playTime': game.playTime,
           'rating': game.rating,
+          'difficulty': game.difficulty,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-  }
-}
-
-// ==================== UPDATED GAME MODEL ====================
-// Add this to your existing Game class:
-
-extension GameFirestore on Game {
-  // Convert Game to Firestore map
-  Map<String, dynamic> toFirestore() {
-    return {
-      'title': title,
-      'genre': genre,
-      'imageUrl': imageUrl,
-      'minPlayers': minPlayers,
-      'maxPlayers': maxPlayers,
-      'playTime': playTime,
-      'rating': rating,
-      'addedAt': FieldValue.serverTimestamp(),
-    };
   }
 }

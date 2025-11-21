@@ -1,35 +1,69 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../Models/reviews_page_model.dart';
+import '../reviews_repository.dart';
 
 abstract class ReviewsView {
-  void refresh(); // called when data changes
+  void refresh();
   void showError(String message);
 }
 
 class ReviewsPresenter {
   final ReviewsView view;
+  final List<Game> games = [];
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   ReviewsPresenter(this.view);
 
-  final List<Game> _games = [
-    Game(
-      name: 'Chess',
-      description:
-          'A strategic board game where you capture pieces to win the game.',
-      reviews: [
-        Review(rating: 10, comment: 'Im the best player in the whole wide world :)'),
-        Review(rating: 0, comment: 'STUPID GAME I HATE IT'),
-      ],
-    ),
-  ];
+  Future<void> loadGames() async {
+    try {
+      final snapshot = await _firestore.collection('games').get();
+      games.clear();
 
-  List<Game> get games => _games;
+      for (var doc in snapshot.docs) {
+        games.add(Game.fromJson(doc.id, doc.data()));
+      }
 
-  void addReview(int gameIndex, int rating, String comment) {
-    if (rating >= 1 && rating <= 10 && comment.trim().isNotEmpty) {
-      _games[gameIndex].reviews.add(Review(rating: rating, comment: comment));
       view.refresh();
-    } else {
-      view.showError('Invalid rating or comment.');
+    } catch (e) {
+      view.showError("Failed to load games: $e");
+    }
+  }
+
+  Future<void> addReview(int gameIndex, int rating, String comment) async {
+    try {
+      final game = games[gameIndex];
+      final review = Review(rating: rating, comment: comment, comments: []);
+      game.reviews.add(review);
+
+      await _firestore.collection('games').doc(game.name).update({
+        'Reviews': game.reviews.map((r) => r.toMap()).toList(),
+      });
+
+      view.refresh();
+    } catch (e) {
+      view.showError("Failed to add review: $e");
+    }
+  }
+
+  Future<void> addCommentToReview(int gameIndex, int reviewIndex, String text) async {
+    try {
+      if (text.trim().isEmpty) {
+        view.showError("Comment cannot be empty.");
+        return;
+      }
+
+      final game = games[gameIndex];
+      final review = game.reviews[reviewIndex];
+      review.comments.add(Comment(text: text));
+
+      // Update Firestore
+      await _firestore.collection('games').doc(game.name).update({
+        'Reviews': game.reviews.map((r) => r.toMap()).toList(),
+      });
+
+      view.refresh();
+    } catch (e) {
+      view.showError("Failed to add comment: $e");
     }
   }
 }
