@@ -8,7 +8,7 @@ class Game {
   final String? difficulty;
   final int? minPlayers;
   final int? maxPlayers;
-  final int playTime;
+  final int? playTime;
   final String? rating;
 
   // General 'boardGames' collection
@@ -120,9 +120,9 @@ class Game {
       genre: data['genre'] ?? '',
       imageUrl: data['imageUrl'] ?? '',
       difficulty: data['difficulty'] ?? '',
-      minPlayers: data['minPlayers'] ?? '',
-      maxPlayers: data['maxPlayers'] ?? '',
-      playTime: data['playTime'] ?? '',
+      minPlayers: _parseInt(data['minPlayers'], 1),
+      maxPlayers: _parseInt(data['maxPlayers'], 4),
+      playTime: _parseInt(data['playTime'], 30),
       rating: data['rating'] ?? '',
       age: data['age'] ?? '',
       complexity: data['complexity'] ?? '',

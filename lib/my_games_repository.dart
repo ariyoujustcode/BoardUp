@@ -30,9 +30,15 @@ class FirebaseMyGamesRepository implements MyGamesRepository {
         minPlayers: data['minPlayers'] ?? 1,
         maxPlayers: data['maxPlayers'] ?? 4,
         playTime: data['playTime'] ?? 30,
-        rating: (data['rating'] ?? 0).toDouble(),
+        rating: data['rating'] ?? '',
         imageUrl: data['imageUrl'] ?? '',
         difficulty: data['difficulty'] ?? '',
+        age: '',
+        complexity: '',
+        playtime: '',
+        description: '',
+        name: '',
+        playerCount: '',
       );
     }).toList();
   }
