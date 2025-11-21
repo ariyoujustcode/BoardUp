@@ -13,11 +13,7 @@ class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
   final Event? existingEvent;
 
-  const EditEventView({
-    super.key,
-    required this.presenter,
-    this.existingEvent,
-  });
+  const EditEventView({super.key, required this.presenter, this.existingEvent});
 
   @override
   State<EditEventView> createState() => _EditEventViewState();
@@ -42,7 +38,8 @@ class _EditEventViewState extends State<EditEventView> {
   bool _instructional = false;
   List<String> _rsvps = [];
 
-  final FirebaseBoardGamesRepository _gamesRepo = FirebaseBoardGamesRepository();
+  final FirebaseBoardGamesRepository _gamesRepo =
+      FirebaseBoardGamesRepository();
   List<BoardGame> _availableGames = [];
   BoardGame? _selectedGame;
   bool _loadingGames = true;
@@ -72,7 +69,7 @@ class _EditEventViewState extends State<EditEventView> {
     final games = await _gamesRepo.fetchBoardGames();
 
     setState(() {
-      _availableGames = games;
+      _availableGames = games.cast<BoardGame>();
       _loadingGames = false;
 
       //Auto-select game when editing
@@ -82,8 +79,10 @@ class _EditEventViewState extends State<EditEventView> {
           orElse: () => _availableGames.first,
         );
 
-        _genreController.text = _selectedGame!.genre; 
-        final difficulty = _convertComplexityToDifficulty(_selectedGame!.complexity);
+        _genreController.text = _selectedGame!.genre;
+        final difficulty = _convertComplexityToDifficulty(
+          _selectedGame!.complexity,
+        );
         _skillLevelController.text = difficulty.toString();
         _playtimeController.text = _selectedGame!.playtime;
       }
@@ -92,8 +91,7 @@ class _EditEventViewState extends State<EditEventView> {
 
   int _convertComplexityToDifficulty(String complexity) {
     //Example input: "4.34 / 5"
-    final value = double.tryParse(
-        complexity.split('/').first.trim()) ?? 0.0;
+    final value = double.tryParse(complexity.split('/').first.trim()) ?? 0.0;
 
     //Convert 0–5 scale → 1–10 scale
     final difficulty = (value * 2).clamp(1, 10);
@@ -227,7 +225,8 @@ class _EditEventViewState extends State<EditEventView> {
     final userId = FirebaseAuth.instance.currentUser!.uid;
 
     if (_formKey.currentState!.validate()) {
-      final eventDateTime = _selectedDateTime ??
+      final eventDateTime =
+          _selectedDateTime ??
           (widget.existingEvent != null
               ? _combineExistingDateTime(widget.existingEvent!)
               : DateTime.now());
@@ -269,7 +268,8 @@ class _EditEventViewState extends State<EditEventView> {
           : DateFormat('MMM d, yyyy').parse(event.date);
 
       final timePart =
-          _tryParseTimeOfDay(event.time) ?? const TimeOfDay(hour: 12, minute: 0);
+          _tryParseTimeOfDay(event.time) ??
+          const TimeOfDay(hour: 12, minute: 0);
 
       return DateTime(
         datePart.year,
@@ -288,9 +288,7 @@ class _EditEventViewState extends State<EditEventView> {
     final isEditing = widget.existingEvent != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Event' : 'Create Event'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Event' : 'Create Event')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -310,7 +308,11 @@ class _EditEventViewState extends State<EditEventView> {
                     validator: (v) => v!.isEmpty ? "Enter a title" : null,
                   ),
                   SizedBox(height: 14),
-                  _textField(_descriptionController, "Description", maxLines: 3),
+                  _textField(
+                    _descriptionController,
+                    "Description",
+                    maxLines: 3,
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -327,7 +329,7 @@ class _EditEventViewState extends State<EditEventView> {
                           builder: (context, constraints) {
                             return ConstrainedBox(
                               constraints: BoxConstraints(
-                                maxWidth: constraints.maxWidth, 
+                                maxWidth: constraints.maxWidth,
                               ),
                               child: DropdownButtonFormField<BoardGame>(
                                 value: _selectedGame,
@@ -336,24 +338,30 @@ class _EditEventViewState extends State<EditEventView> {
                                   border: OutlineInputBorder(),
                                 ),
                                 items: _availableGames
-                                    .map((g) => DropdownMenuItem(
-                                          value: g,
-                                          child: Text(
-                                            g.name,
-                                            overflow: TextOverflow.ellipsis, 
-                                          ),
-                                        ))
+                                    .map(
+                                      (g) => DropdownMenuItem(
+                                        value: g,
+                                        child: Text(
+                                          g.name,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
                                     .toList(),
                                 onChanged: (game) {
                                   setState(() {
                                     _selectedGame = game;
                                     _genreController.text = game?.genre ?? '';
-                                    _playtimeController.text = game?.playtime ?? '';
+                                    _playtimeController.text =
+                                        game?.playtime ?? '';
 
                                     if (game != null) {
                                       final difficulty =
-                                          _convertComplexityToDifficulty(game.complexity);
-                                      _skillLevelController.text = difficulty.toString();
+                                          _convertComplexityToDifficulty(
+                                            game.complexity,
+                                          );
+                                      _skillLevelController.text = difficulty
+                                          .toString();
                                     }
                                   });
                                 },
@@ -368,9 +376,15 @@ class _EditEventViewState extends State<EditEventView> {
                   const SizedBox(height: 14),
                   _readOnlyField(_playtimeController, "Playtime"),
                   const SizedBox(height: 14),
-                  _readOnlyField(_skillLevelController, "Game Difficulty (1–10)"),
+                  _readOnlyField(
+                    _skillLevelController,
+                    "Game Difficulty (1–10)",
+                  ),
                   const SizedBox(height: 14),
-                  _numberField(_experienceLevelController, "Your Experience (1–10)"),
+                  _numberField(
+                    _experienceLevelController,
+                    "Your Experience (1–10)",
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -427,8 +441,7 @@ class _EditEventViewState extends State<EditEventView> {
                     ),
                     readOnly: true,
                     onTap: _pickDateTime,
-                    validator: (v) =>
-                        v!.isEmpty ? "Select date & time" : null,
+                    validator: (v) => v!.isEmpty ? "Select date & time" : null,
                   ),
                 ],
               ),
@@ -473,8 +486,7 @@ class _EditEventViewState extends State<EditEventView> {
                         },
                       ),
                     ),
-                    validator: (v) =>
-                        v!.isEmpty ? "Select a location" : null,
+                    validator: (v) => v!.isEmpty ? "Select a location" : null,
                   ),
                 ],
               ),
@@ -499,16 +511,14 @@ class _EditEventViewState extends State<EditEventView> {
       ),
     );
   }
- //Widget Helpers
+
+  //Widget Helpers
   Widget _sectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -519,17 +529,17 @@ class _EditEventViewState extends State<EditEventView> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: children
-              .expand((widget) => [widget])
-              .toList(),
-        ),
+        child: Column(children: children.expand((widget) => [widget]).toList()),
       ),
     );
   }
 
-  Widget _textField(TextEditingController c, String label,
-      {int maxLines = 1, FormFieldValidator<String>? validator}) {
+  Widget _textField(
+    TextEditingController c,
+    String label, {
+    int maxLines = 1,
+    FormFieldValidator<String>? validator,
+  }) {
     return TextFormField(
       controller: c,
       validator: validator,
@@ -552,14 +562,17 @@ class _EditEventViewState extends State<EditEventView> {
     );
   }
 
-  Widget _numberField(TextEditingController c, String label,
-      {FormFieldValidator<String>? validator}) {
+  Widget _numberField(
+    TextEditingController c,
+    String label, {
+    FormFieldValidator<String>? validator,
+  }) {
     return TextFormField(
       controller: c,
       keyboardType: TextInputType.number,
       inputFormatters: [
-      FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(2), //Only allow 2 digits
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(2), //Only allow 2 digits
       ],
       validator: validator,
       decoration: InputDecoration(

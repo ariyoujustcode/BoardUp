@@ -14,8 +14,8 @@ class EditProfilePresenter {
     required UserProfileModel userProfile,
     required this.onUpdate,
     required FirebaseProfilePageRepository repository,
-  })  : _userProfile = userProfile,
-        _repository = repository;
+  }) : _userProfile = userProfile,
+       _repository = repository;
 
   List<BoardGame> _allGames = [];
   List<BoardGame> get allGames => _allGames;
@@ -24,7 +24,7 @@ class EditProfilePresenter {
   Future<void> loadAvailableGames() async {
     try {
       final repo = FirebaseBoardGamesRepository();
-      _allGames = await repo.fetchBoardGames();
+      _allGames = (await repo.fetchBoardGames()).cast<BoardGame>();
       onUpdate();
     } catch (e) {
       print("Error loading games: $e");
@@ -33,11 +33,26 @@ class EditProfilePresenter {
 
   //Genres
   static const List<String> availableGenres = [
-    "Abstract", "Adventure", "Area Control", "Card Game",
-    "Cooperative", "Deck-Building", "Dice Game", "Economic",
-    "Engine-Building", "Family", "Legacy", "Party", "Puzzle",
-    "Social Deduction", "Strategy", "Thematic", "Tile Placement",
-    "Trivia", "War", "Worker Placement",
+    "Abstract",
+    "Adventure",
+    "Area Control",
+    "Card Game",
+    "Cooperative",
+    "Deck-Building",
+    "Dice Game",
+    "Economic",
+    "Engine-Building",
+    "Family",
+    "Legacy",
+    "Party",
+    "Puzzle",
+    "Social Deduction",
+    "Strategy",
+    "Thematic",
+    "Tile Placement",
+    "Trivia",
+    "War",
+    "Worker Placement",
   ];
 
   static const userAvatars = [
@@ -56,9 +71,7 @@ class EditProfilePresenter {
   List<String> get favoriteGames => _userProfile.favoriteGames;
   List<String> get favoriteGenres => _userProfile.favoriteGameGenres;
 
-
-  bool isGenreSelected(String genre) =>
-      favoriteGenres.contains(genre);
+  bool isGenreSelected(String genre) => favoriteGenres.contains(genre);
   void toggleGenre(String genre) {
     if (isGenreSelected(genre)) {
       favoriteGenres.remove(genre);
@@ -86,6 +99,7 @@ class EditProfilePresenter {
     }
     onUpdate();
   }
+
   //Avatar Picker
   Future<void> chooseProfileAvatar(BuildContext context) async {
     final selected = await showDialog<String>(
@@ -148,9 +162,9 @@ class EditProfilePresenter {
       );
       if (context.mounted) Navigator.pop(context);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to save profile: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to save profile: $e")));
     }
   }
 }
