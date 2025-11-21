@@ -24,7 +24,7 @@ class EditProfilePresenter {
   Future<void> loadAvailableGames() async {
     try {
       final repo = FirebaseBoardGamesRepository();
-      _allGames = await repo.fetchBoardGames();
+      _allGames = (await repo.fetchBoardGames()).cast<BoardGame>();
       onUpdate();
     } catch (e) {
       print("Error loading games: $e");
