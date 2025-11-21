@@ -9,8 +9,6 @@ import '../Views/map_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Models/board_game_model.dart';
 
-//TODO: Bernie Sanders button + 4 random sound bytes
-
 class EditEventView extends StatefulWidget {
   final EventsPresenter presenter;
   final Event? existingEvent;
@@ -325,33 +323,45 @@ class _EditEventViewState extends State<EditEventView> {
                           padding: EdgeInsets.all(12),
                           child: Center(child: CircularProgressIndicator()),
                         )
-                      : DropdownButtonFormField<BoardGame>(
-                          value: _selectedGame,
-                          decoration: const InputDecoration(
-                            labelText: "Select Game",
-                            border: OutlineInputBorder(),
-                          ),
-                          items: _availableGames
-                              .map((g) => DropdownMenuItem(
-                                    value: g,
-                                    child: Text(g.name),
-                                  ))
-                              .toList(),
-                          onChanged: (game) {
-                            setState(() {
-                              _selectedGame = game;
-                              _genreController.text = game?.genre ?? '';
-                              _playtimeController.text = game?.playtime ?? '';
-                              if (game != null) {
-                                final difficulty =
-                                    _convertComplexityToDifficulty(game.complexity);
-                                _skillLevelController.text =
-                                    difficulty.toString();
-                              }
-                            });
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            return ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: constraints.maxWidth, 
+                              ),
+                              child: DropdownButtonFormField<BoardGame>(
+                                value: _selectedGame,
+                                decoration: const InputDecoration(
+                                  labelText: "Select Game",
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: _availableGames
+                                    .map((g) => DropdownMenuItem(
+                                          value: g,
+                                          child: Text(
+                                            g.name,
+                                            overflow: TextOverflow.ellipsis, 
+                                          ),
+                                        ))
+                                    .toList(),
+                                onChanged: (game) {
+                                  setState(() {
+                                    _selectedGame = game;
+                                    _genreController.text = game?.genre ?? '';
+                                    _playtimeController.text = game?.playtime ?? '';
+
+                                    if (game != null) {
+                                      final difficulty =
+                                          _convertComplexityToDifficulty(game.complexity);
+                                      _skillLevelController.text = difficulty.toString();
+                                    }
+                                  });
+                                },
+                                validator: (v) =>
+                                    v == null ? "Please select a game" : null,
+                              ),
+                            );
                           },
-                          validator: (v) =>
-                              v == null ? "Please select a game" : null,
                         ),
                   const SizedBox(height: 14),
                   _readOnlyField(_genreController, "Game Genre"),
@@ -360,8 +370,7 @@ class _EditEventViewState extends State<EditEventView> {
                   const SizedBox(height: 14),
                   _readOnlyField(_skillLevelController, "Game Difficulty (1–10)"),
                   const SizedBox(height: 14),
-                  _numberField(
-                      _experienceLevelController, "Your Experience (1–10)"),
+                  _numberField(_experienceLevelController, "Your Experience (1–10)"),
                 ],
               ),
               const SizedBox(height: 20),
@@ -548,6 +557,10 @@ class _EditEventViewState extends State<EditEventView> {
     return TextFormField(
       controller: c,
       keyboardType: TextInputType.number,
+      inputFormatters: [
+      FilteringTextInputFormatter.digitsOnly,
+      LengthLimitingTextInputFormatter(2), //Only allow 2 digits
+      ],
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
