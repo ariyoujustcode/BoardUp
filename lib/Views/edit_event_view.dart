@@ -288,176 +288,186 @@ class _EditEventViewState extends State<EditEventView> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existingEvent != null;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Event' : 'Create Event'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          child: ListView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextFormField(
-                controller: _imageController,
-                decoration: const InputDecoration(labelText: 'Image URL'),
-              ),
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-                validator: (value) => value!.isEmpty ? 'Enter a title' : null,
-              ),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
-                maxLines: 2,
-              ),
-              SwitchListTile(
-                title: const Text("Is The Event Instructional?"),
-                value: _instructional,
-                onChanged: (value) {
-                  setState(() => _instructional = value);
-                },
-              ),
-              //Board Game Dropdown
-              _loadingGames
-                  ? const Center(child: CircularProgressIndicator())
-                  : DropdownButtonFormField<BoardGame>(
-                      value: _selectedGame,
-                      decoration: const InputDecoration(labelText: 'Select Game'),
-                      items: _availableGames
-                          .map(
-                            (g) => DropdownMenuItem(
-                              value: g,
-                              child: Text(g.name),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (game) {
-                        setState(() {
-                          _selectedGame = game;
-                          _genreController.text = game?.genre ?? '';
-
-                          if (game != null) {
-                            final difficulty = _convertComplexityToDifficulty(game.complexity);
-                            _skillLevelController.text = difficulty.toString();
-                            _playtimeController.text = game.playtime;
-                          }
-                        });
-                      },
-                      validator: (value) =>
-                          value == null ? "Please select a game" : null,
-                    ),
-              TextFormField(
-                controller: _genreController,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Game Genre (Auto-filled)',
-                ),
-              ),
-              TextFormField(
-                controller: _skillLevelController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                    labelText: 'Game Difficulty (1-10)'),
-              ),
-              TextFormField(
-                controller: _playtimeController,
-                decoration: const InputDecoration(
-                  labelText: 'Playtime (Auto-filled)',
-                ),
-                readOnly: true,
-              ),
-              TextFormField(
-                controller: _experienceLevelController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                    labelText: 'Your Experience Level (1-10)'),
-              ),
-              if (isEditing)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12, bottom: 8),
-                  child: Text(
-                    "Current RSVPs: ${_rsvps.length}",
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+              //Basic Info
+              _sectionHeader("Basic Information"),
+              _sectionCard(
+                children: [
+                  _textField(_imageController, "Image URL"),
+                  SizedBox(height: 14),
+                  _textField(
+                    _titleController,
+                    "Title",
+                    validator: (v) => v!.isEmpty ? "Enter a title" : null,
                   ),
-                ),
-              TextFormField(
-                controller: _maxAttendeesController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Maximum Attendees',
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Enter a max attendee limit";
-                  }
-                  final max = int.tryParse(value);
-                  if (max == null) return "Enter a valid number";
-                  if (max < _rsvps.length) {
-                    return "Cannot set max attendees below current RSVPs (${_rsvps.length})";
-                  }
-                  return null;
-                },
+                  SizedBox(height: 14),
+                  _textField(_descriptionController, "Description", maxLines: 3),
+                ],
               ),
-              TextFormField(
-                controller: _dateTimeController,
-                decoration: const InputDecoration(
-                  labelText: 'Date & Time',
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                readOnly: true,
-                onTap: _pickDateTime,
-                validator: (value) =>
-                    value!.isEmpty ? 'Select date & time' : null,
-              ),
-              TextFormField(
-                controller: _locationNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Location Name',
-                  suffixIcon: Icon(Icons.location_city),
-                ),
-              ),
-              TextFormField(
-                controller: _locationController,
-                decoration: InputDecoration(
-                  labelText: 'Location Coordinates',
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.map),
-                    onPressed: () async {
-                      LatLng? initialLoc;
-                      final parts = _locationController.text.split(',');
-                      if (parts.length == 2) {
-                        try {
-                          initialLoc = LatLng(
-                            double.parse(parts[0].trim()),
-                            double.parse(parts[1].trim()),
-                          );
-                        } catch (_) {}
-                      }
-                      final selectedLocation = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              MapView(initialLocation: initialLoc),
+              const SizedBox(height: 20),
+              //Game Selection
+              _sectionHeader("Board Game"),
+              _sectionCard(
+                children: [
+                  _loadingGames
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : DropdownButtonFormField<BoardGame>(
+                          value: _selectedGame,
+                          decoration: const InputDecoration(
+                            labelText: "Select Game",
+                            border: OutlineInputBorder(),
+                          ),
+                          items: _availableGames
+                              .map((g) => DropdownMenuItem(
+                                    value: g,
+                                    child: Text(g.name),
+                                  ))
+                              .toList(),
+                          onChanged: (game) {
+                            setState(() {
+                              _selectedGame = game;
+                              _genreController.text = game?.genre ?? '';
+                              _playtimeController.text = game?.playtime ?? '';
+                              if (game != null) {
+                                final difficulty =
+                                    _convertComplexityToDifficulty(game.complexity);
+                                _skillLevelController.text =
+                                    difficulty.toString();
+                              }
+                            });
+                          },
+                          validator: (v) =>
+                              v == null ? "Please select a game" : null,
                         ),
-                      );
-                      if (selectedLocation != null) {
-                        setState(() {
-                          _locationController.text =
-                              '${selectedLocation.latitude.toStringAsFixed(5)}, ${selectedLocation.longitude.toStringAsFixed(5)}';
-                        });
+                  const SizedBox(height: 14),
+                  _readOnlyField(_genreController, "Game Genre"),
+                  const SizedBox(height: 14),
+                  _readOnlyField(_playtimeController, "Playtime"),
+                  const SizedBox(height: 14),
+                  _readOnlyField(_skillLevelController, "Game Difficulty (1–10)"),
+                  const SizedBox(height: 14),
+                  _numberField(
+                      _experienceLevelController, "Your Experience (1–10)"),
+                ],
+              ),
+              const SizedBox(height: 20),
+              //Event Settings
+              _sectionHeader("Event Settings"),
+              _sectionCard(
+                children: [
+                  SwitchListTile(
+                    title: const Text("Is This Event Instructional?"),
+                    value: _instructional,
+                    onChanged: (value) =>
+                        setState(() => _instructional = value),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  if (isEditing)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 8),
+                      child: Text(
+                        "Current RSVPs: ${_rsvps.length}",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  _numberField(
+                    _maxAttendeesController,
+                    "Maximum Attendees",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Enter a max attendee limit";
                       }
+                      final max = int.tryParse(value);
+                      if (max == null) return "Enter a valid number";
+                      if (max < _rsvps.length) {
+                        return "Cannot be below current RSVPs (${_rsvps.length})";
+                      }
+                      return null;
                     },
                   ),
-                ),
-                validator: (value) =>
-                    value!.isEmpty ? 'Select a location' : null,
+                ],
+              ),
+              const SizedBox(height: 20),
+              //Date & Time
+              _sectionHeader("Date & Time"),
+              _sectionCard(
+                children: [
+                  TextFormField(
+                    controller: _dateTimeController,
+                    decoration: const InputDecoration(
+                      labelText: "Date & Time",
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.calendar_today),
+                    ),
+                    readOnly: true,
+                    onTap: _pickDateTime,
+                    validator: (v) =>
+                        v!.isEmpty ? "Select date & time" : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              //Location
+              _sectionHeader("Location"),
+              _sectionCard(
+                children: [
+                  _textField(_locationNameController, "Location Name"),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _locationController,
+                    decoration: InputDecoration(
+                      labelText: "Coordinates",
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.map),
+                        onPressed: () async {
+                          LatLng? initialLoc;
+                          final parts = _locationController.text.split(',');
+                          if (parts.length == 2) {
+                            try {
+                              initialLoc = LatLng(
+                                double.parse(parts[0].trim()),
+                                double.parse(parts[1].trim()),
+                              );
+                            } catch (_) {}
+                          }
+                          final selectedLocation = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  MapView(initialLocation: initialLoc),
+                            ),
+                          );
+                          if (selectedLocation != null) {
+                            setState(() {
+                              _locationController.text =
+                                  '${selectedLocation.latitude.toStringAsFixed(5)}, ${selectedLocation.longitude.toStringAsFixed(5)}';
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                    validator: (v) =>
+                        v!.isEmpty ? "Select a location" : null,
+                  ),
+                ],
               ),
               const SizedBox(height: 80),
             ],
@@ -477,6 +487,71 @@ class _EditEventViewState extends State<EditEventView> {
             ),
           ),
         ),
+      ),
+    );
+  }
+ //Widget Helpers
+  Widget _sectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionCard({required List<Widget> children}) {
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: children
+              .expand((widget) => [widget])
+              .toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _textField(TextEditingController c, String label,
+      {int maxLines = 1, FormFieldValidator<String>? validator}) {
+    return TextFormField(
+      controller: c,
+      validator: validator,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+
+  Widget _readOnlyField(TextEditingController c, String label) {
+    return TextFormField(
+      controller: c,
+      readOnly: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+
+  Widget _numberField(TextEditingController c, String label,
+      {FormFieldValidator<String>? validator}) {
+    return TextFormField(
+      controller: c,
+      keyboardType: TextInputType.number,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
       ),
     );
   }
