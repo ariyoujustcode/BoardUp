@@ -205,7 +205,7 @@ class _HomePageViewState extends State<HomePageView> {
                       _buildAuthButton(context),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   Row(
                     children: [
                       Expanded(
@@ -227,13 +227,13 @@ class _HomePageViewState extends State<HomePageView> {
                                   backgroundColor: Colors.white,
                                   foregroundColor: const Color(0xFF9D6FDD),
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 18,
+                                    horizontal: 18,
+                                    vertical: 12,
                                   ),
                                   elevation: 8,
                                   shadowColor: Colors.black.withOpacity(0.3),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                 ).copyWith(
                                   overlayColor: WidgetStateProperty.all(
@@ -243,7 +243,7 @@ class _HomePageViewState extends State<HomePageView> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       _AnimatedButton(
                         delay: 300,
                         child: Container(
@@ -263,7 +263,7 @@ class _HomePageViewState extends State<HomePageView> {
                                     0.15,
                                   ),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.all(16),
+                                  padding: const EdgeInsets.all(14),
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
@@ -273,13 +273,13 @@ class _HomePageViewState extends State<HomePageView> {
                                     Colors.white.withOpacity(0.1),
                                   ),
                                 ),
-                            child: const Icon(Icons.search, size: 24),
+                            child: const Icon(Icons.search, size: 20),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   Center(
                     child: TweenAnimationBuilder<double>(
                       duration: const Duration(milliseconds: 1500),
@@ -638,7 +638,7 @@ class _HomePageViewState extends State<HomePageView> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => widget.presenter.goToProfile(context),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -660,7 +660,7 @@ class _HomePageViewState extends State<HomePageView> {
                             : AssetImage(_profileImageUrl!) as ImageProvider)
                       : const AssetImage('assets/images/default_avatar.png'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 2),
                 const Icon(
                   Icons.arrow_drop_down,
                   color: Colors.white,
