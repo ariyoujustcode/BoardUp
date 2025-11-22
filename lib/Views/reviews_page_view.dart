@@ -14,16 +14,29 @@ class ReviewsPageView extends StatefulWidget {
 class _ReviewsPageState extends State<ReviewsPageView> implements ReviewsView {
   late ReviewsPresenter _presenter;
   String? _openGameName;
+  final List<GlobalKey> _tileKeys = [];
+  int? _openIndex;
 
-@override
+
+  @override
 void initState() {
   super.initState();
   _presenter = ReviewsPresenter(this);
   _openGameName = widget.openGameName;
 
   _presenter.loadGames().then((_) {
+    if (_openGameName != null) {
+      _openIndex = _presenter.games.indexWhere(
+        (g) => g.name.toLowerCase() == _openGameName!.toLowerCase(),
+      );
+    }
+
+    setState(() {}); // refresh so initial expansion works
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      expandGameIfNeeded();
+      if (_openIndex != null && _openIndex! >= 0) {
+        _scrollToGame(_openIndex!);
+      }
     });
   });
 }
@@ -57,6 +70,18 @@ void initState() {
     context,
     duration: const Duration(milliseconds: 300),
   );
+}
+
+void _scrollToGame(int index) {
+  final key = _tileKeys[index];
+  final context = key.currentContext;
+
+  if (context != null) {
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 400),
+    );
+  }
 }
 
  double _calculateAverageRating(List<Review> reviews) {
@@ -161,7 +186,8 @@ void initState() {
     child: Padding(
       padding: const EdgeInsets.all(12.0),
       child: ExpansionTile(
-        
+        key: _tileKeys[index],
+        initiallyExpanded: index == _openIndex,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -248,6 +274,8 @@ void initState() {
 
   @override
   Widget build(BuildContext context) {
+    _tileKeys.clear(); 
+    _tileKeys.addAll( List.generate(_presenter.games.length, (_) => GlobalKey()), );
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
