@@ -48,7 +48,7 @@ class MyGamesPresenter {
     try {
       view.showLoading();
       await repository.addGameToCollection(userId, game);
-      await loadGames(); // ✅ now this works
+      await loadGames(); 
     } catch (e) {
       view.showError('Failed to add game: $e');
     } finally {

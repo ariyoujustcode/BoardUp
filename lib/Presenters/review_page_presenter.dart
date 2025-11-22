@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../Models/reviews_page_model.dart';
 import '../reviews_repository.dart';
+import '../Views/reviews_page_view.dart';
 
 abstract class ReviewsView {
   void refresh();
@@ -24,6 +25,8 @@ class ReviewsPresenter {
       }
 
       view.refresh();
+
+      
     } catch (e) {
       view.showError("Failed to load games: $e");
     }
