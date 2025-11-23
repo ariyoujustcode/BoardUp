@@ -1,6 +1,8 @@
 
 
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class CreateClubPageModel {
   
 
@@ -10,8 +12,16 @@ class CreateClubPageModel {
 
 
   Future<void> createClubInFirebase(String currName, String currPicture, 
-List<String> currClubMembers, int currMax, String currDate, String currTime) async{
-    
+List<String> currClubMembers, int currMax, String currDate, String currTime, String owner) async{
+    FirebaseFirestore.instance.collection('clubs').doc('$currName').set({
+      'clubName' : currName, 
+      'clubPicture' : currPicture, 
+      'clubMembers' : currClubMembers, 
+      'maxMembers' : currMax, 
+      'meetingDate' : currDate, 
+      'meetingTime' : currTime, 
+      'owner' : owner, 
+    }); 
 
   
   }

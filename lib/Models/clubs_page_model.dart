@@ -3,16 +3,20 @@
 
 
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
 class clubDataHolder{
-  late String clubName = '';
-  late String clubPicture = ''; 
-  late List<String> clubMembers = [];
-  late int maxClubMembers = 0;
-  late String weeklyMeetUpDate = '';
-  late String weeklyMeetUpTime = ''; 
-  late String owner = ''; 
+  late String clubName;
+  late String clubPicture; 
+  late List<String> clubMembers;
+  late int maxClubMembers;
+  late String weeklyMeetUpDate;
+  late String weeklyMeetUpTime; 
+  late String owner; 
+
+  clubDataHolder({required this.clubName, required this.clubPicture, required this.clubMembers, 
+  required this.maxClubMembers, required this.weeklyMeetUpDate, required this.weeklyMeetUpTime, required this.owner});
   
 
 }
@@ -23,11 +27,35 @@ class clubDataHolder{
 
 class ClubsPageModel {
 
+  late List<clubDataHolder> clubData = []; 
   //constructor
   ClubsPageModel(); 
 
   Future<void> findClubDataInFirebase() async{
-    
+    try {
+      final collectionRefEvents = FirebaseFirestore.instance.collection(
+        'clubs',
+      );
+
+      final querySnapshotEvents = await collectionRefEvents.get();
+
+      print('query snapshot refrence: ${querySnapshotEvents.docs.length}');
+      clubData = querySnapshotEvents.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return clubDataHolder(
+          clubName: data['clubName']?.toString() ?? '',
+          clubPicture: data['clubPicture']?.toString() ?? '',
+          clubMembers: List<String>.from(data['clubMembers'] ?? []),
+          maxClubMembers: (data['maxMembers'] as num?)?.toInt() ?? 0,
+          weeklyMeetUpDate: data['meetingDate']?.toString() ?? '',
+          weeklyMeetUpTime: data['meetingTime']?.toString() ?? '',
+          owner: data['owner']?.toString() ?? '',
+        );
+      }).toList();
+    } catch (e) {
+      print('Error getting Games List: $e');
+    }
+  }
 
 
   }

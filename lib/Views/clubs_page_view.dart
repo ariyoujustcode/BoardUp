@@ -1,6 +1,7 @@
 
 
 
+import 'package:commit_crew_project/Models/clubs_page_model.dart';
 import 'package:commit_crew_project/Presenters/clubs_page_presenter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -26,11 +27,13 @@ class _club_page_view extends State<ClubsPageView>{
   late final ClubsPagePresenter _presenter = new ClubsPagePresenter();
   String? _currentUserId; 
   final _auth = FirebaseAuth.instance;
+  late List<clubDataHolder> clubData; 
 
   @override
   void initState() {
     super.initState();
     _currentUserId = _auth.currentUser?.uid;
+    
 
   }
 

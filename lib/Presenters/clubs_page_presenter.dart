@@ -13,6 +13,11 @@ void navigateToCreateClub ( ) {
 
 }
 
+List<clubDataHolder> getClubs () {
+  
+
+}
+
 
 
 }

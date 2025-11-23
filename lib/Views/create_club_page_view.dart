@@ -2,6 +2,7 @@ import 'dart:core';
 
 import 'package:commit_crew_project/Presenters/create_club_page_presenter.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 
 
@@ -31,16 +32,21 @@ class _create_club_page_view extends State<CreateClubPageView> {
 
   final List<int> numbers = List.generate(100, (index) => index + 1); 
 
-  late final CreateClubPagePresenter _presenter = new CreateClubPagePresenter(); 
+  late final CreateClubPagePresenter _presenter; 
+  String? _currentUserId; 
+  final _auth = FirebaseAuth.instance;
+
   
   @override
   void initState() {
+    _presenter = new CreateClubPagePresenter(); 
+    _currentUserId = _auth.currentUser?.uid;
 
   }
 
   void CreateClub() {
     _presenter.createClubInFirebase(clubName, clubPicture, 
-              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime); 
+              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString()); 
   }
   
   
