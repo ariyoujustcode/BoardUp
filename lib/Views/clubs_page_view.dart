@@ -33,7 +33,8 @@ class _club_page_view extends State<ClubsPageView>{
   void initState() {
     super.initState();
     _currentUserId = _auth.currentUser?.uid;
-    
+    clubData = _presenter.getClubs(); 
+
 
   }
 
@@ -57,7 +58,7 @@ class _club_page_view extends State<ClubsPageView>{
             children: [
               Expanded(child: ListView(
                 children: [
-                  Card( 
+                  ...clubData.map((club) => Card( 
                     elevation: 4, 
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12), 
@@ -68,7 +69,7 @@ class _club_page_view extends State<ClubsPageView>{
                         ClipRRect(
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(12)), 
                           child: Image.network(
-                            event.getimageURL(), 
+                            club.clubPicture, 
                             height: 150, 
                             width: double.infinity, 
                             fit: BoxFit.cover, 
@@ -78,19 +79,41 @@ class _club_page_view extends State<ClubsPageView>{
                         Padding(
                           padding: const EdgeInsets.all(12.0),
                           child: Text(
-                            event.title,
+                            club.clubName,
                             style: const TextStyle( 
                               fontSize: 18, 
                               fontWeight: FontWeight.w600, 
                             ), 
                             ),
                           ),
+                          Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Text(
+                            'Members: ${club.clubMembers.length} / ${club.maxClubMembers}',
+                            style: const TextStyle( 
+                              fontSize: 18, 
+                              fontWeight: FontWeight.w600, 
+                            ), 
+                            ),
+                          ),
+
                           //add an if statement that will check if the current user is in the club or not 
                           //so that we know if the button should be join or leave club
                           ElevatedButton(
                             onPressed: onPressed, 
                             child: Text('Join Club'), 
                           ), 
+                          Row(
+                            children: [
+                              Spacer(), 
+                              ElevatedButton(
+                                onPressed: onPressed,
+                                child: Text('Join Club'), 
+                              )
+
+                            ]
+
+                          )
                       ]
                       ), 
                      

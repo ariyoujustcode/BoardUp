@@ -14,7 +14,8 @@ void navigateToCreateClub ( ) {
 }
 
 List<clubDataHolder> getClubs () {
-  
+  _clubsPageModel.findClubDataInFirebase(); 
+  return _clubsPageModel.getClubList(); 
 
 }
 

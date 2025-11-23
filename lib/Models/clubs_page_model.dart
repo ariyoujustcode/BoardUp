@@ -56,13 +56,11 @@ class ClubsPageModel {
       print('Error getting Games List: $e');
     }
   }
+      //getters
+  List<clubDataHolder> getClubList () {
+    return clubData; 
+  }
 
 
   }
 
-  Future<void> createFirebaseEvent() async{
-
-  }
-
-
-}
