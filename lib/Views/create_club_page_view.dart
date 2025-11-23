@@ -1,3 +1,5 @@
+import 'dart:core';
+
 import 'package:commit_crew_project/Presenters/create_club_page_presenter.dart';
 import 'package:flutter/material.dart';
 
@@ -25,6 +27,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
   late int maxClubMembers = 0; 
   late String weeklyMeetUpDate = ''; 
   late String weeklyMeetUpTime = ''; 
+  late String owner = ''; 
 
   final List<int> numbers = List.generate(100, (index) => index + 1); 
 
