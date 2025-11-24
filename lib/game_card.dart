@@ -7,6 +7,7 @@ class GameCard extends StatefulWidget {
   final int index;
 
   const GameCard({
+    super.key,
     required this.game,
     required this.isDark,
     required this.onTap,
@@ -60,10 +61,12 @@ class GameCardState extends State<GameCard>
           child: InkWell(
             onTap: widget.onTap,
             borderRadius: BorderRadius.circular(16),
-            splashColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            splashColor: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.1),
             highlightColor: Theme.of(
               context,
-            ).colorScheme.primary.withOpacity(0.05),
+            ).colorScheme.primary.withValues(alpha: 0.05),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: 220,
@@ -72,17 +75,21 @@ class GameCardState extends State<GameCard>
                 color: widget.isDark ? const Color(0xFF1E1E1E) : Colors.white,
                 border: Border.all(
                   color: _isHovered
-                      ? Theme.of(context).colorScheme.primary.withOpacity(0.5)
+                      ? Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.5)
                       : widget.isDark
-                      ? Colors.white.withOpacity(0.05)
-                      : Colors.black.withOpacity(0.05),
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.05),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: _isHovered
-                        ? Theme.of(context).colorScheme.primary.withOpacity(0.2)
-                        : Colors.black.withOpacity(0.06),
+                        ? Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.2)
+                        : Colors.black.withValues(alpha: 0.06),
                     blurRadius: _isHovered ? 20 : 8,
                     spreadRadius: _isHovered ? 2 : 0,
                     offset: Offset(0, _isHovered ? 8 : 4),
@@ -123,8 +130,8 @@ class GameCardState extends State<GameCard>
                                   end: Alignment.bottomCenter,
                                   colors: [
                                     Colors.transparent,
-                                    Colors.black.withOpacity(0.3),
-                                    Colors.black.withOpacity(0.7),
+                                    Colors.black.withValues(alpha: 0.3),
+                                    Colors.black.withValues(alpha: 0.7),
                                   ],
                                   stops: const [0.0, 0.5, 1.0],
                                 ),
@@ -145,13 +152,13 @@ class GameCardState extends State<GameCard>
                               ),
                               decoration: BoxDecoration(
                                 color: _isHovered
-                                    ? Colors.black.withOpacity(0.7)
-                                    : Colors.black.withOpacity(0.5),
+                                    ? Colors.black.withValues(alpha: 0.7)
+                                    : Colors.black.withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: _isHovered
-                                      ? Colors.white.withOpacity(0.3)
-                                      : Colors.white.withOpacity(0.1),
+                                      ? Colors.white.withValues(alpha: 0.3)
+                                      : Colors.white.withValues(alpha: 0.1),
                                   width: 1,
                                 ),
                               ),
@@ -217,7 +224,7 @@ class GameCardState extends State<GameCard>
           end: Alignment.bottomRight,
           colors: [
             Theme.of(context).colorScheme.primary,
-            Theme.of(context).colorScheme.primary.withOpacity(0.7),
+            Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
           ],
         ),
       ),
@@ -225,7 +232,7 @@ class GameCardState extends State<GameCard>
         child: Icon(
           Icons.casino,
           size: _isHovered ? 48 : 40,
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withValues(alpha: 0.9),
         ),
       ),
     );
