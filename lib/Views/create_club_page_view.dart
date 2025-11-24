@@ -154,7 +154,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   }),
                   
                   
-                   
+                  
                 },
                 decoration: InputDecoration(
                   hintText: "Days of weekly meetup?", 

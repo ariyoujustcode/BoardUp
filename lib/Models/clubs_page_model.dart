@@ -99,6 +99,8 @@ class ClubsPageModel {
 
   void addClubMember(String? newMember, clubDataHolder currentClub) {
     if(newMember != '') {
+      String memberHolder = newMember ?? ''; 
+      currentClub.clubMembers.add(memberHolder); 
       addClubMemberToList(newMember.toString(), currentClub); 
       FirebaseFirestore.instance
       .collection('clubs')
