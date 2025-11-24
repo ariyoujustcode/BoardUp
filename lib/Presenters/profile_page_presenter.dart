@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Models/user_profile_model.dart';
+import '../Views/navigation_bar.dart';
 import '../profile_page_repository.dart';
 import '../Presenters/events_page_presenter.dart';
 import '../Models/event_model.dart';
@@ -166,18 +167,17 @@ class ProfilePagePresenter {
     onProfileUpdated();
   }
 
+  //Add a sign out button
   Future<void> signOut(BuildContext context) async {
     try {
       await FirebaseAuth.instance.signOut();
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/authentication',
-        (route) => false,
-      );
+      if (context.mounted) {
+        AppNavigationBar.changeTab(context, 0);
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign out failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Sign out failed: $e')));
     }
   }
 

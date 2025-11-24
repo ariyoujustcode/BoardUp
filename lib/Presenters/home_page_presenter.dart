@@ -1,23 +1,18 @@
-import 'package:commit_crew_project/Views/games_page_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../Views/navigation_bar.dart';
 
 class HomePagePresenter {
-  void goToAuthentication(BuildContext context) {
-    Navigator.pushNamed(context, '/authentication');
-  }
-
-  void goToSettings(BuildContext context) {
-    Navigator.pushNamed(context, '/settings');
-  }
-
   void goToProfile(BuildContext context) {
-    Navigator.pushNamed(context, '/profile');
+    AppNavigationBar.changeTab(context, 4);
+  }
+
+  void goToAuthentication(BuildContext context) {
+    AppNavigationBar.changeTab(context, 4);
   }
 
   void goToMyGames(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -28,26 +23,22 @@ class HomePagePresenter {
       return;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => MyGamesPage(
-          userId: user.uid, // pass runtime UID
-          title: 'My Games',
-        ),
-      ),
-    );
+    // Games is already at index 1 in the navbar
+    AppNavigationBar.changeTab(context, 1);
   }
 
   void goToSearchPage(BuildContext context) {
-    Navigator.pushNamed(context, '/search'); 
+    // Navigate to search as a separate page since it's not in navbar
+    Navigator.pushNamed(context, '/search');
   }
 
   void goToReviews(BuildContext context) {
-    Navigator.pushNamed(context, '/reviews');
+    // Reviews is at index 3 in the navbar
+    AppNavigationBar.changeTab(context, 3);
   }
 
   void goToEvents(BuildContext context) {
-    Navigator.pushNamed(context, '/events');
+    // Events is at index 2 in the navbar
+    AppNavigationBar.changeTab(context, 2);
   }
 }

@@ -239,7 +239,7 @@ class _SearchBarPageState extends State<SearchBarPageView> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => ProfilePageView(userId: user.userId),
+                              builder: (_) => ProfilePageView(title: 'Profile Page', userId: user.userId),
                             ),
                           );
                         },
