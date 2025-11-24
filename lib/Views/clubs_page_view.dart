@@ -142,8 +142,8 @@ class _club_page_view extends State<ClubsPageView>{
                                   onPressed: () {NavigateToEditPage(club);}, 
                                   child: Text('Edit Club'), 
                                   ), 
-
-                                if(_presenter.getIsAlreadyMember(_currentUserId, club)) 
+                            
+                                if(_presenter.getIsAlreadyMember(_currentUserId, club) || club.clubMembers.length < club.maxClubMembers) 
                                 ElevatedButton(
                                   onPressed: () => _presenter.joinClub(_currentUserId ,club),
                                   child: Text('Join Club'), 
