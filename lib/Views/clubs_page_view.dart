@@ -43,6 +43,19 @@ class _club_page_view extends State<ClubsPageView>{
   }
 
   
+  void NavigateToEditPage(clubDataHolder currClub) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => CreateClubPageView(
+        currClub: currClub,
+        ),)
+      );
+
+      setState(() {
+        clubData = _presenter.getClubs(); 
+      });
+  }
+
 
 
   void NavigateToCreatePage() async{
@@ -119,18 +132,28 @@ class _club_page_view extends State<ClubsPageView>{
 
                           //add an if statement that will check if the current user is in the club or not 
                           //so that we know if the button should be join or leave club 
-                          Row(
-                            children: [
-                              Spacer(), 
-                              ElevatedButton(
-                                onPressed: () => _presenter.joinClub(_currentUserId ,club),
-                                child: Text('Join Club'), 
-                              )
+                          
+                          
+                            Row(
+                              children: [
+                                Spacer(),
+                                if(_presenter.getIsOwner(_currentUserId, club))
+                                ElevatedButton(
+                                  onPressed: () {NavigateToEditPage(club);}, 
+                                  child: Text('Edit Club'), 
+                                  ), 
 
-                            ]
+                                if(_presenter.getIsAlreadyMember(_currentUserId, club)) 
+                                ElevatedButton(
+                                  onPressed: () => _presenter.joinClub(_currentUserId ,club),
+                                  child: Text('Join Club'), 
+                                ), 
+
+
+                              ]
                             
 
-                          )
+                            )
                       ]
                       ), 
                      
@@ -147,7 +170,7 @@ class _club_page_view extends State<ClubsPageView>{
       
       ), 
 
-
+      
       floatingActionButton: _currentUserId != null
           ? FloatingActionButton.extended(
         onPressed: () {NavigateToCreatePage();}, 

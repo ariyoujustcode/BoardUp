@@ -30,6 +30,7 @@ class ClubsPageModel {
   late List<clubDataHolder> clubData = []; 
   //constructor
   ClubsPageModel(); 
+  
 
   Future<List<clubDataHolder>> loadClubs() async{
     try {
@@ -114,6 +115,35 @@ class ClubsPageModel {
     
   }
 
+
+bool isAlreadyMember(String? member, clubDataHolder data) {
+  bool isMember = false; 
+  if(member == null) {
+    
+  }
+  else{
+    for(int i = 0; i < data.clubMembers.length; i++) {
+      if(i == member) {
+        isMember = true; 
+      }
+    }
+  }
+  return isMember;
+}
+
+bool isOwner (String? currOwner, clubDataHolder currClub) {
+  bool isCurrOwner = false; 
+  if(currOwner == null){
+
+  }
+  else{
+    if (currOwner == currClub.owner) {
+      isCurrOwner = true; 
+  
+    }
+  }
+  return isCurrOwner; 
+}
 
   }
 

@@ -30,7 +30,8 @@ class _create_club_page_view extends State<CreateClubPageView> {
   late String weeklyMeetUpDate = ''; 
   late String weeklyMeetUpTime = ''; 
   late String owner = ''; 
-
+  clubDataHolder? club; 
+ 
 
   _create_club_page_view(clubDataHolder? currentClub) {
     if(currentClub == null) {
@@ -43,12 +44,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
       owner = ''; 
     }
     else {
-      clubName = currentClub.clubName; 
-      clubPicture = currentClub.clubPicture; 
-      clubMembers = currentClub.clubMembers;
-      maxClubMembers = currentClub.maxClubMembers; 
-      weeklyMeetUpDate = currentClub.weeklyMeetUpDate; 
-      weeklyMeetUpTime = currentClub.weeklyMeetUpTime; 
+      club = currentClub;  
       
     }
   }
@@ -65,7 +61,21 @@ class _create_club_page_view extends State<CreateClubPageView> {
     _presenter = new CreateClubPagePresenter(); 
     _currentUserId = _auth.currentUser?.uid;
     numbers = List.generate(100, (index) => index + 1); 
-    maxClubMembers = 1; 
+    maxClubMembers = 1;
+    if(club != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_)async{
+      setState(() {
+        clubName = club?.clubName ?? ''; 
+        clubPicture = club?.clubPicture ?? '';
+        clubMembers = club?.clubMembers ?? [];
+        maxClubMembers = club?.maxClubMembers ?? 1;
+        weeklyMeetUpDate = club?.weeklyMeetUpDate ?? '';
+        weeklyMeetUpTime = club?.weeklyMeetUpTime ?? '';
+        owner = club?.owner ?? ''; 
+
+      });
+    }); 
+    }
 
   }
 
@@ -115,7 +125,13 @@ class _create_club_page_view extends State<CreateClubPageView> {
                 decoration: InputDecoration(
                   hintText: "image URL", 
                 ),
-              ), DropdownButton(
+              ), 
+              Row(
+              children: [ 
+                
+                Text('Max Members Allowed: '), 
+                
+                DropdownButton(
                 value: maxClubMembers,
                 hint: Text('select Max Members'), 
                 items: numbers.map((num) {
@@ -129,8 +145,8 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   });
                   
                 },
-
-              ), TextField(
+            
+              ),] ),  TextField(
                 onChanged:(dateChange) =>  {
                   setState(() {
                     weeklyMeetUpDate = dateChange; 

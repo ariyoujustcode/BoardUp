@@ -22,8 +22,17 @@ List<clubDataHolder> getClubs () {
 }
 
 void joinClub(String? member, clubDataHolder data) {
+  
   _clubsPageModel.addClubMember(member, data); 
 
+}
+
+bool getIsAlreadyMember(String? currMember, clubDataHolder currData) {
+  return _clubsPageModel.isAlreadyMember(currMember, currData); 
+}
+
+bool getIsOwner(String? ownerId, clubDataHolder currData) {
+  return _clubsPageModel.isOwner(ownerId, currData); 
 }
 
 
