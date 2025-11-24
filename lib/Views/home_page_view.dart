@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Presenters/home_page_presenter.dart';
 import '../Models/event_model.dart';
+import '../animated_button.dart';
 import '../events_repository.dart';
 import '../board_games_repository.dart';
 import '../Models/game_model.dart';
+import '../game_card.dart';
 
 import '../profile_page_repository.dart';
 
@@ -149,15 +151,15 @@ class _HomePageViewState extends State<HomePageView> {
           child: Opacity(
             opacity: value,
             child: Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    const Color(0xFF6B5B95),
-                    const Color(0xFF8B7BA8),
-                    const Color(0xFF9D6FDD).withOpacity(0.8),
+                    Color(0xFF6B5B95),
+                    Color(0xFF8B7BA8),
+                    Color(0xFF9D6FDD),
                   ],
                 ),
                 boxShadow: [
@@ -171,160 +173,137 @@ class _HomePageViewState extends State<HomePageView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Hero(
-                            tag: 'logo',
-                            child: Image.asset(
-                              'assets/images/BoardUp.png',
-                              height: 48,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                      ),
-                      ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: [Colors.white, Colors.white.withOpacity(0.8)],
-                        ).createShader(bounds),
-                        child: const Text(
-                          'BoardUp',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 40,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -1,
-                          ),
-                        ),
-                      ),
-                      _buildAuthButton(context),
-                    ],
-                  ),
+                  _buildHeader(context),
                   const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _AnimatedButton(
-                          delay: 200,
-                          child: ElevatedButton.icon(
-                            onPressed: () =>
-                                widget.presenter.goToEvents(context),
-                            icon: const Icon(Icons.event, size: 20),
-                            label: const Text(
-                              'Browse Events',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            style:
-                                ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF9D6FDD),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 12,
-                                  ),
-                                  elevation: 8,
-                                  shadowColor: Colors.black.withOpacity(0.3),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ).copyWith(
-                                  overlayColor: WidgetStateProperty.all(
-                                    const Color(0xFF9D6FDD).withOpacity(0.1),
-                                  ),
-                                ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _AnimatedButton(
-                        delay: 300,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.3),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: ElevatedButton(
-                            onPressed: () =>
-                                widget.presenter.goToSearchPage(context),
-                            style:
-                                ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white.withOpacity(
-                                    0.15,
-                                  ),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.all(14),
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ).copyWith(
-                                  overlayColor: WidgetStateProperty.all(
-                                    Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                            child: const Icon(Icons.search, size: 20),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildActionButtons(context),
                   const SizedBox(height: 18),
-                  Center(
-                    child: TweenAnimationBuilder<double>(
-                      duration: const Duration(milliseconds: 1500),
-                      tween: Tween(begin: 0.0, end: 1.0),
-                      curve: Curves.easeOut,
-                      builder: (context, tagValue, child) {
-                        return Transform.scale(
-                          scale: 0.8 + (0.2 * tagValue),
-                          child: Opacity(
-                            opacity: tagValue,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Text(
-                                'Play. Host. Enjoy.',
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.95),
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.5,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  _buildTagline(),
                 ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Hero(
+          tag: 'logo',
+          child: Image.asset(
+            'assets/images/BoardUp.png',
+            height: 48,
+            fit: BoxFit.contain,
+          ),
+        ),
+        const Text(
+          'BoardUp',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 48,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1,
+          ),
+        ),
+        _buildAuthButton(context),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: AnimatedButton(
+            delay: 200,
+            child: ElevatedButton.icon(
+              onPressed: () => widget.presenter.goToEvents(context),
+              icon: const Icon(Icons.event, size: 20),
+              label: const Text(
+                'Browse Events',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF9D6FDD),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                elevation: 8,
+                shadowColor: Colors.black26,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        AnimatedButton(
+          delay: 300,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white30, width: 1.5),
+            ),
+            child: ElevatedButton(
+              onPressed: () => widget.presenter.goToSearchPage(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white12,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(14),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Icon(Icons.search, size: 20),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTagline() {
+    return Center(
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 1500),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOut,
+        builder: (context, value, child) {
+          return Transform.scale(
+            scale: 0.8 + (0.2 * value),
+            child: Opacity(
+              opacity: value,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white24, width: 1),
+                ),
+                child: const Text(
+                  'Play. Host. Enjoy.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -437,7 +416,7 @@ class _HomePageViewState extends State<HomePageView> {
                     padding: EdgeInsets.only(
                       right: index < _boardGames.length - 1 ? 12 : 0,
                     ),
-                    child: _GameCard(
+                    child: GameCard(
                       game: game,
                       isDark: isDark,
                       onTap: () => _showGameDetails(game),
@@ -640,7 +619,7 @@ class _HomePageViewState extends State<HomePageView> {
           onTap: () => widget.presenter.goToProfile(context),
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
@@ -653,7 +632,7 @@ class _HomePageViewState extends State<HomePageView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
-                  radius: 20,
+                  radius: 18,
                   backgroundImage: _profileImageUrl != null
                       ? (_profileImageUrl!.startsWith('http')
                             ? NetworkImage(_profileImageUrl!)
@@ -664,7 +643,7 @@ class _HomePageViewState extends State<HomePageView> {
                 const Icon(
                   Icons.arrow_drop_down,
                   color: Colors.white,
-                  size: 20,
+                  size: 18,
                 ),
               ],
             ),
@@ -677,7 +656,7 @@ class _HomePageViewState extends State<HomePageView> {
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: const Color(0xFF9D6FDD),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -686,11 +665,11 @@ class _HomePageViewState extends State<HomePageView> {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.login, size: 18),
-            SizedBox(width: 6),
+            Icon(Icons.login, size: 16),
+            SizedBox(width: 4),
             Text(
               'Sign In',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -1193,276 +1172,6 @@ class _HomePageViewState extends State<HomePageView> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedButton extends StatefulWidget {
-  final Widget child;
-  final int delay;
-
-  const _AnimatedButton({required this.child, this.delay = 0});
-
-  @override
-  State<_AnimatedButton> createState() => _AnimatedButtonState();
-}
-
-class _AnimatedButtonState extends State<_AnimatedButton> {
-  bool _isVisible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) {
-        setState(() => _isVisible = true);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: _isVisible ? 1.0 : 0.8,
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutBack,
-      child: AnimatedOpacity(
-        opacity: _isVisible ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 400),
-        child: widget.child,
-      ),
-    );
-  }
-}
-
-class _GameCard extends StatefulWidget {
-  final dynamic game;
-  final bool isDark;
-  final VoidCallback onTap;
-  final int index;
-
-  const _GameCard({
-    required this.game,
-    required this.isDark,
-    required this.onTap,
-    required this.index,
-  });
-
-  @override
-  State<_GameCard> createState() => _GameCardState();
-}
-
-class _GameCardState extends State<_GameCard>
-    with SingleTickerProviderStateMixin {
-  bool _isHovered = false;
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 1.05,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) {
-        setState(() => _isHovered = true);
-        _controller.forward();
-      },
-      onExit: (_) {
-        setState(() => _isHovered = false);
-        _controller.reverse();
-      },
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(16),
-            splashColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-            highlightColor: Theme.of(
-              context,
-            ).colorScheme.primary.withOpacity(0.05),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 220,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: widget.isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                border: Border.all(
-                  color: _isHovered
-                      ? Theme.of(context).colorScheme.primary.withOpacity(0.5)
-                      : widget.isDark
-                      ? Colors.white.withOpacity(0.05)
-                      : Colors.black.withOpacity(0.05),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: _isHovered
-                        ? Theme.of(context).colorScheme.primary.withOpacity(0.2)
-                        : Colors.black.withOpacity(0.06),
-                    blurRadius: _isHovered ? 20 : 8,
-                    spreadRadius: _isHovered ? 2 : 0,
-                    offset: Offset(0, _isHovered ? 8 : 4),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: SizedBox.expand(
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Image or fallback
-                          if (widget.game.imageUrl != null &&
-                              widget.game.imageUrl!.isNotEmpty)
-                            AnimatedScale(
-                              scale: _isHovered ? 1.1 : 1.0,
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeOut,
-                              child: Image.network(
-                                widget.game.imageUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (c, e, s) =>
-                                    _buildFallbackIcon(context),
-                              ),
-                            )
-                          else
-                            _buildFallbackIcon(context),
-
-                          // Gradient overlay
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Colors.black.withOpacity(0.3),
-                                    Colors.black.withOpacity(0.7),
-                                  ],
-                                  stops: const [0.0, 0.5, 1.0],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // Title
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            bottom: 12,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _isHovered
-                                    ? Colors.black.withOpacity(0.7)
-                                    : Colors.black.withOpacity(0.5),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: _isHovered
-                                      ? Colors.white.withOpacity(0.3)
-                                      : Colors.white.withOpacity(0.1),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      '${widget.game.name}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: _isHovered
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        fontSize: _isHovered ? 15 : 14,
-                                        letterSpacing: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                  if (_isHovered)
-                                    TweenAnimationBuilder<double>(
-                                      duration: const Duration(
-                                        milliseconds: 200,
-                                      ),
-                                      tween: Tween(begin: 0.0, end: 1.0),
-                                      builder: (context, value, child) {
-                                        return Transform.translate(
-                                          offset: Offset(4 * value, 0),
-                                          child: Opacity(
-                                            opacity: value,
-                                            child: const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: Colors.white,
-                                              size: 14,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFallbackIcon(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Theme.of(context).colorScheme.primary,
-            Theme.of(context).colorScheme.primary.withOpacity(0.7),
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.casino,
-          size: _isHovered ? 48 : 40,
-          color: Colors.white.withOpacity(0.9),
         ),
       ),
     );

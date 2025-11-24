@@ -8,12 +8,10 @@ class FirebaseBoardGamesRepository {
   Future<List<Game>> fetchBoardGames() async {
     try {
       final snapshot = await _boardGamesRef.get();
-      debugPrint('boardGames snapshot size: ${snapshot.size}');
       return snapshot.docs
           .map((doc) => Game.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e, st) {
-      debugPrint('fetchBoardGames error: $e');
       debugPrintStack(stackTrace: st);
       rethrow;
     }
