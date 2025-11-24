@@ -2,6 +2,7 @@ import 'package:commit_crew_project/Views/navigation_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'Views/Search_Bar_Page_view.dart';
 import 'firebase_options.dart';
 import 'settings_repository.dart';
 
@@ -63,6 +64,9 @@ class MyAppState extends State<MyApp> {
       darkTheme: ThemeData.dark(),
       themeMode: _themeMode,
       home: AppNavigationBar(onThemeChanged: _toggleDarkMode),
+      routes: {
+        '/search': (context) => const SearchBarPageView(title: 'Search Page'),
+      },
     );
   }
 }

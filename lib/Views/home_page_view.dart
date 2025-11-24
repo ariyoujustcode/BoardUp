@@ -151,15 +151,15 @@ class _HomePageViewState extends State<HomePageView> {
           child: Opacity(
             opacity: value,
             child: Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    const Color(0xFF6B5B95),
-                    const Color(0xFF8B7BA8),
-                    const Color(0xFF9D6FDD).withOpacity(0.8),
+                    Color(0xFF6B5B95),
+                    Color(0xFF8B7BA8),
+                    Color(0xFF9D6FDD),
                   ],
                 ),
                 boxShadow: [
@@ -173,160 +173,137 @@ class _HomePageViewState extends State<HomePageView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Hero(
-                            tag: 'logo',
-                            child: Image.asset(
-                              'assets/images/BoardUp.png',
-                              height: 48,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                      ),
-                      ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: [Colors.white, Colors.white.withOpacity(0.8)],
-                        ).createShader(bounds),
-                        child: const Text(
-                          'BoardUp',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 40,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -1,
-                          ),
-                        ),
-                      ),
-                      _buildAuthButton(context),
-                    ],
-                  ),
+                  _buildHeader(context),
                   const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AnimatedButton(
-                          delay: 200,
-                          child: ElevatedButton.icon(
-                            onPressed: () =>
-                                widget.presenter.goToEvents(context),
-                            icon: const Icon(Icons.event, size: 20),
-                            label: const Text(
-                              'Browse Events',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            style:
-                                ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF9D6FDD),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 12,
-                                  ),
-                                  elevation: 8,
-                                  shadowColor: Colors.black.withOpacity(0.3),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ).copyWith(
-                                  overlayColor: WidgetStateProperty.all(
-                                    const Color(0xFF9D6FDD).withOpacity(0.1),
-                                  ),
-                                ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      AnimatedButton(
-                        delay: 300,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.3),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: ElevatedButton(
-                            onPressed: () =>
-                                widget.presenter.goToSearchPage(context),
-                            style:
-                                ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white.withOpacity(
-                                    0.15,
-                                  ),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.all(14),
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ).copyWith(
-                                  overlayColor: WidgetStateProperty.all(
-                                    Colors.white.withOpacity(0.1),
-                                  ),
-                                ),
-                            child: const Icon(Icons.search, size: 20),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildActionButtons(context),
                   const SizedBox(height: 18),
-                  Center(
-                    child: TweenAnimationBuilder<double>(
-                      duration: const Duration(milliseconds: 1500),
-                      tween: Tween(begin: 0.0, end: 1.0),
-                      curve: Curves.easeOut,
-                      builder: (context, tagValue, child) {
-                        return Transform.scale(
-                          scale: 0.8 + (0.2 * tagValue),
-                          child: Opacity(
-                            opacity: tagValue,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Text(
-                                'Play. Host. Enjoy.',
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.95),
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.5,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  _buildTagline(),
                 ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Hero(
+          tag: 'logo',
+          child: Image.asset(
+            'assets/images/BoardUp.png',
+            height: 48,
+            fit: BoxFit.contain,
+          ),
+        ),
+        const Text(
+          'BoardUp',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 48,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1,
+          ),
+        ),
+        _buildAuthButton(context),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: AnimatedButton(
+            delay: 200,
+            child: ElevatedButton.icon(
+              onPressed: () => widget.presenter.goToEvents(context),
+              icon: const Icon(Icons.event, size: 20),
+              label: const Text(
+                'Browse Events',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF9D6FDD),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                elevation: 8,
+                shadowColor: Colors.black26,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        AnimatedButton(
+          delay: 300,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white30, width: 1.5),
+            ),
+            child: ElevatedButton(
+              onPressed: () => widget.presenter.goToSearchPage(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white12,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(14),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Icon(Icons.search, size: 20),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTagline() {
+    return Center(
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 1500),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOut,
+        builder: (context, value, child) {
+          return Transform.scale(
+            scale: 0.8 + (0.2 * value),
+            child: Opacity(
+              opacity: value,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white24, width: 1),
+                ),
+                child: const Text(
+                  'Play. Host. Enjoy.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -642,7 +619,7 @@ class _HomePageViewState extends State<HomePageView> {
           onTap: () => widget.presenter.goToProfile(context),
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
@@ -655,7 +632,7 @@ class _HomePageViewState extends State<HomePageView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
-                  radius: 20,
+                  radius: 18,
                   backgroundImage: _profileImageUrl != null
                       ? (_profileImageUrl!.startsWith('http')
                             ? NetworkImage(_profileImageUrl!)
@@ -666,7 +643,7 @@ class _HomePageViewState extends State<HomePageView> {
                 const Icon(
                   Icons.arrow_drop_down,
                   color: Colors.white,
-                  size: 20,
+                  size: 18,
                 ),
               ],
             ),
@@ -679,7 +656,7 @@ class _HomePageViewState extends State<HomePageView> {
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: const Color(0xFF9D6FDD),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -688,11 +665,11 @@ class _HomePageViewState extends State<HomePageView> {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.login, size: 18),
-            SizedBox(width: 6),
+            Icon(Icons.login, size: 16),
+            SizedBox(width: 4),
             Text(
               'Sign In',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         ),
