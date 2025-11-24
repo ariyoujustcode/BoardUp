@@ -15,4 +15,9 @@ List<String> clubMembers, int max, String date, String time, String owner) async
     _model.createClubInFirebase(name, picture, clubMembers, max, date, time, owner);
   }
 
+  void EditClubInFirebase(String oldName, String newName, String picture, 
+  List<String> clubMembers, intMax, String date, String time, String owner) async {
+    _model.editClubInFirebase(oldName, newName, picture, clubMembers, intMax, date, time, owner); 
+  }
+
 }

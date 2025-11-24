@@ -33,11 +33,23 @@ class _club_page_view extends State<ClubsPageView>{
   @override
   void initState() {
     super.initState();
-    _currentUserId = _auth.currentUser?.uid;
     WidgetsBinding.instance.addPostFrameCallback((_)async{
       final data = await _presenter.LoadClubs();
       setState(() {
         clubData = data; 
+        _currentUserId = _auth.currentUser?.uid;
+
+      });
+    }); 
+  }
+
+  void refreshPage() {
+    WidgetsBinding.instance.addPostFrameCallback((_)async{
+      final data = await _presenter.LoadClubs();
+      setState(() {
+        clubData = data; 
+        _currentUserId = _auth.currentUser?.uid;
+
       });
     }); 
   }
@@ -89,6 +101,7 @@ class _club_page_view extends State<ClubsPageView>{
           child: Column(
 
             children: [
+              ElevatedButton(onPressed: refreshPage, child: Text('refresh')),
               Expanded(child: ListView(
                 children: [
                   ...clubData.map((club) => Card( 
@@ -143,9 +156,12 @@ class _club_page_view extends State<ClubsPageView>{
                                   child: Text('Edit Club'), 
                                   ), 
                             
-                                if(_presenter.getIsAlreadyMember(_currentUserId, club) || club.clubMembers.length < club.maxClubMembers) 
+                                if(!_presenter.getIsAlreadyMember(_currentUserId, club) && club.clubMembers.length < club.maxClubMembers) 
                                 ElevatedButton(
-                                  onPressed: () => _presenter.joinClub(_currentUserId ,club),
+                                  onPressed: () => setState(() {
+                                    _presenter.joinClub(_currentUserId ,club);
+                                  }),
+                              
                                   child: Text('Join Club'), 
                                 ), 
 

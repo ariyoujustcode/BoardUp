@@ -93,15 +93,11 @@ class ClubsPageModel {
 
   }
 
-  void addClubMemberToList(String newMember, clubDataHolder currentClub) {
-    currentClub.clubMembers.add(newMember); 
-  }
 
   void addClubMember(String? newMember, clubDataHolder currentClub) {
     if(newMember != '') {
       String memberHolder = newMember ?? ''; 
       currentClub.clubMembers.add(memberHolder); 
-      addClubMemberToList(newMember.toString(), currentClub); 
       FirebaseFirestore.instance
       .collection('clubs')
       .doc(currentClub.clubName)
@@ -124,11 +120,10 @@ bool isAlreadyMember(String? member, clubDataHolder data) {
     
   }
   else{
-    for(int i = 0; i < data.clubMembers.length; i++) {
-      if(i == member) {
+      if(data.clubMembers.contains(member)) {
         isMember = true; 
       }
-    }
+    
   }
   return isMember;
 }

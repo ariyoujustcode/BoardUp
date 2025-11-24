@@ -31,6 +31,9 @@ class _create_club_page_view extends State<CreateClubPageView> {
   late String weeklyMeetUpTime = ''; 
   late String owner = ''; 
   clubDataHolder? club; 
+  late bool checkIfEditing = false; 
+  late String oldName;
+  late String dateChanged;
  
 
   _create_club_page_view(clubDataHolder? currentClub) {
@@ -42,9 +45,14 @@ class _create_club_page_view extends State<CreateClubPageView> {
       weeklyMeetUpDate = ''; 
       weeklyMeetUpTime = ''; 
       owner = ''; 
+      checkIfEditing = false; 
     }
     else {
       club = currentClub;  
+      checkIfEditing = true;
+      oldName = currentClub.clubName; 
+      dateChanged = currentClub.weeklyMeetUpDate; 
+      
       
     }
   }
@@ -77,6 +85,11 @@ class _create_club_page_view extends State<CreateClubPageView> {
     }); 
     }
 
+  }
+
+  void EditClub() {
+    _presenter.EditClubInFirebase(oldName, clubName, clubPicture, 
+              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString()); 
   }
 
   void CreateClub() {
@@ -175,12 +188,18 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   hintText: "Time of weekly meetup?", 
                 ),
               ), 
-
+              if(checkIfEditing)
+              ElevatedButton(onPressed: () {
+                EditClub(); 
+                Navigator.pop(context); 
+                }, 
+              child: Text('Edit Club')), 
+              if(!checkIfEditing)
               ElevatedButton(onPressed: () {
                 CreateClub(); 
                 Navigator.pop(context); 
                 }, 
-              child: Text('create Event')), 
+              child: Text('Create Club?')),
 
             ],
           )
