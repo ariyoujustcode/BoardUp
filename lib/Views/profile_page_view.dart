@@ -252,7 +252,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   }
 
   Widget _buildCreatedEventsSection() {
-    //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
     final events = _presenter.myEvents;
 
     return Column(
@@ -292,7 +291,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                   ),
                   title: Text(event.title),
                   subtitle: Text(
-                    "${event.location}\n${event.date} at ${event.time}",
+                    "${event.locationName}\n${event.date} at ${event.time}",
                   ),
                   isThreeLine: true,
                   onTap: () {
