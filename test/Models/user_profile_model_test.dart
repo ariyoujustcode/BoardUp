@@ -6,6 +6,7 @@ void main() {
     test('toMap returns correct map', () {
       final model = UserProfileModel(
         userId: '123',
+        email: 'guest@example.com',
         username: 'Alice',
         description: 'Hi there!',
         profileImagePath: '/img.png',

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../Models/user_profile_model.dart';
+import '../Views/navigation_bar.dart';
 import '../profile_page_repository.dart';
 import '../Presenters/events_page_presenter.dart';
 import '../Models/event_model.dart';
@@ -12,10 +13,11 @@ class ProfilePagePresenter {
   final EventsPresenter eventsPresenter;
 
   List<Event> _myEvents = [];
-  List <Event> get myEvents => _myEvents;
+  List<Event> get myEvents => _myEvents;
 
   UserProfileModel _profile = UserProfileModel(
     userId: "test_user",
+    email: "guest@example.com",
     username: "TestGamer1",
     description: "Fetching profile data...",
     profileImagePath: "",
@@ -24,8 +26,10 @@ class ProfilePagePresenter {
   );
 
   bool _usingTestProfile = false;
+  final String? overrideUserId;
 
-  ProfilePagePresenter({
+  ProfilePagePresenter(
+    this.overrideUserId, {
     required this.onProfileUpdated,
     required this.repository,
     required this.eventsPresenter,
@@ -34,9 +38,13 @@ class ProfilePagePresenter {
   String get name => _profile.username;
 
   String get email {
-    if (_usingTestProfile) return "guest@example.com";
-    final user = FirebaseAuth.instance.currentUser;
-    return user?.email ?? "Unknown";
+    final authUser = FirebaseAuth.instance.currentUser;
+    bool isOwnProfile = authUser != null && authUser.uid == _profile.userId;
+    if (isOwnProfile) {
+      return authUser.email ?? "Unknown";
+    } else {
+      return _profile.email.isNotEmpty ? _profile.email : "";
+    }
   }
 
   String get description => _profile.description;
@@ -44,65 +52,83 @@ class ProfilePagePresenter {
   List<String> get favoriteGameGenres => _profile.favoriteGameGenres;
   String? get profileImagePath => _profile.profileImagePath;
 
-  //Ensures FirebaseAuth is ready before loading Firestore profile.
   Future<void> loadUserProfile() async {
     try {
-      //Wait until FirebaseAuth has a valid currentUser
-      User? user = FirebaseAuth.instance.currentUser;
-      int retries = 0;
+      String? targetUserId = overrideUserId;
+      final authUser = FirebaseAuth.instance.currentUser;
 
-      //Sometimes currentUser isn't ready immediately after app start/login
-      while (user == null && retries < 10) {
-        await Future.delayed(const Duration(milliseconds: 200));
-        user = FirebaseAuth.instance.currentUser;
-        retries++;
+      if (targetUserId == null) {
+        User? user = authUser;
+
+        int retries = 0;
+        while (user == null && retries < 10) {
+          await Future.delayed(const Duration(milliseconds: 200));
+          user = FirebaseAuth.instance.currentUser;
+          retries++;
+        }
+
+        if (user == null) {
+          _usingTestProfile = true;
+          _profile = UserProfileModel(
+            userId: "",
+            email: "",
+            username: "",
+            description:
+                "This is a local test profile. Log in to load your actual data.",
+            profileImagePath: "",
+            favoriteGames: ["Catan", "Chess", "Monopoly"],
+            favoriteGameGenres: ["Strategy", "Casual"],
+          );
+          onProfileUpdated();
+          return;
+        }
+
+        targetUserId = user.uid;
       }
 
-      if (user == null) {
-        _usingTestProfile = true;
-        _profile = UserProfileModel(
-          userId: "",
-          username: "",
-          description:
-              "This is a local test profile. Log in to load your actual data.",
-          profileImagePath: "",
-          favoriteGames: ["Catan", "Chess", "Monopoly"],
-          favoriteGameGenres: ["Strategy", "Casual"],
-        );
-        onProfileUpdated();
-        return;
-      }
-
-      final loadedProfile = await repository.getUserProfile();
+      final loadedProfile =
+          await repository.getUserProfileById(targetUserId);
 
       if (loadedProfile != null) {
-        _profile = loadedProfile;
+        if (authUser != null && authUser.uid == targetUserId) {
+          _profile = UserProfileModel(
+            userId: loadedProfile.userId,
+            email: authUser.email ?? "",
+            username: loadedProfile.username,
+            description: loadedProfile.description,
+            profileImagePath: loadedProfile.profileImagePath,
+            favoriteGames: loadedProfile.favoriteGames,
+            favoriteGameGenres: loadedProfile.favoriteGameGenres,
+          );
+        } else {
+          _profile = UserProfileModel(
+            userId: loadedProfile.userId,
+            email: "",
+            username: loadedProfile.username,
+            description: loadedProfile.description,
+            profileImagePath: loadedProfile.profileImagePath,
+            favoriteGames: loadedProfile.favoriteGames,
+            favoriteGameGenres: loadedProfile.favoriteGameGenres,
+          );
+        }
+
         _usingTestProfile = false;
-      } else {
-        _usingTestProfile = false;
-        _profile = UserProfileModel(
-          userId: user.uid,
-          username: user.displayName ?? "New User",
-          description: "Welcome! Tap edit to complete your profile.",
-          profileImagePath: user.photoURL ?? "",
-          favoriteGames: [],
-          favoriteGameGenres: [],
-        );
-        await repository.setUserProfile(_profile);
       }
-    } catch (_) {
+
+      onProfileUpdated();
+    } catch (e) {
       _usingTestProfile = true;
       _profile = UserProfileModel(
         userId: "error_user",
+        email: "guest@example.com",
         username: "Guest User",
         description: "Profile unavailable.",
         profileImagePath: "",
         favoriteGames: [],
         favoriteGameGenres: [],
       );
+      onProfileUpdated();
     }
-
-    onProfileUpdated();
   }
 
   Future<void> loadMyEvents() async {
@@ -129,31 +155,29 @@ class ProfilePagePresenter {
       try {
         final url = await repository.uploadProfileImage(profileImage);
         _profile.profileImagePath = url;
-      } catch (_) {
-        //Handle image upload failure silently
-      }
+      } catch (_) {}
     }
 
     if (!_usingTestProfile) {
       try {
         await repository.setUserProfile(_profile);
-      } catch (_) {
-        //Handle save failure silently
-      }
+      } catch (_) {}
     }
 
     onProfileUpdated();
   }
-  
+
   //Add a sign out button
   Future<void> signOut(BuildContext context) async {
     try {
       await FirebaseAuth.instance.signOut();
-      Navigator.pushNamedAndRemoveUntil(context, '/authentication', (route) => false);
+      if (context.mounted) {
+        AppNavigationBar.changeTab(context, 0);
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign out failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Sign out failed: $e')));
     }
   }
 
@@ -161,7 +185,7 @@ class ProfilePagePresenter {
     final result = await Navigator.pushNamed(
       context,
       '/edit_profile',
-      arguments: _profile, //Pass entire profile not individual components
+      arguments: _profile,
     );
 
     if (result != null && result is Map) {

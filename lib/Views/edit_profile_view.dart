@@ -4,7 +4,11 @@ import '../Presenters/edit_profile_presenter.dart';
 class EditProfileView extends StatefulWidget {
   final EditProfilePresenter presenter;
 
-  const EditProfileView({super.key, required this.presenter, required String title});
+  const EditProfileView({
+    super.key,
+    required this.presenter,
+    required String title,
+  });
 
   @override
   State<EditProfileView> createState() => _EditProfileViewState();
@@ -13,26 +17,77 @@ class EditProfileView extends StatefulWidget {
 class _EditProfileViewState extends State<EditProfileView> {
   late TextEditingController _usernameController;
   late TextEditingController _descriptionController;
-  late TextEditingController _gameController;
-  late TextEditingController _genreController;
 
   @override
   void initState() {
     super.initState();
     final p = widget.presenter;
+
     _usernameController = TextEditingController(text: p.username);
     _descriptionController = TextEditingController(text: p.description);
-    _gameController = TextEditingController();
-    _genreController = TextEditingController();
+
+    //Load games
+    widget.presenter.loadAvailableGames();
   }
 
   @override
   void dispose() {
     _usernameController.dispose();
     _descriptionController.dispose();
-    _gameController.dispose();
-    _genreController.dispose();
     super.dispose();
+  }
+
+  void _openGameSelectionSheet() {
+    final presenter = widget.presenter;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, refreshSheet) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "Select Favorite Games",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: ListView(
+                      children: presenter.allGames.map((game) {
+                        final selected =
+                            presenter.favoriteGames.contains(game.name);
+                        return CheckboxListTile(
+                          title: Text(game.name),
+                          value: selected,
+                          onChanged: (_) {
+                            presenter.toggleFavoriteGame(game.name);
+                            refreshSheet(() {});
+                            setState(() {});
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Done"),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -58,26 +113,17 @@ class _EditProfileViewState extends State<EditProfileView> {
                 onTap: () => presenter.chooseProfileAvatar(context),
                 child: CircleAvatar(
                   radius: 50,
-                  backgroundImage: presenter.profileImagePath.isNotEmpty
-                  ? AssetImage(presenter.profileImagePath) 
-                  : const AssetImage('assets/images/default_avatar.png'),
-                  child: Align(
-                    alignment: Alignment.bottomRight,
-                    child: CircleAvatar(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      radius: 16,
-                      child: const Icon(Icons.photo_camera, size: 18, color: Colors.white),
-                    ),
-                  ),
+                  backgroundImage: presenter.profileImagePath.startsWith("http")
+                      ? NetworkImage(presenter.profileImagePath)
+                      : AssetImage(presenter.profileImagePath)
+                          as ImageProvider,
                 ),
               ),
             ),
             const SizedBox(height: 16),
             //Username
-            const Text(
-              "Username",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            const Text("Username",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             TextField(
               controller: _usernameController,
@@ -89,10 +135,8 @@ class _EditProfileViewState extends State<EditProfileView> {
             ),
             const SizedBox(height: 24),
             //Description
-            const Text(
-              "Description",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            const Text("Description",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             TextField(
               controller: _descriptionController,
@@ -105,10 +149,8 @@ class _EditProfileViewState extends State<EditProfileView> {
             ),
             const SizedBox(height: 24),
             //Favorite Games
-            const Text(
-              "Favorite Games",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            const Text("Favorite Games",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -117,71 +159,43 @@ class _EditProfileViewState extends State<EditProfileView> {
                   .map((game) => Chip(
                         label: Text(game),
                         onDeleted: () {
-                          setState(() => presenter.removeGame(game));
+                          setState(() {
+                            presenter.toggleFavoriteGame(game);
+                          });
                         },
                       ))
                   .toList(),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _gameController,
-                    decoration: const InputDecoration(
-                      hintText: "Add a new game...",
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      presenter.addGame(_gameController.text);
-                      _gameController.clear();
-                    });
-                  },
-                  child: const Text("Add"),
-                ),
-              ],
+            const SizedBox(height: 16),
+            //Game Selection
+            ElevatedButton(
+              onPressed: _openGameSelectionSheet,
+              child: const Text("Select Favorite Games"),
             ),
             const SizedBox(height: 24),
-            // Favorite Genres
-            const Text(
-              "Favorite Genres",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            //Genres
+            const Text("Favorite Genres",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: EditProfilePresenter.availableGenres.map((genre) {
-                final isSelected = presenter.isGenreSelected(genre);
+              children:
+                  EditProfilePresenter.availableGenres.map((genre) {
+                final selected = presenter.isGenreSelected(genre);
                 return FilterChip(
                   label: Text(genre),
-                  selected: isSelected,
-                  onSelected: (_) {
-                    setState(() => presenter.toggleGenre(genre));
-                  },
-                  selectedColor: Colors.blueAccent.shade100,
-                  checkmarkColor: Colors.white,
+                  selected: selected,
+                  onSelected: (_) =>
+                      setState(() => presenter.toggleGenre(genre)),
                 );
               }).toList(),
             ),
             const SizedBox(height: 32),
-            //Save Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => presenter.saveChanges(context),
-                icon: const Icon(Icons.save),
-                label: const Text("Save Changes"),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontSize: 16),
-                ),
-              ),
+            ElevatedButton.icon(
+              onPressed: () => presenter.saveChanges(context),
+              icon: const Icon(Icons.save),
+              label: const Text("Save Changes"),
             ),
           ],
         ),

@@ -1,3 +1,4 @@
+import 'package:commit_crew_project/Views/auth_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../Views/home_page_view.dart';
@@ -6,9 +7,19 @@ import '../../Views/events_page_view.dart';
 import '../../Views/reviews_page_view.dart';
 import '../../Views/games_page_view.dart';
 import '../../Presenters/home_page_presenter.dart';
+import '../main.dart';
+import '../nav_item.dart';
 
 class AppNavigationBar extends StatefulWidget {
-  const AppNavigationBar({super.key});
+  final Function(bool)? onThemeChanged;
+
+  const AppNavigationBar({super.key, this.onThemeChanged});
+
+  static void changeTab(BuildContext context, int index) {
+    context.findAncestorStateOfType<_AppNavigationBarState>()?._changeTab(
+      index,
+    );
+  }
 
   @override
   State<AppNavigationBar> createState() => _AppNavigationBarState();
@@ -17,50 +28,88 @@ class AppNavigationBar extends StatefulWidget {
 class _AppNavigationBarState extends State<AppNavigationBar> {
   int _selectedIndex = 0;
 
+  void _changeTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
+  List<Widget> _buildPages(User? user) {
+    return [
+      HomePageView(presenter: HomePagePresenter()),
+      user != null
+          ? MyGamesPage(userId: user.uid, title: 'My Games')
+          : const AuthPageView(clientId: clientId, title: ''),
+      const EventsPageView(title: 'Events Page'),
+      const ReviewsPageView(title: 'Reviews Page'),
+      user != null
+          ? ProfilePageView(
+              title: 'Profile Page',
+              onThemeChanged: widget.onThemeChanged,
+            )
+          : const AuthPageView(clientId: clientId, title: ''),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         final user = snapshot.data;
-
-        final pages = [
-          HomePageView(presenter: HomePagePresenter()),
-          if (user != null)
-            MyGamesPage(userId: user.uid, title: 'My Games')
-          else
-            const Center(child: Text('Please sign in to view your games')),
-          const EventsPageView(title: 'Events Page'),
-          const ReviewsPageView(title: 'Reviews Page'),
-          if (user != null)
-            const ProfilePageView(title: 'Profile Page')
-          else
-            const Center(child: Text('Please sign in to view your profile')),
-        ];
+        final pages = _buildPages(user);
 
         return Scaffold(
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: pages,
-          ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (int index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-              NavigationDestination(
-                  icon: Icon(Icons.videogame_asset), label: 'Games'),
-              NavigationDestination(icon: Icon(Icons.event), label: 'Events'),
-              NavigationDestination(icon: Icon(Icons.reviews), label: 'Reviews'),
-              NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-            ],
-          ),
+          body: IndexedStack(index: _selectedIndex, children: pages),
+          bottomNavigationBar: _buildBottomNavBar(),
         );
       },
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF6B5B95), Color(0xFF8B7BA8), Color(0xFF9D6FDD)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6B5B95).withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: _buildNavItems(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildNavItems() {
+    final items = [
+      (Icons.home_rounded, 'Home'),
+      (Icons.videogame_asset_rounded, 'Games'),
+      (Icons.event_rounded, 'Events'),
+      (Icons.star_rounded, 'Reviews'),
+      (Icons.person_rounded, 'Profile'),
+    ];
+
+    return List.generate(
+      items.length,
+      (index) => NavItem(
+        icon: items[index].$1,
+        label: items[index].$2,
+        isSelected: _selectedIndex == index,
+        onTap: () => _changeTab(index),
+      ),
     );
   }
 }

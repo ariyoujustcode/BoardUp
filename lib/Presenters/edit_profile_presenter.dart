@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../Models/user_profile_model.dart';
 import '../profile_page_repository.dart';
+import '../Models/board_game_model.dart';
+import '../board_games_repository.dart';
 
 class EditProfilePresenter {
   final UserProfileModel _userProfile;
@@ -12,10 +14,24 @@ class EditProfilePresenter {
     required UserProfileModel userProfile,
     required this.onUpdate,
     required FirebaseProfilePageRepository repository,
-  })  : _userProfile = userProfile,
-        _repository = repository;
+  }) : _userProfile = userProfile,
+       _repository = repository;
 
-  //List of board game genres for toggling
+  List<BoardGame> _allGames = [];
+  List<BoardGame> get allGames => _allGames;
+
+  //Load games from Firestore
+  Future<void> loadAvailableGames() async {
+    try {
+      final repo = FirebaseBoardGamesRepository();
+      _allGames = (await repo.fetchBoardGames()).cast<BoardGame>();
+      onUpdate();
+    } catch (e) {
+      print("Error loading games: $e");
+    }
+  }
+
+  //Genres
   static const List<String> availableGenres = [
     "Abstract",
     "Adventure",
@@ -39,7 +55,6 @@ class EditProfilePresenter {
     "Worker Placement",
   ];
 
-  //Local user avatars
   static const userAvatars = [
     'assets/images/default_avatar.png',
     'assets/images/avatar1.png',
@@ -56,20 +71,16 @@ class EditProfilePresenter {
   List<String> get favoriteGames => _userProfile.favoriteGames;
   List<String> get favoriteGenres => _userProfile.favoriteGameGenres;
 
-  //Genre selection logic
-  bool isGenreSelected(String genre) =>
-      _userProfile.favoriteGameGenres.contains(genre);
-
+  bool isGenreSelected(String genre) => favoriteGenres.contains(genre);
   void toggleGenre(String genre) {
     if (isGenreSelected(genre)) {
-      _userProfile.favoriteGameGenres.remove(genre);
+      favoriteGenres.remove(genre);
     } else {
-      _userProfile.favoriteGameGenres.add(genre);
+      favoriteGenres.add(genre);
     }
     onUpdate();
   }
 
-  //Profile field updates
   void updateUsername(String newUsername) {
     _userProfile.username = newUsername.trim();
     onUpdate();
@@ -80,21 +91,16 @@ class EditProfilePresenter {
     onUpdate();
   }
 
-  //Favorite games
-  void addGame(String game) {
-    final trimmed = game.trim();
-    if (trimmed.isNotEmpty && !_userProfile.favoriteGames.contains(trimmed)) {
-      _userProfile.favoriteGames.add(trimmed);
-      onUpdate();
+  void toggleFavoriteGame(String gameName) {
+    if (favoriteGames.contains(gameName)) {
+      favoriteGames.remove(gameName);
+    } else {
+      favoriteGames.add(gameName);
     }
-  }
-
-  void removeGame(String game) {
-    _userProfile.favoriteGames.remove(game);
     onUpdate();
   }
 
-  //Avatar picker using local assets
+  //Avatar Picker
   Future<void> chooseProfileAvatar(BuildContext context) async {
     final selected = await showDialog<String>(
       context: context,
@@ -133,36 +139,32 @@ class EditProfilePresenter {
         ),
       ),
     );
-
     if (selected != null) {
       _userProfile.profileImagePath = selected;
       onUpdate();
     }
   }
 
-  //Save changes to Firebase
   Future<void> saveChanges(BuildContext context) async {
-  try {
-    //Only upload if it's a real file (not asset and not already URL)
-    final path = _userProfile.profileImagePath;
-    if (path.isNotEmpty &&
-        !path.startsWith('https://') &&
-        !path.startsWith('assets/')) {
-      final url = await _repository.uploadProfileImage(File(path));
-      _userProfile.profileImagePath = url;
+    try {
+      final path = _userProfile.profileImagePath;
+
+      //Only upload if it's an actual file, not asset/URL
+      if (path.isNotEmpty &&
+          !path.startsWith('https://') &&
+          !path.startsWith('assets/')) {
+        final url = await _repository.uploadProfileImage(File(path));
+        _userProfile.profileImagePath = url;
+      }
+      await _repository.setUserProfile(_userProfile);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Profile saved successfully.")),
+      );
+      if (context.mounted) Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to save profile: $e")));
     }
-
-    await _repository.setUserProfile(_userProfile);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Profile saved successfully.")),
-    );
-
-    Navigator.pop(context);
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Failed to save profile: $e")),
-    );
   }
-}
 }
