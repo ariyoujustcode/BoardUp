@@ -1,5 +1,6 @@
 import 'dart:core';
 
+import 'package:commit_crew_project/Models/clubs_page_model.dart';
 import 'package:commit_crew_project/Presenters/create_club_page_presenter.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,15 +9,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 
 class CreateClubPageView extends StatefulWidget {
-  final String title;
+  final clubDataHolder? currClub;
 
   const CreateClubPageView({
     super.key,
-    required this.title,
+    this.currClub,
   });
 
   @override
-  State<CreateClubPageView> createState() => _create_club_page_view();
+  State<CreateClubPageView> createState() => _create_club_page_view(currClub);
 }
 
 
@@ -25,12 +26,34 @@ class _create_club_page_view extends State<CreateClubPageView> {
   late String clubName = ''; 
   late String clubPicture = ''; 
   late List<String> clubMembers = []; 
-  late int maxClubMembers = 0; 
+  late int maxClubMembers; 
   late String weeklyMeetUpDate = ''; 
   late String weeklyMeetUpTime = ''; 
   late String owner = ''; 
 
-  final List<int> numbers = List.generate(100, (index) => index + 1); 
+
+  _create_club_page_view(clubDataHolder? currentClub) {
+    if(currentClub == null) {
+      clubName = ''; 
+      clubPicture = ''; 
+      clubMembers = []; 
+      maxClubMembers = 0; 
+      weeklyMeetUpDate = ''; 
+      weeklyMeetUpTime = ''; 
+      owner = ''; 
+    }
+    else {
+      clubName = currentClub.clubName; 
+      clubPicture = currentClub.clubPicture; 
+      clubMembers = currentClub.clubMembers;
+      maxClubMembers = currentClub.maxClubMembers; 
+      weeklyMeetUpDate = currentClub.weeklyMeetUpDate; 
+      weeklyMeetUpTime = currentClub.weeklyMeetUpTime; 
+      
+    }
+  }
+
+  late final List<int> numbers; 
 
   late final CreateClubPagePresenter _presenter; 
   String? _currentUserId; 
@@ -41,6 +64,8 @@ class _create_club_page_view extends State<CreateClubPageView> {
   void initState() {
     _presenter = new CreateClubPagePresenter(); 
     _currentUserId = _auth.currentUser?.uid;
+    numbers = List.generate(100, (index) => index + 1); 
+    maxClubMembers = 1; 
 
   }
 
@@ -68,11 +93,14 @@ class _create_club_page_view extends State<CreateClubPageView> {
         child: Center(
           child: Column(
             children: [
+              
 
               TextField(
                 onChanged:(nameChange) =>  {
-                  
-                  clubName = nameChange, 
+                  setState(() {
+                    clubName = nameChange; 
+                  }),
+                   
                 },
                 decoration: InputDecoration(
                   hintText: "Name of Club?", 
@@ -80,8 +108,9 @@ class _create_club_page_view extends State<CreateClubPageView> {
               ), 
               TextField(
                 onChanged:(pictureChange) =>  {
-                  
-                  clubPicture = pictureChange, 
+                  setState(() {
+                    clubPicture = pictureChange; 
+                  }),
                 },
                 decoration: InputDecoration(
                   hintText: "image URL", 
@@ -95,26 +124,33 @@ class _create_club_page_view extends State<CreateClubPageView> {
                     child: Text(num.toString()), );
                 }).toList(),
                 onChanged: (numPlayers) {
-
+                  setState(() {
+                    maxClubMembers = numPlayers ?? 1;
+                  });
+                  
                 },
 
               ), TextField(
                 onChanged:(dateChange) =>  {
-                  
-                    weeklyMeetUpDate = dateChange,
+                  setState(() {
+                    weeklyMeetUpDate = dateChange; 
+
+                  }),
                   
                   
                    
                 },
                 decoration: InputDecoration(
-                  hintText: "Date of weekly meetup?", 
+                  hintText: "Days of weekly meetup?", 
                 ),
               ), 
               
               TextField(
                 onChanged:(timeChange) =>  {
-                  
-                    weeklyMeetUpTime = timeChange,
+                  setState(() {
+                    weeklyMeetUpTime = timeChange;
+                  }),
+                    
                   
                   
                    
@@ -124,7 +160,10 @@ class _create_club_page_view extends State<CreateClubPageView> {
                 ),
               ), 
 
-              ElevatedButton(onPressed: CreateClub, 
+              ElevatedButton(onPressed: () {
+                CreateClub(); 
+                Navigator.pop(context); 
+                }, 
               child: Text('create Event')), 
 
             ],

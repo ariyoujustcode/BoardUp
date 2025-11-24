@@ -3,6 +3,7 @@
 
 import 'package:commit_crew_project/Models/clubs_page_model.dart';
 import 'package:commit_crew_project/Presenters/clubs_page_presenter.dart';
+import 'package:commit_crew_project/Views/create_club_page_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -27,16 +28,35 @@ class _club_page_view extends State<ClubsPageView>{
   late final ClubsPagePresenter _presenter = new ClubsPagePresenter();
   String? _currentUserId; 
   final _auth = FirebaseAuth.instance;
-  late List<clubDataHolder> clubData; 
+  late List<clubDataHolder> clubData = []; 
 
   @override
   void initState() {
     super.initState();
     _currentUserId = _auth.currentUser?.uid;
-    clubData = _presenter.getClubs(); 
-
-
+    WidgetsBinding.instance.addPostFrameCallback((_)async{
+      final data = await _presenter.LoadClubs();
+      setState(() {
+        clubData = data; 
+      });
+    }); 
   }
+
+  
+
+
+  void NavigateToCreatePage() async{
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => CreateClubPageView(
+        ),)
+      );
+
+      setState(() {
+        clubData = _presenter.getClubs(); 
+      });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -98,28 +118,28 @@ class _club_page_view extends State<ClubsPageView>{
                           ),
 
                           //add an if statement that will check if the current user is in the club or not 
-                          //so that we know if the button should be join or leave club
-                          ElevatedButton(
-                            onPressed: onPressed, 
-                            child: Text('Join Club'), 
-                          ), 
+                          //so that we know if the button should be join or leave club 
                           Row(
                             children: [
                               Spacer(), 
                               ElevatedButton(
-                                onPressed: onPressed,
+                                onPressed: () => _presenter.joinClub(_currentUserId ,club),
                                 child: Text('Join Club'), 
                               )
 
                             ]
+                            
 
                           )
                       ]
                       ), 
                      
-                    ),
+                    ),)
+                    
                 ],
-              ),)
+                
+              ),),
+              
             ],
 
           ), 
@@ -127,14 +147,16 @@ class _club_page_view extends State<ClubsPageView>{
       
       ), 
 
+
       floatingActionButton: _currentUserId != null
           ? FloatingActionButton.extended(
-        onPressed: onPressed, 
+        onPressed: () {NavigateToCreatePage();}, 
         label: const Text('create club'),
         icon: const Icon(Icons.add),  
       ): null
 
       ); 
+      
   }
 
   

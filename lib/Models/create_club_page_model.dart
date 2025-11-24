@@ -7,12 +7,16 @@ class CreateClubPageModel {
   
 
   CreateClubPageModel(); 
+  
+
 
   
 
 
   Future<void> createClubInFirebase(String currName, String currPicture, 
 List<String> currClubMembers, int currMax, String currDate, String currTime, String owner) async{
+
+  currClubMembers.add(owner); 
     FirebaseFirestore.instance.collection('clubs').doc('$currName').set({
       'clubName' : currName, 
       'clubPicture' : currPicture, 

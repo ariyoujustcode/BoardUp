@@ -31,6 +31,33 @@ class ClubsPageModel {
   //constructor
   ClubsPageModel(); 
 
+  Future<List<clubDataHolder>> loadClubs() async{
+    try {
+      final collectionRefEvents = FirebaseFirestore.instance.collection(
+        'clubs',
+      );
+
+      final querySnapshotEvents = await collectionRefEvents.get();
+
+      print('query snapshot refrence: ${querySnapshotEvents.docs.length}');
+      clubData = querySnapshotEvents.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return clubDataHolder(
+          clubName: data['clubName']?.toString() ?? '',
+          clubPicture: data['clubPicture']?.toString() ?? '',
+          clubMembers: List<String>.from(data['clubMembers'] ?? []),
+          maxClubMembers: (data['maxMembers'] as num?)?.toInt() ?? 0,
+          weeklyMeetUpDate: data['meetingDate']?.toString() ?? '',
+          weeklyMeetUpTime: data['meetingTime']?.toString() ?? '',
+          owner: data['owner']?.toString() ?? '',
+        );
+      }).toList();
+    } catch (e) {
+      print('Error getting Games List: $e');
+    }
+    return clubData; 
+  }
+
   Future<void> findClubDataInFirebase() async{
     try {
       final collectionRefEvents = FirebaseFirestore.instance.collection(
@@ -59,6 +86,32 @@ class ClubsPageModel {
       //getters
   List<clubDataHolder> getClubList () {
     return clubData; 
+  }
+
+  void CheckForOldClubMember () {
+
+  }
+
+  void addClubMemberToList(String newMember, clubDataHolder currentClub) {
+    currentClub.clubMembers.add(newMember); 
+  }
+
+  void addClubMember(String? newMember, clubDataHolder currentClub) {
+    if(newMember != '') {
+      addClubMemberToList(newMember.toString(), currentClub); 
+      FirebaseFirestore.instance
+      .collection('clubs')
+      .doc(currentClub.clubName)
+      .update({
+        'clubMembers': currentClub.clubMembers, 
+      }); 
+
+    }
+    else {
+      print('currently not logged in'); 
+    }
+    
+    
   }
 
 

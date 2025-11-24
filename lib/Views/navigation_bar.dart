@@ -1,3 +1,4 @@
+import 'package:commit_crew_project/Views/clubs_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../Views/home_page_view.dart';
@@ -30,7 +31,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
             MyGamesPage(userId: user.uid, title: 'My Games')
           else
             const Center(child: Text('Please sign in to view your games')),
-          const EventsPageView(title: 'Events Page'),
+          const ClubsPageView(title: 'Events Page'),
           const ReviewsPageView(title: 'Reviews Page'),
           if (user != null)
             const ProfilePageView(title: 'Profile Page')
@@ -54,7 +55,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
               NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
               NavigationDestination(
                   icon: Icon(Icons.videogame_asset), label: 'Games'),
-              NavigationDestination(icon: Icon(Icons.event), label: 'Events'),
+              NavigationDestination(icon: Icon(Icons.event), label: 'Clubs'),
               NavigationDestination(icon: Icon(Icons.reviews), label: 'Reviews'),
               NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
             ],

@@ -37,9 +37,9 @@ class _EventsPageViewState extends State<EventsPageView> {
   }
 
   void _loadEvents() {
-    setState(() {
-      _eventsFuture = _presenter.loadEvents();
-    });
+    
+    _eventsFuture = _presenter.loadEvents();
+    
   }
 
   //Find event index and scroll to it
