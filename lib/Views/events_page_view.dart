@@ -245,10 +245,9 @@ class _EventsPageViewState extends State<EventsPageView> {
       ),
 
       floatingActionButton: _currentUserId != null
-          ? FloatingActionButton.extended (
+          ? FloatingActionButton (
               onPressed: () => _navigateToEditPage(),
-              label: const Text(''),
-              icon: const Icon(Icons.add),
+              child: const Icon(Icons.add),
             )
           : null,
     );
