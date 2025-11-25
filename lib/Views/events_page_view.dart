@@ -33,9 +33,13 @@ class _EventsPageViewState extends State<EventsPageView> {
   void initState() {
     super.initState();
     _currentUserId = _auth.currentUser?.uid;
-    _loadEvents();
+    _initialize();
   }
 
+  void _initialize() async {
+    await _presenter.deleteExpiredEvents(); //Clean up old events
+    _loadEvents(); //Then load events
+  }
   void _loadEvents() {
     
     _eventsFuture = _presenter.loadEvents();
@@ -241,10 +245,9 @@ class _EventsPageViewState extends State<EventsPageView> {
       ),
 
       floatingActionButton: _currentUserId != null
-          ? FloatingActionButton.extended(
+          ? FloatingActionButton (
               onPressed: () => _navigateToEditPage(),
-              label: const Text('Create Event'),
-              icon: const Icon(Icons.add),
+              child: const Icon(Icons.add),
             )
           : null,
     );
@@ -276,7 +279,7 @@ class _EventsPageViewState extends State<EventsPageView> {
               height: 220,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox(
+              errorBuilder: (_, _, _) => const SizedBox(
                 height: 220,
                 child: Center(child: Icon(Icons.broken_image)),
               ),

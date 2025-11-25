@@ -1,3 +1,4 @@
+import 'package:commit_crew_project/Models/board_game_model.dart';
 import 'package:commit_crew_project/Models/user_profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -28,7 +29,7 @@ class _HomePageViewState extends State<HomePageView> {
   String? _profileImageUrl;
   final FirebaseBoardGamesRepository _boardRepo =
       FirebaseBoardGamesRepository();
-  List<Game> _boardGames = [];
+  List<BoardGame> _boardGames = [];
   bool _isLoadingBoardGames = true;
 
   Future<void> _loadProfileImage() async {
@@ -432,7 +433,7 @@ class _HomePageViewState extends State<HomePageView> {
     );
   }
 
-  void _showGameDetails(Game game) {
+  void _showGameDetails(BoardGame game) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -522,14 +523,14 @@ class _HomePageViewState extends State<HomePageView> {
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ),
-                          if ((game.difficulty ?? '').isNotEmpty)
+                          if ((game.complexity ?? '').isNotEmpty)
                             Chip(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
                               ),
                               label: Text(
-                                game.difficulty!,
+                                'Complexity: ${game.complexity!}',
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ),
@@ -540,7 +541,7 @@ class _HomePageViewState extends State<HomePageView> {
                                 vertical: 8,
                               ),
                               label: Text(
-                                'Age ${game.age}',
+                                'Age: ${game.age}',
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ),
@@ -550,7 +551,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Players ${game.minPlayers}-${game.maxPlayers}',
+                              'Players: ${game.playerCount}',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -560,7 +561,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Playtime ${game.playTime} mins',
+                              'Playtime: ${game.playtime} mins',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -575,7 +576,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Rating ${game.rating}',
+                              'Rating: ${game.rating}',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
