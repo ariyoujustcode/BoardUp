@@ -8,7 +8,7 @@ class HomePagePresenter {
   }
 
   void goToAuthentication(BuildContext context) {
-    AppNavigationBar.changeTab(context, 4);
+    AppNavigationBar.changeTab(context, 5);
   }
 
   void goToMyGames(BuildContext context) {
