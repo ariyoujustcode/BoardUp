@@ -4,7 +4,7 @@ import '../Views/navigation_bar.dart';
 
 class HomePagePresenter {
   void goToProfile(BuildContext context) {
-    AppNavigationBar.changeTab(context, 4);
+    AppNavigationBar.changeTab(context, 5);
   }
 
   void goToAuthentication(BuildContext context) {
