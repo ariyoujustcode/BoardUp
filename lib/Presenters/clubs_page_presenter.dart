@@ -14,6 +14,9 @@ Future<List<clubDataHolder>> LoadClubs () async{
   return await _clubsPageModel.loadClubs(); 
 }
 
+void deleteClub(clubDataHolder currClub) {
+  _clubsPageModel.deleteClub(currClub); 
+}
 
 List<clubDataHolder> getClubs () {
   _clubsPageModel.findClubDataInFirebase(); 
