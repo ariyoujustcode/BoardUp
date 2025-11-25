@@ -5,9 +5,19 @@ import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
 import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
+import 'package:commit_crew_project/main.dart';
 
 class ProfilePageView extends StatefulWidget {
-  const ProfilePageView({super.key, required String title});
+  final String title; // Add this
+  final String? userId;
+  final Function(bool)? onThemeChanged; // Add this
+
+  const ProfilePageView({
+    super.key,
+    required this.title, // Change to this.title
+    this.onThemeChanged, // Change to this.onThemeChanged
+    this.userId,
+  });
 
   @override
   State<ProfilePageView> createState() => _ProfilePageViewState();
@@ -21,6 +31,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   void initState() {
     super.initState();
     _presenter = ProfilePagePresenter(
+      widget.userId,
       onProfileUpdated: () => setState(() {}),
       repository: FirebaseProfilePageRepository(),
       eventsPresenter: EventsPresenter(),
@@ -31,16 +42,14 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   Future<void> _initializeProfile() async {
     setState(() => _isLoading = true);
     await _presenter.loadUserProfile();
-    await _presenter.loadMyEvents(); 
+    await _presenter.loadMyEvents();
     setState(() => _isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -49,14 +58,16 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         leading: IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
-            Navigator.of(context).push(
+            Navigator.push(
+              context,
               MaterialPageRoute(
-                fullscreenDialog: true,
-                builder: (_) => const SettingsPageView(
-                  title: 'Settings',
+                builder: (_) => SettingsPageView(
+                  onThemeChanged: widget.onThemeChanged,
+                  title: '',
                 ),
               ),
             );
+            setState(() {});
           },
         ),
         actions: [
@@ -64,7 +75,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
             icon: const Icon(Icons.edit),
             onPressed: () async {
               await _presenter.openEditProfile(context);
-              await _initializeProfile(); //Refresh after edit
+              await _initializeProfile();
             },
           ),
         ],
@@ -73,7 +84,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
         onRefresh: _initializeProfile,
         child: Column(
           children: [
-            //Scrollable content
             Expanded(
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -84,14 +94,13 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        //Profile Image
                         CircleAvatar(
                           radius: 60,
-                          backgroundImage:
-                              _getProfileImage(_presenter.profileImagePath),
+                          backgroundImage: _getProfileImage(
+                            _presenter.profileImagePath,
+                          ),
                         ),
                         const SizedBox(height: 16),
-                        //Username
                         Text(
                           _presenter.name,
                           style: const TextStyle(
@@ -101,14 +110,12 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
-                        //Email
                         Text(
                           _presenter.email,
                           style: TextStyle(color: Colors.grey[600]),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
-                        //Description
                         Text(
                           _presenter.description.isNotEmpty
                               ? _presenter.description
@@ -117,7 +124,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           style: const TextStyle(fontSize: 16),
                         ),
                         const SizedBox(height: 32),
-                        //Favorite Games
                         _buildChipSection(
                           context,
                           title: "Favorite Games",
@@ -125,7 +131,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           emptyText: "No games added yet.",
                         ),
                         const SizedBox(height: 32),
-                        //Favorite Genres
                         _buildChipSection(
                           context,
                           title: "Favorite Board Game Genres",
@@ -133,7 +138,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                           emptyText: "No genres selected yet.",
                         ),
                         const SizedBox(height: 48),
-                        //Events Created
                         _buildCreatedEventsSection(),
                         const SizedBox(height: 48),
                       ],
@@ -142,7 +146,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                 ),
               ),
             ),
-            //Sign Out Button
             SafeArea(
               top: false,
               child: Padding(
@@ -157,12 +160,16 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                     label: const Text("Sign Out"),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor:
-                          Theme.of(context).colorScheme.errorContainer,
-                      foregroundColor:
-                          Theme.of(context).colorScheme.onErrorContainer,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.errorContainer,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).colorScheme.onErrorContainer,
                       textStyle: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -235,8 +242,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                         side: BorderSide(
                           color: colorScheme.secondary.withValues(alpha: 0.6),
                         ),
-                        labelPadding:
-                            const EdgeInsets.symmetric(horizontal: 8),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                     )
                     .toList(),
@@ -245,7 +251,8 @@ class _ProfilePageViewState extends State<ProfilePageView> {
     );
   }
 
-  Widget _buildCreatedEventsSection() { //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
+  Widget _buildCreatedEventsSection() {
+    //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
     final events = _presenter.myEvents;
 
     return Column(
@@ -256,7 +263,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-
         if (events.isEmpty)
           const Text(
             "You haven't created any events yet.",
@@ -296,17 +302,15 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                         builder: (_) => EventsPageView(
                           title: event.title,
                           focusEventId: event.id,
-                          ),
+                        ),
                       ),
                     );
                   },
                 ),
               );
-            }
-          ).toList(),
-        ),
-    ],
-  );
-}
-
+            }).toList(),
+          ),
+      ],
+    );
+  }
 }

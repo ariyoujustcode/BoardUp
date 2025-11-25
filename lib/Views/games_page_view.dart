@@ -589,10 +589,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                                             Expanded(
                                               child: _buildStatChip(
                                                 Icons.star,
-                                                game.rating?.toStringAsFixed(
-                                                      1,
-                                                    ) ??
-                                                    '0.0',
+                                                '${game.rating}m',
                                               ),
                                             ),
                                           ],
@@ -621,8 +618,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                                         const SizedBox(width: 10),
                                         _buildStatChip(
                                           Icons.star,
-                                          game.rating?.toStringAsFixed(1) ??
-                                              '0.0',
+                                          '${game.rating}m',
                                         ),
                                       ],
                                     );
@@ -793,7 +789,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                         child: _buildDetailStatCard(
                           Icons.star,
                           'Rating',
-                          game.rating?.toStringAsFixed(1) ?? 'N/A',
+                          '${game.rating}m',
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1025,10 +1021,10 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     String? genre = game.genre;
     String? imageUrl = game.imageUrl;
     String? difficulty = game.difficulty;
-    int minPlayers = game.minPlayers;
-    int maxPlayers = game.maxPlayers;
-    int playTime = game.playTime;
-    double rating = game.rating ?? 0;
+    int? minPlayers = game.minPlayers;
+    int? maxPlayers = game.maxPlayers;
+    int? playTime = game.playTime;
+    String rating = game.rating ?? '';
 
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -1131,10 +1127,7 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                   Expanded(
                     child: _buildFormField(
                       label: 'Rating (0-10)',
-                      initialValue: rating.toString(),
-                      keyboardType: TextInputType.number,
-                      onSaved: (value) =>
-                          rating = double.tryParse(value ?? '0') ?? 0,
+                      onSaved: (value) => rating = value!.trim(),
                     ),
                   ),
                 ],
@@ -1214,10 +1207,10 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
     String? genre = '';
     String? imageUrl = '';
     String? difficulty = '';
-    int minPlayers = 1;
-    int maxPlayers = 4;
-    int playTime = 30;
-    double rating = 0;
+    int? minPlayers = 1;
+    int? maxPlayers = 4;
+    int? playTime = 30;
+    String? rating = '';
 
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -1305,17 +1298,14 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                     child: _buildFormField(
                       label: 'Play Time (min)',
                       keyboardType: TextInputType.number,
-                      onSaved: (value) =>
-                          playTime = int.tryParse(value ?? '30') ?? 30,
+                      onSaved: (value) => int.tryParse(value ?? '0') ?? 0,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildFormField(
                       label: 'Rating (0-10)',
-                      keyboardType: TextInputType.number,
-                      onSaved: (value) =>
-                          rating = double.tryParse(value ?? '0') ?? 0,
+                      onSaved: (value) => rating = value!.trim(),
                     ),
                   ),
                 ],
@@ -1348,7 +1338,13 @@ class _MyGamesPageState extends State<MyGamesPage> implements MyGamesView {
                           minPlayers: minPlayers,
                           maxPlayers: maxPlayers,
                           playTime: playTime,
-                          rating: rating,
+                          rating: rating ?? '',
+                          age: '',
+                          complexity: '',
+                          playtime: '',
+                          description: '',
+                          name: '',
+                          playerCount: '',
                         );
                         Navigator.pop(context);
                         _presenter.addGame(newGame);

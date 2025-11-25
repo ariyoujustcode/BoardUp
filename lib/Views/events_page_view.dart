@@ -353,7 +353,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        "Game: ${event.game} • ${event.gameGenre} • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
+                        "${event.game} • ${event.gameGenre} • Playtime: ${event.playtime} Minutes • Difficulty: ${event.skillLevel} • Host Experience: ${event.experienceLevel}",
                         softWrap: true,
                       ),
                     ),

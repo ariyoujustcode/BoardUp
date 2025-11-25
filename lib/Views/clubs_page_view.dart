@@ -81,7 +81,7 @@ class _club_page_view extends State<ClubsPageView> {
         child: Center(
           child: Column(
             children: [
-              ElevatedButton(onPressed: refreshPage, child: Text('refresh')),
+              ElevatedButton(onPressed: refreshPage, child: Text('Refresh Page')),
               Expanded(
                 child: ListView(
                   children: [
