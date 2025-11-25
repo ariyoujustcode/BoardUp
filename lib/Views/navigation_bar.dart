@@ -40,7 +40,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
           ? MyGamesPage(userId: user.uid, title: 'My Games')
           : const AuthPageView(clientId: clientId, title: ''),
       const EventsPageView(title: 'Events Page'),
-      const ReviewsPageView(title: 'Reviews Page'),
+      
       const ClubsPageView(title: 'Clubs Page'), 
 
       user != null
@@ -49,6 +49,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
               onThemeChanged: widget.onThemeChanged,
             )
           : const AuthPageView(clientId: clientId, title: ''),
+          const ReviewsPageView(title: 'Reviews Page'),
     ];
   }
 
@@ -101,7 +102,6 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
       (Icons.home_rounded, 'Home'),
       (Icons.videogame_asset_rounded, 'Games'),
       (Icons.event_rounded, 'Events'),
-      (Icons.star_rounded, 'Reviews'),
       (Icons.groups, 'Clubs'),
       (Icons.person_rounded, 'Profile'), 
     ];
