@@ -164,7 +164,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   }),
                 },
                 decoration: InputDecoration(
-                  hintText: "image URL", 
+                  hintText: "File URL", 
                 ),
               ), 
               Row(
@@ -192,10 +192,11 @@ class _create_club_page_view extends State<CreateClubPageView> {
                
               
               ] ),
+                if(checkIfEditing)
                 Text(
                   'Kick Members?: ',),
 
-
+                if(checkIfEditing)
                 Expanded(
                   child: ListView( 
                     children: [
