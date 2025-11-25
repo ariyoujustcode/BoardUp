@@ -14,9 +14,10 @@ class clubDataHolder{
   late String weeklyMeetUpDate;
   late String weeklyMeetUpTime; 
   late String owner; 
+  late String clubMeetupLocation; 
 
   clubDataHolder({required this.clubName, required this.clubPicture, required this.clubMembers, 
-  required this.maxClubMembers, required this.weeklyMeetUpDate, required this.weeklyMeetUpTime, required this.owner});
+  required this.maxClubMembers, required this.weeklyMeetUpDate, required this.weeklyMeetUpTime, required this.owner, required this.clubMeetupLocation});
   
 
 }
@@ -51,6 +52,7 @@ class ClubsPageModel {
           weeklyMeetUpDate: data['meetingDate']?.toString() ?? '',
           weeklyMeetUpTime: data['meetingTime']?.toString() ?? '',
           owner: data['owner']?.toString() ?? '',
+          clubMeetupLocation: data['location']?.toString() ?? '', 
         );
       }).toList();
     } catch (e) {
@@ -78,6 +80,7 @@ class ClubsPageModel {
           weeklyMeetUpDate: data['meetingDate']?.toString() ?? '',
           weeklyMeetUpTime: data['meetingTime']?.toString() ?? '',
           owner: data['owner']?.toString() ?? '',
+          clubMeetupLocation: data['location']?.toString() ?? '', 
         );
       }).toList();
     } catch (e) {
@@ -95,7 +98,7 @@ class ClubsPageModel {
 
 
   void addClubMember(String? newMember, clubDataHolder currentClub) {
-    if(newMember != '') {
+    if(newMember != '' || newMember != "") {
       String memberHolder = newMember ?? ''; 
       currentClub.clubMembers.add(memberHolder); 
       FirebaseFirestore.instance

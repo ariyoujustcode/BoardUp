@@ -30,10 +30,19 @@ class _create_club_page_view extends State<CreateClubPageView> {
   late String weeklyMeetUpDate = ''; 
   late String weeklyMeetUpTime = ''; 
   late String owner = ''; 
+  late String location = ''; 
   clubDataHolder? club; 
   late bool checkIfEditing = false; 
   late String oldName;
   late String dateChanged;
+  late TextEditingController dateController; 
+  late TextEditingController timeController;
+  late TextEditingController imageURLController;
+  late TextEditingController clubNameController;
+  late TextEditingController locationController; 
+  late List<String> currentMembers; 
+  late String memberholder; 
+
  
 
   _create_club_page_view(clubDataHolder? currentClub) {
@@ -45,13 +54,26 @@ class _create_club_page_view extends State<CreateClubPageView> {
       weeklyMeetUpDate = ''; 
       weeklyMeetUpTime = ''; 
       owner = ''; 
+      location = ''; 
+      memberholder = ''; 
       checkIfEditing = false; 
+      dateController = TextEditingController(text: ''); 
+      timeController = TextEditingController(text: ''); 
+      imageURLController = TextEditingController(text: '');
+      clubNameController = TextEditingController(text: '');
+      locationController = TextEditingController(text: ''); 
+
     }
     else {
       club = currentClub;  
       checkIfEditing = true;
       oldName = currentClub.clubName; 
-      dateChanged = currentClub.weeklyMeetUpDate; 
+      dateController = TextEditingController(text: currentClub.weeklyMeetUpDate);
+      timeController = TextEditingController(text: currentClub.weeklyMeetUpTime);
+      clubNameController = TextEditingController(text: currentClub.clubName);
+      imageURLController = TextEditingController(text: currentClub.clubPicture);
+      locationController = TextEditingController(text: currentClub.clubMeetupLocation); 
+      memberholder = ''; 
       
       
     }
@@ -80,6 +102,10 @@ class _create_club_page_view extends State<CreateClubPageView> {
         weeklyMeetUpDate = club?.weeklyMeetUpDate ?? '';
         weeklyMeetUpTime = club?.weeklyMeetUpTime ?? '';
         owner = club?.owner ?? ''; 
+        location = club?.clubMeetupLocation ?? ''; 
+        currentMembers = club?.clubMembers ?? []; 
+        memberholder = ''; 
+
 
       });
     }); 
@@ -89,12 +115,12 @@ class _create_club_page_view extends State<CreateClubPageView> {
 
   void EditClub() {
     _presenter.EditClubInFirebase(oldName, clubName, clubPicture, 
-              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString()); 
+              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString(), location); 
   }
 
   void CreateClub() {
     _presenter.createClubInFirebase(clubName, clubPicture, 
-              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString()); 
+              clubMembers, maxClubMembers, weeklyMeetUpDate, weeklyMeetUpTime, _currentUserId.toString(), location); 
   }
   
   
@@ -119,6 +145,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
               
 
               TextField(
+                controller: clubNameController, 
                 onChanged:(nameChange) =>  {
                   setState(() {
                     clubName = nameChange; 
@@ -130,6 +157,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
                 ),
               ), 
               TextField(
+                controller: imageURLController, 
                 onChanged:(pictureChange) =>  {
                   setState(() {
                     clubPicture = pictureChange; 
@@ -142,7 +170,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
               Row(
               children: [ 
                 
-                Text('Max Members Allowed: '), 
+                Text('Select Max Members: '), 
                 
                 DropdownButton(
                 value: maxClubMembers,
@@ -159,7 +187,10 @@ class _create_club_page_view extends State<CreateClubPageView> {
                   
                 },
             
-              ),] ),  TextField(
+              ),
+              
+              ] ),  TextField(
+                controller: dateController,
                 onChanged:(dateChange) =>  {
                   setState(() {
                     weeklyMeetUpDate = dateChange; 
@@ -175,17 +206,25 @@ class _create_club_page_view extends State<CreateClubPageView> {
               ), 
               
               TextField(
+                controller: timeController, 
                 onChanged:(timeChange) =>  {
                   setState(() {
                     weeklyMeetUpTime = timeChange;
                   }),
-                    
-                  
-                  
-                   
                 },
                 decoration: InputDecoration(
                   hintText: "Time of weekly meetup?", 
+                ),
+              ), 
+              TextField(
+                controller: locationController, 
+                onChanged:(locationChange) =>  {
+                  setState(() {
+                    location = locationChange;
+                  }),
+                },
+                decoration: InputDecoration(
+                  hintText: "Location of weekly meetup?", 
                 ),
               ), 
               if(checkIfEditing)
@@ -193,7 +232,7 @@ class _create_club_page_view extends State<CreateClubPageView> {
                 EditClub(); 
                 Navigator.pop(context); 
                 }, 
-              child: Text('Edit Club')), 
+              child: Text('Save Changes')), 
               if(!checkIfEditing)
               ElevatedButton(onPressed: () {
                 CreateClub(); 
