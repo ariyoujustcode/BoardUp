@@ -188,8 +188,38 @@ class _create_club_page_view extends State<CreateClubPageView> {
                 },
             
               ),
+
+               
               
-              ] ),  TextField(
+              ] ),
+                Text(
+                  'Kick Members?: ',),
+
+
+                Expanded(
+                  child: ListView( 
+                    children: [
+                    ...clubMembers.map(
+                      (member) => ListTile(
+                        title: Text(member), 
+                        trailing: ElevatedButton(
+                          onPressed: () => {
+                            
+                            setState(() {
+                              clubMembers.remove(member); 
+                            }),
+                          },
+                          child: Text('Kick Member?'), 
+                          ),
+                      )
+
+                    ),
+                  ],
+                )
+                ),
+
+
+                TextField(
                 controller: dateController,
                 onChanged:(dateChange) =>  {
                   setState(() {
