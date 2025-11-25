@@ -530,7 +530,7 @@ class _HomePageViewState extends State<HomePageView> {
                                 vertical: 8,
                               ),
                               label: Text(
-                                game.complexity!,
+                                'Complexity: ${game.complexity!}',
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ),
@@ -541,7 +541,7 @@ class _HomePageViewState extends State<HomePageView> {
                                 vertical: 8,
                               ),
                               label: Text(
-                                'Age ${game.age}',
+                                'Age: ${game.age}',
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ),
@@ -551,7 +551,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Players ${game.playerCount}',
+                              'Players: ${game.playerCount}',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -561,7 +561,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Playtime ${game.playtime} mins',
+                              'Playtime: ${game.playtime} mins',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -576,7 +576,7 @@ class _HomePageViewState extends State<HomePageView> {
                               vertical: 8,
                             ),
                             label: Text(
-                              'Rating ${game.rating}',
+                              'Rating: ${game.rating}',
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
