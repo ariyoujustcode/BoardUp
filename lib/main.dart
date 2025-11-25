@@ -2,8 +2,12 @@ import 'package:commit_crew_project/Views/navigation_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'Models/user_profile_model.dart';
+import 'Presenters/edit_profile_presenter.dart';
 import 'Views/Search_Bar_Page_view.dart';
+import 'Views/edit_profile_view.dart';
 import 'firebase_options.dart';
+import 'profile_page_repository.dart';
 import 'settings_repository.dart';
 
 const clientId = 'YOUR_CLIENT_ID';
@@ -75,6 +79,18 @@ class MyAppState extends State<MyApp> {
       home: AppNavigationBar(onThemeChanged: _toggleDarkMode),
       routes: {
         '/search': (context) => const SearchBarPageView(title: 'Search Page'),
+        '/edit_profile': (context) {
+          final profile =
+              ModalRoute.of(context)!.settings.arguments as UserProfileModel;
+          return EditProfileView(
+            presenter: EditProfilePresenter(
+              userProfile: profile,
+              onUpdate: () {},
+              repository: FirebaseProfilePageRepository(),
+            ),
+            title: 'Edit Profile',
+          );
+        },
       },
     );
   }

@@ -5,17 +5,16 @@ import '../Presenters/profile_page_presenter.dart';
 import '../profile_page_repository.dart';
 import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
-import 'package:commit_crew_project/main.dart';
 
 class ProfilePageView extends StatefulWidget {
-  final String title; // Add this
+  final String title; //Add this
   final String? userId;
-  final Function(bool)? onThemeChanged; // Add this
+  final Function(bool)? onThemeChanged; //Add this
 
   const ProfilePageView({
     super.key,
-    required this.title, // Change to this.title
-    this.onThemeChanged, // Change to this.onThemeChanged
+    required this.title, //Change to this.title
+    this.onThemeChanged, //Change to this.onThemeChanged
     this.userId,
   });
 
@@ -252,7 +251,6 @@ class _ProfilePageViewState extends State<ProfilePageView> {
   }
 
   Widget _buildCreatedEventsSection() {
-    //TODO: Rearrange what information is shown and ensure events page opens to event you tap on or add edit/delete functionality here
     final events = _presenter.myEvents;
 
     return Column(
@@ -292,7 +290,7 @@ class _ProfilePageViewState extends State<ProfilePageView> {
                   ),
                   title: Text(event.title),
                   subtitle: Text(
-                    "${event.location}\n${event.date} at ${event.time}",
+                    "${event.locationName}\n${event.date} at ${event.time}",
                   ),
                   isThreeLine: true,
                   onTap: () {

@@ -1,4 +1,5 @@
 import 'package:commit_crew_project/Views/auth_page_view.dart';
+import 'package:commit_crew_project/Views/clubs_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../Views/home_page_view.dart';
@@ -40,6 +41,8 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
           : const AuthPageView(clientId: clientId, title: ''),
       const EventsPageView(title: 'Events Page'),
       const ReviewsPageView(title: 'Reviews Page'),
+      const ClubsPageView(title: 'Clubs Page'), 
+
       user != null
           ? ProfilePageView(
               title: 'Profile Page',
@@ -99,7 +102,8 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
       (Icons.videogame_asset_rounded, 'Games'),
       (Icons.event_rounded, 'Events'),
       (Icons.star_rounded, 'Reviews'),
-      (Icons.person_rounded, 'Profile'),
+      (Icons.groups, 'Clubs'),
+      (Icons.person_rounded, 'Profile'), 
     ];
 
     return List.generate(

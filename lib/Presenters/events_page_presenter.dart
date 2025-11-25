@@ -1,9 +1,8 @@
 import 'package:commit_crew_project/Models/user_profile_model.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 import '../Models/event_model.dart';
 import '../events_repository.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 
 class EventsPresenter {
   final FirebaseEventsRepository _repository = FirebaseEventsRepository();
@@ -23,6 +22,32 @@ class EventsPresenter {
 
   Future<void> deleteEvent(String id) async {
     await _repository.deleteEvent(id);
+  }
+
+  Future<void> deleteExpiredEvents() async {
+    final now = DateTime.now();
+
+    final snapshot = await _firestore.collection('events').get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      final dateString = data['date'] ?? "";
+      final timeString = data['time'] ?? "";
+
+      try {
+        //Parse date + time exactly as stored in Firestore
+        final eventDate = DateFormat("MMM d, yyyy h:mm a").parse("$dateString $timeString");
+
+        //Delete if more than 24 hours past
+        if (now.isAfter(eventDate.add(const Duration(days: 1)))) {
+          await doc.reference.delete();
+          print("Deleted expired event: ${doc.id}");
+        }
+      } catch (e) {
+        print("Date parsing error for event ${doc.id}: $e");
+      }
+    }
   }
 
   Future<List<UserProfileModel>> getUsersByIds(List<String> userIds) async {
@@ -68,7 +93,6 @@ class EventsPresenter {
     return [];
     }
   }
-
 
   //RSVP toggle logic
   Future<void> toggleRSVP(String eventId, String userId, List<String> currentList, String creatorIdFromEventModel,
