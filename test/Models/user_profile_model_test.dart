@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:commit_crew_project/Models/user_profile_model.dart';
 
-void main() {
+void main() { 
   group('UserProfileModel', () {
     test('toMap returns correct map', () {
       final model = UserProfileModel(

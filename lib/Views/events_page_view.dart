@@ -5,7 +5,10 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
-class EventsPageView extends StatefulWidget {
+//TODO: Fix navigation routes from home page and profile page
+//TODO: Fix events page logic breaking after signing in without reloading
+//TODO: RSVP Logic is broken
+class EventsPageView extends StatefulWidget { 
   const EventsPageView({
     super.key,
     required this.title,
@@ -23,7 +26,7 @@ class _EventsPageViewState extends State<EventsPageView> {
   final EventsPresenter _presenter = EventsPresenter();
   final _auth = FirebaseAuth.instance;
 
-  late Future<List<Event>> _eventsFuture;
+  late Future<List<Event>> _eventsFuture; //TODO: Another exception was thrown: LateInitializationError: Field '_eventsFuture' has not been initialized.
   String? _currentUserId;
 
   final ScrollController _scrollController = ScrollController();
@@ -33,6 +36,7 @@ class _EventsPageViewState extends State<EventsPageView> {
   void initState() {
     super.initState();
     _currentUserId = _auth.currentUser?.uid;
+    _loadEvents(); // ensure the Future is set before first build
     _initialize();
   }
 
@@ -192,7 +196,20 @@ class _EventsPageViewState extends State<EventsPageView> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              setState(() {
+                _loadEvents();
+              });
+            },
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Event>>(
         future: _eventsFuture,
         builder: (context, snapshot) {
