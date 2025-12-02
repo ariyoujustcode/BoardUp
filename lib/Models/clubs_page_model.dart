@@ -87,14 +87,19 @@ class ClubsPageModel {
       print('Error getting Games List: $e');
     }
   }
+
+  Future<void> deleteClub (clubDataHolder currClub) async{
+    final db = FirebaseFirestore.instance;
+
+    db.collection('clubs').doc(currClub.clubName).delete(); 
+
+  }
       //getters
   List<clubDataHolder> getClubList () {
     return clubData; 
   }
 
-  void CheckForOldClubMember () {
-
-  }
+  
 
 
   void addClubMember(String? newMember, clubDataHolder currentClub) {

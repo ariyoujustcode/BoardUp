@@ -154,7 +154,16 @@ class _club_page_view extends State<ClubsPageView> {
                             //so that we know if the button should be join or leave club
                             Row(
                               children: [
-                                Spacer(),
+                                if(_presenter.getIsOwner(_currentUserId, club))
+                                ElevatedButton(
+                                  onPressed: () => {
+                                    _presenter.deleteClub(club), 
+                                    setState(() {
+                                      refreshPage(); 
+                                    }), 
+                                  }, 
+                                  child: Text('Delete Club'), 
+                                  ),
                                 if (_presenter.getIsOwner(_currentUserId, club))
                                   ElevatedButton(
                                     onPressed: () {

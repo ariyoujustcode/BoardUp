@@ -4,7 +4,7 @@ import '../Views/navigation_bar.dart';
 
 class HomePagePresenter {
   void goToProfile(BuildContext context) {
-    AppNavigationBar.changeTab(context, 5);
+    AppNavigationBar.changeTab(context, 4);
   }
 
   void goToAuthentication(BuildContext context) {
@@ -34,7 +34,7 @@ class HomePagePresenter {
 
   void goToReviews(BuildContext context) {
     // Reviews is at index 3 in the navbar
-    AppNavigationBar.changeTab(context, 3);
+    AppNavigationBar.changeTab(context, 5);
   }
 
   void goToEvents(BuildContext context) {
