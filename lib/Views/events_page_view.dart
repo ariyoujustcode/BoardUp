@@ -24,7 +24,7 @@ class _EventsPageViewState extends State<EventsPageView> {
   final EventsPresenter _presenter = EventsPresenter();
   final _auth = FirebaseAuth.instance;
 
-  late Future<List<Event>> _eventsFuture; //TODO: Another exception was thrown: LateInitializationError: Field '_eventsFuture' has not been initialized.
+  late Future<List<Event>> _eventsFuture;
   String? _currentUserId;
 
   final ScrollController _scrollController = ScrollController();
@@ -456,7 +456,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                         ),
                         //RSVP button
                         ElevatedButton(
-                          onPressed: isOwner
+                          onPressed: (isOwner || _currentUserId == null)
                               ? null
                               : (!hasRSVPd && isFull)
                                   ? null
@@ -467,7 +467,10 @@ class _EventsPageViewState extends State<EventsPageView> {
                                         event.rsvps,
                                         event.creatorId,
                                       );
-                                      _loadEvents();
+                                      if (!mounted) return;
+                                      setState(() {
+                                        _loadEvents();
+                                      });
                                     },
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(75, 34),
