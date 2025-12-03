@@ -136,12 +136,13 @@ class _EventsPageViewState extends State<EventsPageView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Text(
                 "Attendees (${attendees.length}/${event.maxAttendees})",
                 style: Theme.of(context).textTheme.titleLarge,
@@ -198,6 +199,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                   );
                 }),
             ],
+            ),
           ),
         );
       },
