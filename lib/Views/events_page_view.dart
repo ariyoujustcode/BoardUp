@@ -5,7 +5,7 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
-//TODO: RSVP Logic is broken
+//TODO: Allow creator of event to remove attendees
 class EventsPageView extends StatefulWidget { 
   const EventsPageView({
     super.key,
@@ -24,7 +24,7 @@ class _EventsPageViewState extends State<EventsPageView> {
   final EventsPresenter _presenter = EventsPresenter();
   final _auth = FirebaseAuth.instance;
 
-  late Future<List<Event>> _eventsFuture; //TODO: Another exception was thrown: LateInitializationError: Field '_eventsFuture' has not been initialized.
+  late Future<List<Event>> _eventsFuture;
   String? _currentUserId;
 
   final ScrollController _scrollController = ScrollController();
@@ -136,71 +136,120 @@ class _EventsPageViewState extends State<EventsPageView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-              Text(
-                "Attendees (${attendees.length}/${event.maxAttendees})",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              if (attendees.isEmpty)
-                const Text("No attendees yet.")
-              else
-                ...attendees.map((user) {
-                  final isCreator = user.userId == event.creatorId;
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundImage: user.profileImagePath.isNotEmpty
-                          ? NetworkImage(user.profileImagePath)
-                          : null,
-                      child: user.profileImagePath.isEmpty
-                          ? const Icon(Icons.person)
-                          : null,
+        return StatefulBuilder(
+          builder: (context, modalSetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Attendees (${attendees.length}/${event.maxAttendees})",
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    title: Row(
-                      children: [
-                        Text(user.username),
-                        if (isCreator)
-                          Container(
-                            margin: const EdgeInsets.only(left: 6),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              "HOST",
-                              style: TextStyle(
-                                color: Colors.orange,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                    const SizedBox(height: 12),
+                    if (attendees.isEmpty)
+                      const Text("No attendees yet.")
+                    else
+                      ...attendees.map((user) {
+                        final isCreator = user.userId == event.creatorId;
+                        final isEventCreator = _currentUserId == event.creatorId;
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage: user.profileImagePath.isNotEmpty
+                                ? NetworkImage(user.profileImagePath)
+                                : null,
+                            child: user.profileImagePath.isEmpty
+                                ? const Icon(Icons.person)
+                                : null,
                           ),
-                      ],
-                    ),
-                    onTap: () async {
-                      final profile = await _presenter.loadUserProfileById(user.userId);
-                      if (profile == null) return;
-                      if (!mounted) return;
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ReadOnlyProfilePageView(user: profile),
-                        ),
-                      );
-                    },
-                  );
-                }),
-            ],
-            ),
-          ),
+                          title: Row(
+                            children: [
+                              Text(user.username),
+                              if (isCreator)
+                                Container(
+                                  margin: const EdgeInsets.only(left: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    "HOST",
+                                    style: TextStyle(
+                                      color: Colors.orange,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          trailing: (isEventCreator && !isCreator)
+                              ? IconButton(
+                                  icon: const Icon(Icons.remove_circle,
+                                      color: Colors.redAccent),
+                                  tooltip: 'Remove attendee',
+                                  onPressed: () async {
+                                    final confirm = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text('Remove attendee'),
+                                        content: Text('Remove ${user.username} from this event?'),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () => Navigator.pop(ctx, false),
+                                              child: const Text('Cancel')),
+                                          TextButton(
+                                              onPressed: () => Navigator.pop(ctx, true),
+                                              child: const Text('Remove', style: TextStyle(color: Colors.red))),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirm != true) return;
+                                    // Call presenter to remove the attendee (toggle will remove if present)
+                                    await _presenter.toggleRSVP(
+                                      event.id!,
+                                      user.userId,
+                                      event.rsvps,
+                                      event.creatorId,
+                                    );
+                                    // Update local modal list and refresh main list
+                                    modalSetState(() {
+                                      attendees.removeWhere((u) => u.userId == user.userId);
+                                    });
+                                    if (mounted) {
+                                      setState(() {
+                                        _loadEvents();
+                                      });
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('${user.username} removed')),
+                                      );
+                                    }
+                                  },
+                                )
+                              : null,
+                          onTap: () async {
+                            final profile = await _presenter.loadUserProfileById(user.userId);
+                            if (profile == null) return;
+                            if (!mounted) return;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ReadOnlyProfilePageView(user: profile),
+                              ),
+                            );
+                          },
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -456,7 +505,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                         ),
                         //RSVP button
                         ElevatedButton(
-                          onPressed: isOwner
+                          onPressed: (isOwner || _currentUserId == null)
                               ? null
                               : (!hasRSVPd && isFull)
                                   ? null
@@ -467,7 +516,10 @@ class _EventsPageViewState extends State<EventsPageView> {
                                         event.rsvps,
                                         event.creatorId,
                                       );
-                                      _loadEvents();
+                                      if (!mounted) return;
+                                      setState(() {
+                                        _loadEvents();
+                                      });
                                     },
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(75, 34),
