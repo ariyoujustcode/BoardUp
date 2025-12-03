@@ -7,14 +7,14 @@ import '../Views/settings_page_view.dart';
 import '../Presenters/events_page_presenter.dart';
 
 class ProfilePageView extends StatefulWidget {
-  final String title; //Add this
+  final String title; 
   final String? userId;
-  final Function(bool)? onThemeChanged; //Add this
+  final Function(bool)? onThemeChanged; 
 
   const ProfilePageView({
     super.key,
-    required this.title, //Change to this.title
-    this.onThemeChanged, //Change to this.onThemeChanged
+    required this.title, 
+    this.onThemeChanged,
     this.userId,
   });
 

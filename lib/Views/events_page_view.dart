@@ -5,7 +5,8 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
-class EventsPageView extends StatefulWidget {
+//TODO: RSVP Logic is broken
+class EventsPageView extends StatefulWidget { 
   const EventsPageView({
     super.key,
     required this.title,
@@ -23,7 +24,7 @@ class _EventsPageViewState extends State<EventsPageView> {
   final EventsPresenter _presenter = EventsPresenter();
   final _auth = FirebaseAuth.instance;
 
-  late Future<List<Event>> _eventsFuture;
+  late Future<List<Event>> _eventsFuture; //TODO: Another exception was thrown: LateInitializationError: Field '_eventsFuture' has not been initialized.
   String? _currentUserId;
 
   final ScrollController _scrollController = ScrollController();
@@ -32,18 +33,35 @@ class _EventsPageViewState extends State<EventsPageView> {
   @override
   void initState() {
     super.initState();
-    _currentUserId = _auth.currentUser?.uid;
+    _setupAuthListener();
+    _loadEvents(); //ensure the Future is set before first build
     _initialize();
   }
 
-  void _initialize() async {
-    await _presenter.deleteExpiredEvents(); //Clean up old events
-    _loadEvents(); //Then load events
+  void _setupAuthListener() {
+    _auth.authStateChanges().listen((user) {
+      if (mounted) {
+        setState(() {
+          _currentUserId = user?.uid;
+          _loadEvents();
+        });
+      }
+    });
   }
+
+  void _initialize() async {
+    await _presenter.deleteExpiredEvents(); 
+    _loadEvents(); 
+  }
+  
   void _loadEvents() {
-    
     _eventsFuture = _presenter.loadEvents();
-    
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   //Find event index and scroll to it
@@ -118,12 +136,13 @@ class _EventsPageViewState extends State<EventsPageView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Text(
                 "Attendees (${attendees.length}/${event.maxAttendees})",
                 style: Theme.of(context).textTheme.titleLarge,
@@ -180,6 +199,7 @@ class _EventsPageViewState extends State<EventsPageView> {
                   );
                 }),
             ],
+            ),
           ),
         );
       },
@@ -192,7 +212,20 @@ class _EventsPageViewState extends State<EventsPageView> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              setState(() {
+                _loadEvents();
+              });
+            },
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Event>>(
         future: _eventsFuture,
         builder: (context, snapshot) {

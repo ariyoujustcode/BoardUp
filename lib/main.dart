@@ -42,11 +42,27 @@ class MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    _auth.authStateChanges().listen((user) async {
-      if (user != null) {
-        await _applyUserSettings();
-      } else {
-        setState(() => _themeMode = ThemeMode.light);
+    //Apply theme if a user is already signed in
+    final user = _auth.currentUser;
+    if (user != null) {
+      _applyUserSettings(); 
+    } else {
+      //If not logged in, default to light mode
+      setState(() => _themeMode = ThemeMode.light);
+    }
+    //Listen for auth state changes and apply theme when user logs in
+    _setupAuthListener();
+  }
+
+  void _setupAuthListener() {
+    _auth.authStateChanges().listen((user) {
+      if (mounted) {
+        if (user != null) {
+          _applyUserSettings();
+        } else {
+          //User logged out, default to light mode
+          setState(() => _themeMode = ThemeMode.light);
+        }
       }
     });
   }
