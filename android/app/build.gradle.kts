@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 
 
 android {
-    namespace = "edu.umn.d.commitcrew"
+    namespace = "edu.umn.d.commit_crew_project"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -35,7 +35,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "edu.umn.d.commitcrew"
+        applicationId = "edu.umn.d.commit_crew_project"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
