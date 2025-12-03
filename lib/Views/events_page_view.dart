@@ -5,8 +5,6 @@ import '../Models/event_model.dart';
 import '../Presenters/events_page_presenter.dart';
 import 'edit_event_view.dart';
 
-//TODO: Fix navigation routes from home page and profile page
-//TODO: Fix events page logic breaking after signing in without reloading
 //TODO: RSVP Logic is broken
 class EventsPageView extends StatefulWidget { 
   const EventsPageView({
@@ -35,19 +33,35 @@ class _EventsPageViewState extends State<EventsPageView> {
   @override
   void initState() {
     super.initState();
-    _currentUserId = _auth.currentUser?.uid;
-    _loadEvents(); // ensure the Future is set before first build
+    _setupAuthListener();
+    _loadEvents(); //ensure the Future is set before first build
     _initialize();
   }
 
-  void _initialize() async {
-    await _presenter.deleteExpiredEvents(); //Clean up old events
-    _loadEvents(); //Then load events
+  void _setupAuthListener() {
+    _auth.authStateChanges().listen((user) {
+      if (mounted) {
+        setState(() {
+          _currentUserId = user?.uid;
+          _loadEvents();
+        });
+      }
+    });
   }
+
+  void _initialize() async {
+    await _presenter.deleteExpiredEvents(); 
+    _loadEvents(); 
+  }
+  
   void _loadEvents() {
-    
     _eventsFuture = _presenter.loadEvents();
-    
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   //Find event index and scroll to it
