@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 
 
 android {
-    namespace = "com.example.commit_crew_project"
+    namespace = "edu.umn.d.commitcrew"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
