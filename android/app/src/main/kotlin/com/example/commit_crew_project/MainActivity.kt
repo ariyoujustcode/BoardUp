@@ -1,4 +1,4 @@
-package com.example.commit_crew_project
+package edu.umn.d.commit crew
 
 import io.flutter.embedding.android.FlutterActivity
 

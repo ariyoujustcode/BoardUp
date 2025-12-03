@@ -1,46 +1,46 @@
 {
-  "project_info": {
-    "project_number": "810296251239",
-    "project_id": "commit-crew-13110",
-    "storage_bucket": "commit-crew-13110.firebasestorage.app"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:810296251239:android:39a80a6be16f00af2815c2",
-        "android_client_info": {
-          "package_name": "com.example.commit_crew_project"
-        }
-      },
-      "oauth_client": [
+    "project_info": {
+        "project_number": "810296251239",
+        "project_id": "commit-crew-13110",
+        "storage_bucket": "commit-crew-13110.firebasestorage.app"
+    },
+    "client": [
         {
-          "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBQPce9ZADhx6rj3ths4B6TEIKCamMbDBs"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
-              "client_type": 3
+            "client_info": {
+                "mobilesdk_app_id": "1:810296251239:android:39a80a6be16f00af2815c2",
+                "android_client_info": {
+                    "package_name": "edu.umn.d.commitcrew"
+                }
             },
-            {
-              "client_id": "810296251239-fen2ngupg0sli3947sg0badrnvj84mvu.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.commitCrewProject"
-              }
+            "oauth_client": [
+                {
+                    "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
+                    "client_type": 3
+                }
+            ],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyBQPce9ZADhx6rj3ths4B6TEIKCamMbDBs"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": [
+                        {
+                            "client_id": "810296251239-g69okljd4ng0rcgv6p017t58ja8kcds1.apps.googleusercontent.com",
+                            "client_type": 3
+                        },
+                        {
+                            "client_id": "810296251239-fen2ngupg0sli3947sg0badrnvj84mvu.apps.googleusercontent.com",
+                            "client_type": 2,
+                            "ios_info": {
+                                "bundle_id": "edu.umn.d.commitcrew"
+                            }
+                        }
+                    ]
+                }
             }
-          ]
         }
-      }
-    }
-  ],
-  "configuration_version": "1"
+    ],
+    "configuration_version": "1"
 }
