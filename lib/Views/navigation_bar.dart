@@ -40,8 +40,8 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
           ? MyGamesPage(userId: user.uid, title: 'My Games')
           : const AuthPageView(clientId: clientId, title: ''),
       const EventsPageView(title: 'Events Page'),
-      
-      const ClubsPageView(title: 'Clubs Page'), 
+
+      const ClubsPageView(title: 'Clubs Page'),
 
       user != null
           ? ProfilePageView(
@@ -49,7 +49,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
               onThemeChanged: widget.onThemeChanged,
             )
           : const AuthPageView(clientId: clientId, title: ''),
-          const ReviewsPageView(title: 'Reviews Page'),
+      const ReviewsPageView(title: 'Reviews Page'),
     ];
   }
 
@@ -62,6 +62,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
         final pages = _buildPages(user);
 
         return Scaffold(
+          key: const Key('Navbar'),
           body: IndexedStack(index: _selectedIndex, children: pages),
           bottomNavigationBar: _buildBottomNavBar(),
         );
@@ -103,7 +104,7 @@ class _AppNavigationBarState extends State<AppNavigationBar> {
       (Icons.videogame_asset_rounded, 'Games'),
       (Icons.event_rounded, 'Events'),
       (Icons.groups, 'Clubs'),
-      (Icons.person_rounded, 'Profile'), 
+      (Icons.person_rounded, 'Profile'),
     ];
 
     return List.generate(
