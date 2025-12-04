@@ -122,7 +122,10 @@ class _EventsPageViewState extends State<EventsPageView> {
         ),
       ),
     );
-    _loadEvents();
+    if (!mounted) return;
+    setState(() {
+      _loadEvents();
+    });
   }
 
   void _showAttendees(Event event) async {
